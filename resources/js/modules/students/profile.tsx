@@ -22,10 +22,13 @@ import { EntityDialog, type FieldValue } from '@/components/entity-dialog'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { type Student, useFormOptions, useStudent } from './api'
+import { Documents } from './documents'
 import { Family } from './family'
 import { cleanValues, useStudentFields, useToday } from './fields'
 import { Guardians } from './guardians'
+import { Health, MedicalAlert } from './health'
 import { StatusBadge } from './list'
+import { StudentPhoto } from './photo'
 
 type Dialog =
   'edit' | 'move' | 'leave' | 'rejoin' | 'delete' | 'electives' | null
@@ -91,14 +94,24 @@ function Profile({ student }: { student: Student }) {
   return (
     <>
       <div className='flex flex-wrap items-start justify-between gap-2'>
-        <div>
-          <h1 className='text-2xl font-bold tracking-tight'>{student.name}</h1>
-          <p className='flex flex-wrap items-center gap-2 text-muted-foreground'>
-            <span>{student.student_no}</span>
-            <span>·</span>
-            <span>{student.section?.name ?? t('students.noSection')}</span>
-            <StatusBadge status={student.status} />
-          </p>
+        <div className='flex items-center gap-4'>
+          <StudentPhoto
+            student={student}
+            canManage={canManage}
+            onChanged={refresh}
+          />
+          <div>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              {student.name}
+            </h1>
+            <p className='flex flex-wrap items-center gap-2 text-muted-foreground'>
+              <span>{student.student_no}</span>
+              <span>·</span>
+              <span>{student.section?.name ?? t('students.noSection')}</span>
+              <StatusBadge status={student.status} />
+              <MedicalAlert medical={student.medical} />
+            </p>
+          </div>
         </div>
         {canManage && (
           <div className='flex gap-2'>
@@ -146,7 +159,7 @@ function Profile({ student }: { student: Student }) {
       </div>
 
       <Tabs defaultValue='details' className='gap-4'>
-        <TabsList>
+        <TabsList className='max-w-full justify-start overflow-x-auto'>
           <TabsTrigger value='details'>
             {t('students.tabs.details')}
           </TabsTrigger>
@@ -157,9 +170,14 @@ function Profile({ student }: { student: Student }) {
             {t('students.tabs.classes')}
           </TabsTrigger>
           <TabsTrigger value='family'>{t('students.tabs.family')}</TabsTrigger>
+          {student.can.see_documents && (
+            <TabsTrigger value='documents'>
+              {t('students.tabs.documents')}
+            </TabsTrigger>
+          )}
         </TabsList>
 
-        <TabsContent value='details'>
+        <TabsContent value='details' className='flex flex-col gap-4'>
           <Card>
             <CardContent>
               <dl className='grid gap-x-6 gap-y-3 sm:grid-cols-2'>
@@ -200,7 +218,14 @@ function Profile({ student }: { student: Student }) {
               </dl>
             </CardContent>
           </Card>
+          <Health student={student} onChanged={refresh} />
         </TabsContent>
+
+        {student.can.see_documents && (
+          <TabsContent value='documents'>
+            <Documents student={student} onChanged={refresh} />
+          </TabsContent>
+        )}
 
         <TabsContent value='guardians'>
           <Guardians

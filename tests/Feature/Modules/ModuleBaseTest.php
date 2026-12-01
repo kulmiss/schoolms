@@ -90,6 +90,36 @@ final class ModuleBaseTest extends TestCase
         $this->assertSame('hidden', $fresh->field_access['gamma.secret']);
     }
 
+    public function test_a_newer_module_version_gives_only_its_new_defaults(): void
+    {
+        $school = $this->makeSchool();
+        $principal = $this->role($school, DefaultRoles::PRINCIPAL);
+        $this->inSchool($school, function () use ($principal): void {
+            $principal->permissions = array_values(array_diff($principal->permissions, ['gamma.manage']));
+            $principal->save();
+        });
+
+        // Version 1.1 adds a permission and a field.
+        $this->app->instance(ModuleRegistry::class, new ModuleRegistry([base_path('tests/Fixtures/modules-v2')]));
+        $this->assertSame([], app(ModuleInstaller::class)->install($school));
+
+        $fresh = $this->role($school, DefaultRoles::PRINCIPAL);
+        $this->assertContains('gamma.export', $fresh->permissions);
+        $this->assertNotContains('gamma.manage', $fresh->permissions, 'What the school removed stays removed.');
+        $this->assertSame('view', $fresh->field_access['gamma.other']);
+        $row = $this->inSchool($school, fn () => ModuleInstall::query()->where('module_key', 'gamma')->firstOrFail());
+        $this->assertSame('1.1.0', $row->version);
+        $this->assertContains('principal|gamma.export', $row->granted ?? []);
+
+        // Removing the new right is respected on the next run too.
+        $this->inSchool($school, function () use ($fresh): void {
+            $fresh->permissions = array_values(array_diff($fresh->permissions, ['gamma.export']));
+            $fresh->save();
+        });
+        app(ModuleInstaller::class)->install($school);
+        $this->assertNotContains('gamma.export', $this->role($school, DefaultRoles::PRINCIPAL)->permissions);
+    }
+
     public function test_an_existing_school_gets_a_new_module_once_and_it_is_logged(): void
     {
         $school = $this->makeSchool();

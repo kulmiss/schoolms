@@ -1,34 +1,96 @@
 {
     "key": "students",
     "name": "Students",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "core": true,
-    "depends_on": ["academic"],
+    "depends_on": [
+        "academic"
+    ],
     "provider": "Modules\\Students\\Providers\\StudentsServiceProvider",
-    "default_plans": ["free", "basic", "pro"],
+    "default_plans": [
+        "free",
+        "basic",
+        "pro"
+    ],
     "features": [],
     "permissions": [
-        { "key": "students.view", "label": "permissions.students_view" },
-        { "key": "students.manage", "label": "permissions.students_manage" }
+        {
+            "key": "students.view",
+            "label": "permissions.students_view"
+        },
+        {
+            "key": "students.manage",
+            "label": "permissions.students_manage"
+        }
     ],
     "fields": [
-        { "key": "students.contact", "label": "fields.students_contact" },
-        { "key": "students.identity", "label": "fields.students_identity" }
+        {
+            "key": "students.contact",
+            "label": "fields.students_contact"
+        },
+        {
+            "key": "students.identity",
+            "label": "fields.students_identity"
+        },
+        {
+            "key": "students.medical",
+            "label": "fields.students_medical"
+        },
+        {
+            "key": "students.documents",
+            "label": "fields.students_documents"
+        }
     ],
     "role_defaults": {
-        "principal": ["students.view", "students.manage"],
-        "vice_principal": ["students.view", "students.manage"],
-        "registrar": ["students.view", "students.manage"],
-        "accountant": ["students.view"],
-        "teacher": ["students.view"]
+        "principal": [
+            "students.view",
+            "students.manage"
+        ],
+        "vice_principal": [
+            "students.view",
+            "students.manage"
+        ],
+        "registrar": [
+            "students.view",
+            "students.manage"
+        ],
+        "accountant": [
+            "students.view"
+        ],
+        "teacher": [
+            "students.view"
+        ]
     },
     "field_defaults": {
-        "principal": { "students.contact": "view", "students.identity": "view" },
-        "vice_principal": { "students.contact": "view" },
-        "registrar": { "students.contact": "edit", "students.identity": "edit" },
-        "accountant": { "students.contact": "view" }
+        "principal": {
+            "students.contact": "view",
+            "students.identity": "view",
+            "students.medical": "edit",
+            "students.documents": "edit"
+        },
+        "vice_principal": {
+            "students.contact": "view",
+            "students.medical": "view",
+            "students.documents": "view"
+        },
+        "registrar": {
+            "students.contact": "edit",
+            "students.identity": "edit",
+            "students.medical": "edit",
+            "students.documents": "edit"
+        },
+        "accountant": {
+            "students.contact": "view"
+        }
     },
     "menu": [
-        { "key": "students", "label": "nav.students", "path": "/students", "icon": "graduation", "permission": "students.view", "group": "people" }
+        {
+            "key": "students",
+            "label": "nav.students",
+            "path": "/students",
+            "icon": "graduation",
+            "permission": "students.view",
+            "group": "people"
+        }
     ]
 }

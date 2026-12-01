@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $module_key
  * @property string $version
+ * @property list<string>|null $granted
  */
 #[UseEloquentBuilder(SchoolBuilder::class)]
 class ModuleInstall extends Model
@@ -22,5 +23,10 @@ class ModuleInstall extends Model
     /** @use HasFactory<ModuleInstallFactory> */
     use BelongsToSchool, HasFactory;
 
-    protected $fillable = ['school_id', 'module_key', 'version'];
+    protected $fillable = ['school_id', 'module_key', 'version', 'granted'];
+
+    protected function casts(): array
+    {
+        return ['granted' => 'array'];
+    }
 }

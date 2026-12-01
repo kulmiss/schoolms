@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Modules\Students\Providers;
 
 use App\Access\Access;
+use App\Access\FieldAccess;
 use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Search\SearchRegistry;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Students\FieldGuard;
 use Modules\Students\Models\Student;
+use Modules\Students\Models\StudentDocument;
 use Modules\Students\StudentLimit;
 
 final class StudentsServiceProvider extends ModuleServiceProvider
@@ -35,6 +38,25 @@ final class StudentsServiceProvider extends ModuleServiceProvider
             beforeRestore: function (Model $student): void {
                 if ($student instanceof Student && $student->status === 'active') {
                     $this->app->make(StudentLimit::class)->assertRoomForOne();
+                }
+            },
+        ));
+
+        // Documents: only people who manage students see them in the bin, and may bring them back
+        // only with the right to change documents, and only while the student is not in the bin.
+        $this->app->make(RecycleBin::class)->register(new RecycleType(
+            key: 'student_document',
+            model: StudentDocument::class,
+            label: 'recycle.types.student_document',
+            managePermission: 'students.manage',
+            viewPermission: 'students.manage',
+            beforeRestore: function (Model $document, User $user): void {
+                if ($this->app->make(FieldGuard::class)->level($user, 'students.documents') !== FieldAccess::Edit) {
+                    abort(403, __('You may not change these details.'));
+                }
+
+                if ($document instanceof StudentDocument && ! Student::query()->whereKey($document->student_id)->exists()) {
+                    abort(409, __('Restore the student first.'));
                 }
             },
         ));

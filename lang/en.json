@@ -45,5 +45,8 @@
     "permissions.students_view": "See students",
     "permissions.students_manage": "Add and change students",
     "fields.students_contact": "Student and parent contact details",
-    "fields.students_identity": "ID numbers of students and parents"
+    "fields.students_identity": "ID numbers of students and parents",
+    "fields.students_medical": "Medical notes and allergies of students",
+    "fields.students_documents": "Documents of students (birth certificate, ...)",
+    "recycle.types.student_document": "Student documents"
 }

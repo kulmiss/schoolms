@@ -7,6 +7,7 @@ namespace Modules\Students\Http\Controllers;
 use App\Access\FieldAccess;
 use App\Activity\ActivityLog;
 use App\Http\Controllers\Controller;
+use App\Models\StoredFile;
 use App\Models\User;
 use App\Support\Sequences;
 use App\Tenancy\CurrentSchool;
@@ -24,6 +25,7 @@ use Modules\Students\FieldGuard;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
 use Modules\Students\Models\Student;
+use Modules\Students\Models\StudentDocument;
 use Modules\Students\Models\StudentGuardian;
 use Modules\Students\Models\StudentSubject;
 use Modules\Students\StudentLimit;
@@ -456,6 +458,9 @@ final class StudentController extends Controller
     {
         $contact = $this->fields->level($user, 'students.contact');
         $identity = $this->fields->level($user, 'students.identity');
+        $medical = $this->fields->level($user, 'students.medical');
+        $documents = $this->fields->level($user, 'students.documents');
+        $manages = $user->can('students.manage');
         $year = Enrollments::currentYear();
         $student->load(['family.students', 'guardianLinks.guardian', 'enrollments.section.schoolClass', 'enrollments.branch', 'enrollments.year']);
 
@@ -485,11 +490,22 @@ final class StudentController extends Controller
             'left_reason' => $student->left_reason,
             'contact' => $contact->canView() ? ['address' => $student->address, 'phone' => $student->phone, 'email' => $student->email] : null,
             'national_id' => $identity->canView() ? $student->national_id : null,
+            // The photo id changes with every new photo, so the browser never shows an old one.
+            'photo' => $student->photo_file_id === null ? null : StoredFile::query()->whereKey($student->photo_file_id)->value('ulid'),
+            'medical' => $medical->canView() ? StudentFileController::presentMedical($student->medical) : null,
+            'documents' => $documents->canView()
+                ? $student->documents()->with('file')->get()->map(fn (StudentDocument $d): array => StudentFileController::presentDocument($d))->values()->all()
+                : null,
+            // "edit" needs both the field right and the right to change students.
             'can' => [
-                'edit_contact' => $contact === FieldAccess::Edit,
-                'edit_identity' => $identity === FieldAccess::Edit,
+                'edit_contact' => $manages && $contact === FieldAccess::Edit,
+                'edit_identity' => $manages && $identity === FieldAccess::Edit,
                 'see_contact' => $contact->canView(),
                 'see_identity' => $identity->canView(),
+                'edit_medical' => $manages && $medical === FieldAccess::Edit,
+                'see_medical' => $medical->canView(),
+                'edit_documents' => $manages && $documents === FieldAccess::Edit,
+                'see_documents' => $documents->canView(),
             ],
             'family' => $student->family === null ? null : [
                 'id' => $student->family->ulid,

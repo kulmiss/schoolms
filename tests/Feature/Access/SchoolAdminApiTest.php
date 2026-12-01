@@ -50,7 +50,13 @@ final class SchoolAdminApiTest extends TestCase
             ->assertJsonPath('access.roles', ['principal'])
             ->json('access.fields');
         // Core field rights plus what the Students module gives principals.
-        $this->assertSame(['member.contact' => 'view', 'students.contact' => 'view', 'students.identity' => 'view'], $fields);
+        $this->assertSame([
+            'member.contact' => 'view',
+            'students.contact' => 'view',
+            'students.documents' => 'edit',
+            'students.identity' => 'view',
+            'students.medical' => 'edit',
+        ], $fields);
 
         $this->switchTo($this->owner)->fromApp()->getJson('/api/v1/auth/me')->assertJsonPath('access.is_owner', true);
     }

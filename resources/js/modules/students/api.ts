@@ -30,6 +30,35 @@ export interface GuardianLink {
   has_login: boolean
 }
 
+export interface Medical {
+  has_alert: boolean
+  blood_group: string | null
+  allergies: string | null
+  conditions: string | null
+  medications: string | null
+  notes: string | null
+}
+
+export interface StudentDocument {
+  id: string
+  type: string
+  title: string
+  mime: string | null
+  size: number | null
+  added_at: string | null
+}
+
+export const DOCUMENT_TYPES = [
+  'birth_certificate',
+  'previous_school',
+  'medical',
+  'id_document',
+  'photo_consent',
+  'other',
+]
+
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+
 export interface Student {
   id: string
   student_no: string
@@ -54,7 +83,15 @@ export interface Student {
     edit_identity: boolean
     see_contact: boolean
     see_identity: boolean
+    edit_medical: boolean
+    see_medical: boolean
+    edit_documents: boolean
+    see_documents: boolean
   }
+  /** Id of the current photo (changes with every new photo), or null. */
+  photo: string | null
+  medical: Medical | null
+  documents: StudentDocument[] | null
   family: {
     id: string
     name: string

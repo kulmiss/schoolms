@@ -794,7 +794,8 @@
       "details": "Details",
       "guardians": "Guardians",
       "classes": "Classes",
-      "family": "Family"
+      "family": "Family",
+      "documents": "Documents"
     },
     "history": "Class history",
     "noHistory": "Not in any section yet.",
@@ -852,5 +853,53 @@
     "search": "Search family or sibling name",
     "noneFound": "No family found.",
     "joinButton": "Join"
+  },
+  "photo": {
+    "of": "Photo of {{name}}",
+    "change": "Change the photo of {{name}}",
+    "choose": "Take or choose a photo",
+    "remove": "Remove photo",
+    "removeText": "The photo of {{name}} is deleted.",
+    "saved": "Photo saved."
+  },
+  "health": {
+    "title": "Health",
+    "alert": "Medical alert",
+    "blood_group": "Blood group",
+    "allergies": "Allergies",
+    "conditions": "Conditions",
+    "medications": "Medicines",
+    "notes": "Other notes",
+    "unknown": "Not known",
+    "edit": "Health notes of {{name}}",
+    "allergiesHint": "Allergies and conditions show a medical alert to staff who may see it.",
+    "private": "Private: only staff with the right to see health notes can read this."
+  },
+  "documents": {
+    "private": "Private files. Only staff with the right to see documents can open them.",
+    "add": "Add document",
+    "none": "No documents yet.",
+    "help": "PDF or a picture (JPG, PNG, WebP). Pictures are made smaller.",
+    "type": "Kind",
+    "titleLabel": "Name",
+    "file": "File",
+    "fileHint": "Up to 10 MB.",
+    "chooseFile": "Choose a file.",
+    "tooBig": "The file is too big. The most is 10 MB.",
+    "titleRequired": "Type a name.",
+    "uploading": "Uploading…",
+    "added": "Document added.",
+    "download": "Download {{title}}",
+    "delete": "Delete {{title}}",
+    "deleteTitle": "Delete {{title}}?",
+    "deleteText": "The document goes to the recycle bin for 30 days.",
+    "types": {
+      "birth_certificate": "Birth certificate",
+      "previous_school": "Previous school report",
+      "medical": "Medical document",
+      "id_document": "ID document",
+      "photo_consent": "Photo permission",
+      "other": "Other"
+    }
   }
 }

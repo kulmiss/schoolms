@@ -13,8 +13,9 @@ use App\Tenancy\CurrentSchool;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Gives each module's default rights to a school's prebuilt roles, ONCE per module.
+ * Gives each module's default rights to a school's prebuilt roles, each right ONCE.
  * After that the school may change those roles freely; later runs never undo their changes.
+ * A newer module version that adds a permission or a field gives only that new default.
  *
  * Runs for every new school, and on deploy for existing schools (php artisan modules:install).
  */
@@ -28,22 +29,35 @@ final class ModuleInstaller
     ) {}
 
     /**
-     * @return list<string> keys of the modules installed now
+     * @return list<string> keys of the modules installed now (first time only)
      */
     public function install(School $school, bool $quietly = false): array
     {
         $installed = $this->context->runAs($school, fn (): array => DB::transaction(function () use ($quietly): array {
-            $done = ModuleInstall::query()->pluck('module_key')->all();
+            $rows = ModuleInstall::query()->get()->keyBy('module_key');
             $new = [];
 
             foreach ($this->modules->all() as $module) {
-                if (in_array($module->key, $done, true)) {
+                $row = $rows->get($module->key);
+                $all = self::entries($module);
+
+                if ($row instanceof ModuleInstall) {
+                    // Installed before. Rows from before "granted" existed count as having everything.
+                    $missing = array_values(array_diff($all, $row->granted ?? $all));
+
+                    if ($missing !== [] || $row->granted === null || $row->version !== $module->version) {
+                        $this->activity->quietly(function () use ($module, $row, $missing, $all): void {
+                            $this->giveDefaults($module, $missing);
+                            $row->update(['version' => $module->version, 'granted' => array_values(array_unique([...($row->granted ?? $all), ...$missing]))]);
+                        });
+                    }
+
                     continue;
                 }
 
-                $apply = function () use ($module): void {
-                    $this->giveDefaults($module);
-                    ModuleInstall::query()->create(['module_key' => $module->key, 'version' => $module->version]);
+                $apply = function () use ($module, $all): void {
+                    $this->giveDefaults($module, $all);
+                    ModuleInstall::query()->create(['module_key' => $module->key, 'version' => $module->version, 'granted' => $all]);
                 };
 
                 // New schools: covered by the "school created" row. Existing schools: one row per module.
@@ -64,19 +78,53 @@ final class ModuleInstaller
         return $installed;
     }
 
-    private function giveDefaults(ModuleDefinition $module): void
+    /**
+     * Every default right of a module, as "role|permission" and "role|field:key".
+     *
+     * @return list<string>
+     */
+    public static function entries(ModuleDefinition $module): array
     {
-        $roleKeys = array_unique([...array_keys($module->roleDefaults), ...array_keys($module->fieldDefaults)]);
+        $out = [];
+
+        foreach ($module->roleDefaults as $role => $permissions) {
+            foreach ($permissions as $permission) {
+                $out[] = $role.'|'.$permission;
+            }
+        }
+
+        foreach ($module->fieldDefaults as $role => $fields) {
+            foreach (array_keys($fields) as $field) {
+                $out[] = $role.'|field:'.$field;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  list<string>  $entries  only these defaults are given
+     */
+    private function giveDefaults(ModuleDefinition $module, array $entries): void
+    {
+        if ($entries === []) {
+            return;
+        }
+
+        $roleKeys = array_unique(array_map(fn (string $e): string => explode('|', $e, 2)[0], $entries));
 
         foreach (Role::query()->whereIn('key', $roleKeys)->get() as $role) {
             $key = (string) $role->key;
-            $role->permissions = array_values(array_unique([...$role->permissions, ...($module->roleDefaults[$key] ?? [])]));
+            $permissions = array_filter($module->roleDefaults[$key] ?? [], fn (string $p): bool => in_array($key.'|'.$p, $entries, true));
+            $role->permissions = array_values(array_unique([...$role->permissions, ...$permissions]));
 
             $access = $role->field_access;
 
             foreach ($module->fieldDefaults[$key] ?? [] as $field => $level) {
                 // Never overwrite what the school already chose for this field.
-                $access[$field] ??= $level;
+                if (in_array($key.'|field:'.$field, $entries, true)) {
+                    $access[$field] ??= $level;
+                }
             }
 
             $role->field_access = $access;
