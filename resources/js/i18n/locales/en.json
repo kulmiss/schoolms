@@ -112,7 +112,8 @@
       "people": "Students & staff",
       "teaching": "Teaching"
     },
-    "academic": "Classes & years"
+    "academic": "Classes & years",
+    "calendar": "Calendar"
   },
   "search": {
     "placeholder": "Search people…",
@@ -383,7 +384,11 @@
     "changed": "Password changed."
   },
   "dates": {
-    "ec": "E.C."
+    "ec": "E.C.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "yearHint": "2026"
   },
   "activity": {
     "title": "Activity log",
@@ -692,6 +697,37 @@
     "periodsPerWeek": "Periods per week for {{name}}",
     "addSubject": "Add subject",
     "editSubject": "Edit subject",
-    "noSubjects": "No subjects yet. Add them in the Subjects tab."
+    "noSubjects": "No subjects yet. Add them in the Subjects tab.",
+    "mainBranch": "Main branch"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "description": "Holidays and events. Grey days are closed (weekends and holidays).",
+    "addHoliday": "Add holiday",
+    "editHoliday": "Edit holiday",
+    "addEvent": "Add event",
+    "editEvent": "Edit event",
+    "holidayHint": "The school is closed on these days: no attendance, and due dates move.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "thisMonth": "This month",
+    "empty": "No holidays or events this month.",
+    "holiday": "Holiday",
+    "name": "Name",
+    "branch": "Branch",
+    "eventTitle": "Title",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "timeHint": "Leave both times empty for an all-day event.",
+    "audience": "Who sees it",
+    "details": "Details",
+    "audiences": {
+      "everyone": "Everyone",
+      "staff": "Staff",
+      "parents": "Parents",
+      "students": "Students"
+    },
+    "allBranches": "All branches"
   }
 }

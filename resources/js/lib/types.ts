@@ -10,6 +10,9 @@ export interface SchoolFormat {
   date_format: DateFormat
   currency: string
   status: 'active' | 'read_only' | 'suspended' | 'closed'
+  /** 0 = Sunday ... 6 = Saturday. */
+  week_start: number
+  weekend_days: number[]
 }
 
 export interface ModuleMenuItem {

@@ -36,5 +36,9 @@
     "recycle.types.section": "Sections",
     "recycle.types.subject": "Subjects",
     "permissions.academic_view": "See years, classes and subjects",
-    "permissions.academic_manage": "Change years, classes and subjects"
+    "permissions.academic_manage": "Change years, classes and subjects",
+    "recycle.types.holiday": "Holidays",
+    "recycle.types.event": "Events",
+    "permissions.calendar_view": "See the school calendar",
+    "permissions.calendar_manage": "Change holidays and events"
 }

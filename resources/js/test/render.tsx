@@ -79,6 +79,8 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
     date_format: 'DD/MM/YYYY',
     currency: 'ETB',
     status: 'active',
+    week_start: 1,
+    weekend_days: [0, 6],
   },
   modules: [],
   menu: [],

@@ -83,6 +83,7 @@ export function Classes() {
             label: t('academic.branch'),
             type: 'select' as const,
             optional: true,
+            noneLabel: t('academic.mainBranch'),
             options: branches.data.data.map((b) => ({
               value: b.id,
               label: b.name,

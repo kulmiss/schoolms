@@ -103,6 +103,9 @@ final class MePayload
                 'date_format' => $current->date_format,
                 'currency' => $current->currency,
                 'status' => $current->status,
+                // 0 = Sunday ... 6 = Saturday.
+                'week_start' => $current->week_start,
+                'weekend_days' => $current->weekend_days ?? [],
             ],
             'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
             ...($current === null ? ['modules' => [], 'menu' => []] : app(CurrentSchool::class)->runAs($current, fn (): array => self::modules($user, $current))),

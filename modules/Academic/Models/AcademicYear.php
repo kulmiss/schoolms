@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Academic\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToSchool;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\RecordsActivity;
@@ -41,8 +42,8 @@ class AcademicYear extends Model implements RecyclableModel
     protected function casts(): array
     {
         return [
-            'starts_on' => 'date',
-            'ends_on' => 'date',
+            'starts_on' => DateOnly::class,
+            'ends_on' => DateOnly::class,
             'is_current' => 'boolean',
             'archived_at' => 'datetime',
         ];

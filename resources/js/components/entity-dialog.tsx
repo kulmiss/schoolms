@@ -29,10 +29,13 @@ export type FieldValue = string | boolean
 export type EntityField = {
   name: string
   label: string
-  type?: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox'
+  type?:
+    'text' | 'number' | 'date' | 'time' | 'select' | 'textarea' | 'checkbox'
   options?: { value: string; label: string }[]
   /** For selects: allow "none" (sends null). */
   optional?: boolean
+  /** What the empty choice means here, for example "All branches". */
+  noneLabel?: string
   hint?: string
   autoComplete?: string
 }
@@ -158,7 +161,9 @@ function EntityDialogBody({
                       </SelectTrigger>
                       <SelectContent>
                         {f.optional && (
-                          <SelectItem value={NONE}>{t('ui.none')}</SelectItem>
+                          <SelectItem value={NONE}>
+                            {f.noneLabel ?? t('ui.none')}
+                          </SelectItem>
                         )}
                         {f.options?.map((o) => (
                           <SelectItem key={o.value} value={o.value}>
@@ -177,7 +182,13 @@ function EntityDialogBody({
                   ) : f.type === 'checkbox' ? null : (
                     <Input
                       id={id}
-                      type={f.type === 'number' ? 'number' : 'text'}
+                      type={
+                        f.type === 'number'
+                          ? 'number'
+                          : f.type === 'time'
+                            ? 'time'
+                            : 'text'
+                      }
                       inputMode={f.type === 'number' ? 'numeric' : undefined}
                       autoComplete={f.autoComplete ?? 'off'}
                       value={String(value)}

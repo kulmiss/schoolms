@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Academic\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToSchool;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\RecordsActivity;
@@ -36,7 +37,7 @@ class Term extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'ends_on' => 'date'];
+        return ['starts_on' => DateOnly::class, 'ends_on' => DateOnly::class];
     }
 
     /**

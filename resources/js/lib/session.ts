@@ -26,6 +26,8 @@ const BROWSER_FORMAT: SchoolFormat = {
   date_format: 'DD/MM/YYYY',
   currency: 'USD',
   status: 'active',
+  week_start: 1,
+  weekend_days: [0, 6],
 }
 
 /** How the chosen school shows dates and money. */

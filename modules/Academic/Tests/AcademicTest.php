@@ -237,4 +237,16 @@ final class AcademicTest extends TestCase
         $this->assertSame(['Grade 4', 'Grade 4 A', 'Grade 4 B'], $labels);
         $this->assertSame(1, $this->inSchool($this->school, fn () => SchoolClass::query()->count()));
     }
+
+    public function test_touching_dates_count_as_an_overlap_and_dates_are_logged_as_days(): void
+    {
+        $this->year('2026/2027', '2026-09-01', '2027-07-31');
+
+        // Ends on the first day of the other year: one shared day = overlap.
+        $this->postJson('/api/v1/academic/years', ['name' => 'X', 'starts_on' => '2025-09-01', 'ends_on' => '2026-09-01'])->assertStatus(422);
+        $this->postJson('/api/v1/academic/years', ['name' => 'X', 'starts_on' => '2025-09-01', 'ends_on' => '2026-08-31'])->assertCreated();
+
+        $row = $this->inSchool($this->school, fn () => ActivityEntry::query()->where('action', 'academic_year.created')->orderByDesc('seq')->firstOrFail());
+        $this->assertSame(['new' => '2026-08-31'], $row->changes['ends_on']);
+    }
 }

@@ -64,7 +64,8 @@ final class AccessTest extends TestCase
             $this->assertTrue($this->access()->can($principal, 'members.manage'));
             $this->assertFalse($this->access()->can($principal, 'roles.manage'));
             $this->assertFalse($this->access()->can($teacher, 'members.view'));
-            $this->assertSame([], $this->access()->permissions($parent));
+            // Parents get nothing from the core; only what modules give them (the calendar).
+            $this->assertSame(['calendar.view'], $this->access()->permissions($parent));
             $this->assertTrue($this->access()->isStaff($teacher));
             $this->assertFalse($this->access()->isStaff($parent));
         });
