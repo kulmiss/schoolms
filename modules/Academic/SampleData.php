@@ -20,7 +20,7 @@ final class SampleData
 
         return [
             'kg' => ['classes' => ['KG 1', 'KG 2', 'KG 3'], 'subjects' => [
-                ['Literacy', 'LIT', 6, false], ['Numeracy', 'NUM', 6, false], ['Play and art', 'ART', 4, false], ['Music and movement', 'MUS', 2, false],
+                ['Literacy', 'LIT', 6, false], ['Numeracy', 'NUM', 6, false], ['Play and art', 'PLAY', 4, false], ['Music and movement', 'MUS', 2, false],
             ]],
             'primary' => ['classes' => ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'], 'subjects' => [
                 ['Mathematics', 'MATH', 6, false], ['English', 'ENG', 6, false], ['Science', 'SCI', 4, false], ['Social studies', 'SST', 3, false],

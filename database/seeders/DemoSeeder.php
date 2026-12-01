@@ -16,13 +16,18 @@ use App\Models\User;
 use App\Schools\SignupService;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
+use Closure;
+use Database\Seeders\Demo\DemoProfile;
+use Database\Seeders\Demo\DemoSchoolBuilder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Demo school for local work and the separate live-demo database (D5).
+ * Demo schools for local work and the separate live-demo database (D5):
+ * "Sunrise Demo School" (KG to secondary, 2 branches), "Hope Primary School" (Ethiopian calendar)
+ * and "Bright Future Skills Centre" (tuition, language, computer and skills courses), about 1,500 students.
  * Refuses to run anywhere else, so demo data is never mixed with real schools.
  *
  * Every demo account uses the password below. It is NOT a secret: demo only.
@@ -36,24 +41,27 @@ final class DemoSeeder extends Seeder
     /** Same well-known test key as the docs of every TOTP app; local only. */
     public const LOCAL_TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
 
+    public const SCHOOLS = ['DEMO', 'HOPE', 'SKILL'];
+
     public function run(
         SignupService $signup,
         RoleManager $roles,
         ActivityLog $activity,
         CurrentSchool $context,
         SchoolSettings $settings,
+        DemoSchoolBuilder $builder,
     ): void {
         if (! self::allowed()) {
             throw new RuntimeException('Demo data may only be seeded locally or on the demo database (SCHOOLMS_DEMO_DATABASE=true).');
         }
 
-        if (School::query()->withTrashed()->where('code', self::CODE)->exists()) {
+        if (School::query()->withTrashed()->whereIn('code', self::SCHOOLS)->exists()) {
             $this->command?->info('The demo school exists already. Nothing to do.');
 
             return;
         }
 
-        DB::transaction(function () use ($signup, $roles, $activity, $context, $settings): void {
+        DB::transaction(function () use ($signup, $roles, $activity, $context, $settings, $builder): void {
             $owner = $this->person('Sara Bekele', 'owner');
             $school = $signup->register($owner, [
                 'school_name' => 'Sunrise Demo School',
@@ -74,9 +82,10 @@ final class DemoSeeder extends Seeder
             // Everything below is done by the owner, as in real life.
             Auth::setUser($owner);
 
-            $activity->as($owner, fn () => $context->runAs($school, function () use ($roles, $settings, $owner): void {
-                $settings->update(['school.levels' => ['primary', 'secondary'], 'security.staff_idle_minutes' => 60]);
+            $activity->as($owner, fn () => $context->runAs($school, function () use ($roles, $settings, $owner, $builder): void {
+                $settings->update(['security.staff_idle_minutes' => 60]);
                 $north = Branch::query()->create(['name' => 'North campus', 'code' => 'NORTH']);
+                $people = [];
 
                 $staff = [
                     ['Daniel Mwangi', 'principal', DefaultRoles::PRINCIPAL, null],
@@ -92,7 +101,33 @@ final class DemoSeeder extends Seeder
                     $membership = Membership::query()->create(['user_id' => $user->id, 'status' => Membership::STATUS_ACTIVE]);
                     $role = $roles->roleByKey($roleKey) ?? throw new RuntimeException("Missing role [$roleKey].");
                     $roles->setRoles($membership, [['role' => $role, 'branch' => $branch]], $owner);
+                    $people[$username] = $membership;
                 }
+
+                $person = fn (string $username): Membership => $people[$username] ?? throw new RuntimeException("Missing demo person [$username].");
+
+                $builder->build($owner, new DemoProfile(
+                    region: 'kenya',
+                    phone: '+2547',
+                    seed: 2026,
+                    levels: ['kg', 'primary', 'secondary'],
+                    sections: ['kg' => ['A'], 'primary' => ['A', 'B'], 'secondary' => ['A', 'B']],
+                    perSection: ['kg' => 22, 'primary' => 30, 'secondary' => 33],
+                    branchOf: ['secondary:B' => $north],
+                    teacherPrefix: 'demo',
+                    presetTeachers: [
+                        ['membership' => $person('teacher1'), 'group' => 'primary:MATH', 'branch' => null],
+                        ['membership' => $person('teacher2'), 'group' => 'secondary:MATH', 'branch' => $north],
+                    ],
+                    alumni: 30,
+                    left: 8,
+                    parentUser: $person('parent')->user()->firstOrFail(),
+                    otherStaff: [
+                        [$person('principal'), 'Principal', 'Leadership'],
+                        [$person('accountant'), 'Accountant', 'Finance'],
+                        [$person('registrar'), 'Registrar', 'Office'],
+                    ],
+                ));
 
                 Role::query()->create([
                     'name' => 'Librarian', 'description' => 'Looks after the library.', 'is_system' => false,
@@ -107,6 +142,9 @@ final class DemoSeeder extends Seeder
 
             Auth::forgetUser();
 
+            $this->hopePrimary($signup, $roles, $activity, $context, $builder);
+            $this->skillsCentre($signup, $roles, $activity, $context, $builder);
+
             // Local machines also get a Super Admin to try /admin. Never on the demo database.
             if (app()->environment('local')) {
                 $this->person('Platform Owner', 'platform')->forceFill([
@@ -117,7 +155,112 @@ final class DemoSeeder extends Seeder
             }
         });
 
-        $this->command?->info('Demo school ready. Sign in as demo.owner@schoolms.test (or a username such as "demo.teacher1") with password "'.self::PASSWORD.'".');
+        $this->command?->info('Demo schools ready. Sign in as demo.owner (Sunrise), demo.hope.owner (Hope Primary) or demo.skills.owner (Skills Centre), or a username such as "demo.teacher1", with password "'.self::PASSWORD.'".');
+    }
+
+    /** Primary only, Ethiopian calendar, two semesters. */
+    private function hopePrimary(SignupService $signup, RoleManager $roles, ActivityLog $activity, CurrentSchool $context, DemoSchoolBuilder $builder): void
+    {
+        $owner = $this->person('Hana Tesfaye', 'hope.owner');
+        $school = $this->school($signup, $owner, 'HOPE', 'pro', [
+            'school_name' => 'Hope Primary School', 'country' => 'ET', 'currency' => 'ETB',
+            'timezone' => 'Africa/Addis_Ababa', 'calendar' => 'ethiopian',
+        ]);
+
+        $this->inSchool($activity, $context, $owner, $school, function () use ($roles, $owner, $builder): void {
+            $principal = $this->staff($roles, $owner, 'Dawit Alemu', 'hope.principal', DefaultRoles::PRINCIPAL);
+            $accountant = $this->staff($roles, $owner, 'Meron Girma', 'hope.accountant', DefaultRoles::ACCOUNTANT);
+
+            $builder->build($owner, new DemoProfile(
+                region: 'ethiopia',
+                phone: '+2519',
+                seed: 2019,
+                levels: ['primary'],
+                sections: ['primary' => ['A', 'B']],
+                perSection: ['primary' => 37],
+                previous: ['2018 E.C.', '2025-09-11', '2026-07-07'],
+                current: ['2019 E.C.', '2026-09-11', '2027-07-07'],
+                terms: 2,
+                termWord: 'Semester',
+                periods: 7,
+                teacherPrefix: 'demo.hope',
+                alumni: 20,
+                left: 6,
+                otherStaff: [[$principal, 'Principal', 'Leadership'], [$accountant, 'Accountant', 'Finance']],
+            ));
+        });
+    }
+
+    /** Afternoon courses, Saturday to Thursday (Friday off), four quarters. */
+    private function skillsCentre(SignupService $signup, RoleManager $roles, ActivityLog $activity, CurrentSchool $context, DemoSchoolBuilder $builder): void
+    {
+        $owner = $this->person('Hodan Warsame', 'skills.owner');
+        $school = $this->school($signup, $owner, 'SKILL', 'basic', [
+            'school_name' => 'Bright Future Skills Centre', 'country' => 'SO', 'currency' => 'USD',
+            'timezone' => 'Africa/Mogadishu', 'calendar' => 'gregorian',
+        ]);
+        $school->forceFill(['week_start' => 6, 'weekend_days' => [5]])->saveQuietly();
+
+        $this->inSchool($activity, $context, $owner, $school, function () use ($roles, $owner, $builder): void {
+            $registrar = $this->staff($roles, $owner, 'Ahmed Jama', 'skills.registrar', DefaultRoles::REGISTRAR);
+
+            $builder->build($owner, new DemoProfile(
+                region: 'somalia',
+                phone: '+25263',
+                seed: 252,
+                levels: ['tuition', 'language', 'computer', 'skills'],
+                sections: ['tuition' => ['A'], 'language' => ['A'], 'computer' => ['A'], 'skills' => ['A']],
+                perSection: ['tuition' => 20, 'language' => 19, 'computer' => 19, 'skills' => 19],
+                previous: ['2025/2026', '2025-09-01', '2026-06-30'],
+                current: ['2026/2027', '2026-09-01', '2027-06-30'],
+                terms: 4,
+                termWord: 'Quarter',
+                weekdays: [6, 0, 1, 2, 3, 4],
+                dayStarts: '14:00',
+                periods: 4,
+                lessonMinutes: 50,
+                teacherPrefix: 'demo.skills',
+                alumni: 10,
+                left: 4,
+                otherStaff: [[$registrar, 'Registrar', 'Office']],
+            ));
+        });
+    }
+
+    /**
+     * @param  array{school_name: string, country: string, currency: string, timezone: string, calendar: string}  $details
+     */
+    private function school(SignupService $signup, User $owner, string $code, string $plan, array $details): School
+    {
+        $school = $signup->register($owner, $details);
+        $school->forceFill([
+            'code' => $code,
+            'is_demo' => true,
+            'plan_id' => Plan::query()->where('key', $plan)->value('id'),
+            'setup_completed_at' => now(),
+        ])->saveQuietly();
+
+        return $school;
+    }
+
+    /**
+     * @param  Closure(): void  $work
+     */
+    private function inSchool(ActivityLog $activity, CurrentSchool $context, User $owner, School $school, Closure $work): void
+    {
+        Auth::setUser($owner);
+        $activity->as($owner, fn () => $context->runAs($school, $work));
+        Auth::forgetUser();
+    }
+
+    private function staff(RoleManager $roles, User $owner, string $name, string $username, string $roleKey): Membership
+    {
+        $user = $this->person($name, $username);
+        $membership = Membership::query()->create(['user_id' => $user->id, 'status' => Membership::STATUS_ACTIVE]);
+        $role = $roles->roleByKey($roleKey) ?? throw new RuntimeException("Missing role [$roleKey].");
+        $roles->setRoles($membership, [['role' => $role, 'branch' => null]], $owner);
+
+        return $membership;
     }
 
     public static function allowed(): bool
@@ -127,15 +270,6 @@ final class DemoSeeder extends Seeder
 
     private function person(string $name, string $username): User
     {
-        $user = User::query()->create([
-            'name' => $name,
-            'email' => "demo.$username@schoolms.test",
-            'username' => "demo.$username",
-            'password' => self::PASSWORD,
-            'locale' => 'en',
-        ]);
-        $user->forceFill(['email_verified_at' => now()])->save();
-
-        return $user;
+        return DemoSchoolBuilder::person($name, "demo.$username", self::PASSWORD);
     }
 }

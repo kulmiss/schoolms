@@ -11,6 +11,7 @@ use App\Settings\SchoolSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Academic\Models\Subject;
+use Modules\Academic\SampleData;
 use Tests\TestCase;
 
 final class SampleTest extends TestCase
@@ -68,5 +69,18 @@ final class SampleTest extends TestCase
 
         $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
         $this->switchTo($teacher)->fromApp()->deleteJson('/api/v1/academic/sample')->assertForbidden();
+    }
+
+    public function test_one_subject_code_always_has_the_same_name(): void
+    {
+        // Subjects are shared between levels by code, so a code must never mean two subjects.
+        $names = [];
+
+        foreach (SampleData::levels() as $level => $plan) {
+            foreach ($plan['subjects'] as [$name, $code]) {
+                $this->assertSame($names[$code] ?? $name, $name, "Code $code in $level");
+                $names[$code] = $name;
+            }
+        }
     }
 }
