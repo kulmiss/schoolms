@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * A school is the tenant. It is platform-level (it has no school_id itself).
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property list<int>|null $weekend_days
  * @property string $status
  * @property bool $is_demo
+ * @property Carbon|null $setup_completed_at
  */
 class School extends Model
 {
@@ -56,6 +58,7 @@ class School extends Model
             'week_start' => 'integer',
             'weekend_days' => 'array',
             'is_demo' => 'boolean',
+            'setup_completed_at' => 'datetime',
         ];
     }
 

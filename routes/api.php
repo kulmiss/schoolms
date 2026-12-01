@@ -6,10 +6,14 @@ use App\Http\Controllers\Api\V1\Auth\AccountController;
 use App\Http\Controllers\Api\V1\Auth\InvitationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\Auth\SignupController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\School\BranchController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RoleController;
+use App\Http\Controllers\Api\V1\School\SchoolController;
+use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -25,28 +29,44 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/reset-password', [PasswordController::class, 'reset'])->name('auth.reset');
     });
 
+    // A school signs itself up (guest or signed-in person without a school of their own).
+    Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:10,60')->name('signup');
+
     // Invitations work for guests and signed-in people.
     Route::middleware('throttle:20,1')->group(function (): void {
         Route::get('/invitations/{tokenOrCode}', [InvitationController::class, 'show'])->name('invitations.show');
         Route::post('/invitations/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
     });
 
-    // Signed in.
-    Route::middleware(['auth:sanctum', 'school'])->group(function (): void {
+    // Signed in: my account (never blocked by "2-step required", so people can turn it on).
+    Route::middleware(['auth:sanctum', 'school', 'staff.security:idle'])->group(function (): void {
         Route::get('/auth/me', [SessionController::class, 'me'])->name('auth.me');
         Route::post('/auth/school', [SessionController::class, 'selectSchool'])->name('auth.school');
         Route::post('/auth/logout', [SessionController::class, 'logout'])->name('auth.logout');
         Route::post('/auth/logout-everywhere', [SessionController::class, 'logoutEverywhere'])->name('auth.logout-everywhere');
         Route::get('/auth/login-history', [AccountController::class, 'loginHistory'])->name('auth.history');
         Route::post('/auth/password', [PasswordController::class, 'change'])->name('auth.password');
+        Route::post('/auth/email/resend', [VerifyEmailController::class, 'resend'])->middleware('throttle:3,10')->name('auth.email.resend');
         Route::get('/usernames/check', [AccountController::class, 'checkUsername'])->middleware('throttle:60,1')->name('usernames.check');
 
         Route::post('/auth/two-factor', [TwoFactorController::class, 'start'])->name('two-factor.start');
         Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
         Route::post('/auth/two-factor/recovery-codes', [TwoFactorController::class, 'newRecoveryCodes'])->name('two-factor.recovery');
         Route::delete('/auth/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    });
 
-        // School administration (needs a chosen school + a permission).
+    // Signed in: school data (needs a chosen school + a permission; staff may need 2-step).
+    Route::middleware(['auth:sanctum', 'school', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
+        Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
+        Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');
+        Route::patch('/school/settings', [SchoolController::class, 'updateSettings'])->middleware('can:school.settings.manage')->name('school.settings');
+        Route::post('/school/setup/complete', [SchoolController::class, 'completeSetup'])->middleware('can:school.settings.manage')->name('school.setup.complete');
+
+        Route::get('/branches', [BranchController::class, 'index'])->middleware('can:branches.manage')->name('branches.index');
+        Route::post('/branches', [BranchController::class, 'store'])->middleware('can:branches.manage')->name('branches.store');
+        Route::put('/branches/{branch}', [BranchController::class, 'update'])->middleware('can:branches.manage')->name('branches.update');
+        Route::delete('/branches/{branch}', [BranchController::class, 'destroy'])->middleware('can:branches.manage')->name('branches.destroy');
+
         Route::get('/access/catalog', [RoleController::class, 'catalog'])->middleware('can:roles.manage')->name('access.catalog');
         Route::get('/roles', [RoleController::class, 'index'])->middleware('can:roles.manage')->name('roles.index');
         Route::post('/roles', [RoleController::class, 'store'])->middleware('can:roles.manage')->name('roles.store');

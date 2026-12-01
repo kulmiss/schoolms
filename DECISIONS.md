@@ -36,3 +36,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D30 | 2026-12-01 | Nobody can create, give, edit or remove a role with more rights than they have; the owner role can't be given by API | Stops privilege climbing | Claude |
 | D31 | 2026-12-01 | Order on every API call: sign-in → school → module ON/OFF → permission → load records; so no-permission = 403 before any record lookup | No data hints to people without rights | Claude |
 | D32 | 2026-12-01 | Teacher class/subject scopes come in Phase 2 (they need classes) | Classes don't exist yet | Claude |
+| D33 | 2026-12-01 | Currency decimals from CLDR (same data browsers use), list in config/currencies.php; replaces "ISO decimals" in D15 | Server and app always show the same amount | Claude |
+| D34 | 2026-12-01 | Self sign-up: owner account + school on Free + main branch + 8 roles; verification email sent but not blocking | Low friction, no trial (brief) | Claude |
+| D35 | 2026-12-01 | Setup wizard in Phase 1 = basics, levels, branches, security, student ID format. Years/terms, classes, subjects, grading and sample data join the wizard in Phase 2/4 | Those modules come later | Claude |
+| D36 | 2026-12-01 | Staff idle sign-out: choices 5–480 min or off; only browser sessions; parents/students never | Brief | Claude |

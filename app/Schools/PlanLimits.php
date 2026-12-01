@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Schools;
+
+use App\Models\Branch;
+use App\Models\Plan;
+use App\Models\School;
+use App\Tenancy\CurrentSchool;
+
+/**
+ * Plan limits (D23). null = unlimited. A school without a plan uses the Free plan.
+ */
+final class PlanLimits
+{
+    public function __construct(private readonly CurrentSchool $context) {}
+
+    public function plan(School $school): ?Plan
+    {
+        return $school->plan_id !== null
+            ? Plan::query()->find($school->plan_id)
+            : Plan::query()->where('key', Plan::FREE)->first();
+    }
+
+    public function maxBranches(School $school): ?int
+    {
+        return $this->plan($school)?->max_branches;
+    }
+
+    public function canAddBranch(School $school): bool
+    {
+        $max = $this->maxBranches($school);
+
+        return $max === null || $this->context->runAs($school, fn (): int => Branch::query()->count()) < $max;
+    }
+}

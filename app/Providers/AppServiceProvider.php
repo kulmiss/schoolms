@@ -11,13 +11,16 @@ use App\Access\RoleManager;
 use App\Invitations\InvitationAccepted;
 use App\Models\School;
 use App\Models\User;
+use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentSchool::class);
         $this->app->scoped(Access::class);
         $this->app->scoped(Catalog::class);
+        $this->app->scoped(SchoolSettings::class);
     }
 
     public function boot(): void
@@ -56,6 +60,13 @@ class AppServiceProvider extends ServiceProvider
                 $roles->give($event->membership, $role);
             }
         });
+
+        // Email verification links use the public id, never the numeric id.
+        VerifyEmail::createUrlUsing(fn (object $user): string => URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addDays(3),
+            ['id' => data_get($user, 'ulid'), 'hash' => sha1((string) data_get($user, 'email'))],
+        ));
 
         // Password reset emails link to the React app page.
         ResetPassword::createUrlUsing(

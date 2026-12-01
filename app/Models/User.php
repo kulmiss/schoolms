@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Models\Concerns\HasPublicId;
 use App\Tenancy\CurrentSchool;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail as VerifiesEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -34,10 +36,10 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_slot
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasPublicId, Notifiable;
+    use HasApiTokens, HasFactory, HasPublicId, Notifiable, VerifiesEmail;
 
     protected $fillable = ['name', 'email', 'phone', 'username', 'password', 'locale'];
 
