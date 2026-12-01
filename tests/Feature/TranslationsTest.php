@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Access\Catalog;
+use App\Access\DefaultRoles;
+use App\Imports\ImportRegistry;
 use App\Modules\ModuleRegistry;
 use App\RecycleBin\RecycleBin;
+use App\Settings\SchoolSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Tests\TestCase;
 
@@ -16,6 +20,8 @@ use Tests\TestCase;
  */
 final class TranslationsTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_every_permission_field_and_bin_type_has_an_english_name(): void
     {
         $catalog = app(Catalog::class);
@@ -28,6 +34,33 @@ final class TranslationsTest extends TestCase
         foreach ($keys as $key) {
             $this->assertNotSame($key, __($key), "Missing English text for [$key] in lang/en.json.");
         }
+    }
+
+    public function test_every_import_name_column_and_help_has_an_english_text(): void
+    {
+        $school = $this->makeSchool();
+        $owner = $this->withRole($school, DefaultRoles::OWNER);
+
+        $this->inSchool($school, function () use ($owner): void {
+            // Typed numbers add the student number column.
+            app(SchoolSettings::class)->update(['students.id_mode' => 'manual']);
+
+            foreach (app(ImportRegistry::class)->all() as $importer) {
+                $keys = [$importer->label()];
+
+                foreach ($importer->columns($owner) as $column) {
+                    $keys[] = $column->label;
+
+                    if ($column->help !== null) {
+                        $keys[] = $column->help;
+                    }
+                }
+
+                foreach ($keys as $key) {
+                    $this->assertNotSame($key, __($key), "Missing English text for [$key] in lang/en.json.");
+                }
+            }
+        });
     }
 
     public function test_every_module_menu_label_exists_in_the_app_texts(): void

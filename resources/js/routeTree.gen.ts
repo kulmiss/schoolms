@@ -33,6 +33,7 @@ import { Route as AuthenticatedAcademicIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedActivityIndexRouteImport } from './routes/_authenticated/activity/index'
 import { Route as AuthenticatedBranchesIndexRouteImport } from './routes/_authenticated/branches/index'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar/index'
+import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
@@ -173,6 +174,12 @@ const AuthenticatedCalendarIndexRoute =
     path: '/calendar/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedImportIndexRoute =
+  AuthenticatedImportIndexRouteImport.update({
+    id: '/import/',
+    path: '/import/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMembersIndexRoute =
   AuthenticatedMembersIndexRouteImport.update({
     id: '/members/',
@@ -290,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/activity/': typeof AuthenticatedActivityIndexRoute
   '/branches/': typeof AuthenticatedBranchesIndexRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/import/': typeof AuthenticatedImportIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
@@ -328,6 +336,7 @@ export interface FileRoutesByTo {
   '/activity': typeof AuthenticatedActivityIndexRoute
   '/branches': typeof AuthenticatedBranchesIndexRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
+  '/import': typeof AuthenticatedImportIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
@@ -370,6 +379,7 @@ export interface FileRoutesById {
   '/_authenticated/activity/': typeof AuthenticatedActivityIndexRoute
   '/_authenticated/branches/': typeof AuthenticatedBranchesIndexRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
@@ -412,6 +422,7 @@ export interface FileRouteTypes {
     | '/activity/'
     | '/branches/'
     | '/calendar/'
+    | '/import/'
     | '/members/'
     | '/recycle-bin/'
     | '/roles/'
@@ -450,6 +461,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/branches'
     | '/calendar'
+    | '/import'
     | '/members'
     | '/recycle-bin'
     | '/roles'
@@ -491,6 +503,7 @@ export interface FileRouteTypes {
     | '/_authenticated/activity/'
     | '/_authenticated/branches/'
     | '/_authenticated/calendar/'
+    | '/_authenticated/import/'
     | '/_authenticated/members/'
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
@@ -684,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/import/': {
+      id: '/_authenticated/import/'
+      path: '/import'
+      fullPath: '/import/'
+      preLoaderRoute: typeof AuthenticatedImportIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/members/': {
       id: '/_authenticated/members/'
       path: '/members'
@@ -826,6 +846,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedActivityIndexRoute: typeof AuthenticatedActivityIndexRoute
   AuthenticatedBranchesIndexRoute: typeof AuthenticatedBranchesIndexRoute
   AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
+  AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
@@ -842,6 +863,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedActivityIndexRoute: AuthenticatedActivityIndexRoute,
   AuthenticatedBranchesIndexRoute: AuthenticatedBranchesIndexRoute,
   AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
+  AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,

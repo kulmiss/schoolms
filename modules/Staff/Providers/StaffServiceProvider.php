@@ -6,6 +6,7 @@ namespace Modules\Staff\Providers;
 
 use App\Access\DefaultRoles;
 use App\Activity\ActivityLog;
+use App\Imports\ImportRegistry;
 use App\Models\Membership;
 use App\Models\MembershipRole;
 use App\Models\Role;
@@ -14,6 +15,7 @@ use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Tenancy\CurrentSchool;
+use Modules\Staff\Imports\StaffImporter;
 use Modules\Staff\Models\StaffDocument;
 use Modules\Staff\StaffProfiles;
 
@@ -35,6 +37,9 @@ final class StaffServiceProvider extends ModuleServiceProvider
             managePermission: 'staff.manage',
             viewPermission: 'staff.manage',
         ));
+
+        // Excel/CSV import of staff (invitations).
+        $this->app->make(ImportRegistry::class)->register('staff', StaffImporter::class, 30);
 
         // Someone gets a staff role (or a custom role): their staff record is made at once (D65).
         MembershipRole::created(function (MembershipRole $assignment): void {

@@ -9,6 +9,7 @@ use App\Access\Catalog;
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
+use App\Imports\ImportRegistry;
 use App\Invitations\InvitationAccepted;
 use App\Models\Branch;
 use App\Models\Invitation;
@@ -46,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(ActivityLog::class);
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(RecycleBin::class);
+        $this->app->singleton(ImportRegistry::class);
     }
 
     public function boot(): void

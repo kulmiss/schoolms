@@ -6,6 +6,7 @@ namespace Modules\Students\Providers;
 
 use App\Access\Access;
 use App\Access\FieldAccess;
+use App\Imports\ImportRegistry;
 use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
 use Modules\Students\FieldGuard;
 use Modules\Students\Http\Middleware\EnforceStudentScope;
+use Modules\Students\Imports\GuardianImporter;
+use Modules\Students\Imports\StudentImporter;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentDocument;
 use Modules\Students\StudentLimit;
@@ -71,6 +74,11 @@ final class StudentsServiceProvider extends ModuleServiceProvider
                 }
             },
         ));
+
+        // Excel/CSV imports (the Imports module shows them when it is on).
+        $imports = $this->app->make(ImportRegistry::class);
+        $imports->register('students', StudentImporter::class, 10);
+        $imports->register('guardians', GuardianImporter::class, 20);
 
         // Ctrl+K: students by name or number.
         $this->app->make(SearchRegistry::class)->register('students', function (User $user, string $query): array {

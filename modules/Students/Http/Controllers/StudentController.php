@@ -13,7 +13,6 @@ use App\Support\Sequences;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +28,7 @@ use Modules\Students\Models\StudentDocument;
 use Modules\Students\Models\StudentGuardian;
 use Modules\Students\Models\StudentMedical;
 use Modules\Students\Models\StudentSubject;
+use Modules\Students\StudentCreator;
 use Modules\Students\StudentLimit;
 use Modules\Students\StudentNumbers;
 use Modules\Students\StudentScope;
@@ -45,6 +45,7 @@ final class StudentController extends Controller
         private readonly CurrentSchool $context,
         private readonly StudentLimit $limit,
         private readonly StudentScope $scope,
+        private readonly StudentCreator $creator,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -158,29 +159,7 @@ final class StudentController extends Controller
         }
 
         $section = isset($place['section']) ? $this->section($place['section']) : null;
-        $year = Enrollments::currentYear();
-
-        if ($section !== null && $year === null) {
-            throw ValidationException::withMessages(['section' => __('Add a school year first.')]);
-        }
-
-        $student = DB::transaction(function () use ($data, $section, $year): Student {
-            $this->limit->assertRoomForOne();
-
-            if (! $this->numbers->isManual() || ($data['student_no'] ?? '') === '') {
-                $data['student_no'] = $this->numbers->next(Carbon::parse($data['admitted_on']));
-            }
-
-            $student = Student::query()->create($data + ['status' => 'active']);
-
-            if ($section !== null) {
-                // $year is set: checked above.
-                $start = max($data['admitted_on'], $year->starts_on->toDateString());
-                $this->enrollments->enroll($student, $section, $year, min($start, $year->ends_on->toDateString()));
-            }
-
-            return $student;
-        }, Sequences::RETRIES);
+        $student = DB::transaction(fn (): Student => $this->creator->create($data, $section), Sequences::RETRIES);
 
         return response()->json($this->present($student->refresh(), $user), 201);
     }
