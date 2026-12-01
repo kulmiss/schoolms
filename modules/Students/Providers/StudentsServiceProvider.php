@@ -10,7 +10,9 @@ use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Search\SearchRegistry;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Students\Models\Student;
+use Modules\Students\StudentLimit;
 
 final class StudentsServiceProvider extends ModuleServiceProvider
 {
@@ -29,6 +31,12 @@ final class StudentsServiceProvider extends ModuleServiceProvider
             label: 'recycle.types.student',
             managePermission: 'students.manage',
             viewPermission: 'students.view',
+            // A restored active student must still fit in the plan.
+            beforeRestore: function (Model $student): void {
+                if ($student instanceof Student && $student->status === 'active') {
+                    $this->app->make(StudentLimit::class)->assertRoomForOne();
+                }
+            },
         ));
 
         // Ctrl+K: students by name or number.

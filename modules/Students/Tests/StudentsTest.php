@@ -6,6 +6,7 @@ namespace Modules\Students\Tests;
 
 use App\Access\DefaultRoles;
 use App\Models\ActivityEntry;
+use App\Models\Plan;
 use App\Models\School;
 use App\Models\User;
 use App\Settings\SchoolSettings;
@@ -297,5 +298,30 @@ final class StudentsTest extends TestCase
         $principal = $this->withRole($this->school, DefaultRoles::PRINCIPAL);
         $this->switchTo($principal)->fromApp()->getJson('/api/v1/students/form-options')
             ->assertJsonPath('can.edit_contact', false)->assertJsonPath('can.edit_identity', false);
+    }
+
+    public function test_the_plan_limits_active_students(): void
+    {
+        $plan = Plan::factory()->create(['key' => 'tiny', 'max_students' => 2]);
+        $this->school->forceFill(['plan_id' => $plan->id])->save();
+
+        $a = $this->add('Amina', 'Yusuf')['id'];
+        $this->add('Omar', 'Yusuf');
+        $this->postJson('/api/v1/students', ['first_name' => 'Liya', 'last_name' => 'Bekele', 'admitted_on' => '2026-09-01'])->assertStatus(402);
+
+        // Left students do not count, so a new one fits; rejoining then passes the limit.
+        $this->postJson("/api/v1/students/$a/leave", ['left_on' => '2026-10-01', 'reason' => 'Moved away'])->assertOk();
+        $c = $this->add('Liya', 'Bekele')['id'];
+        $this->postJson("/api/v1/students/$a/rejoin")->assertStatus(402);
+        $this->assertSame('left', $this->getJson("/api/v1/students/$a")->json('status'));
+
+        // A deleted active student may only come back when there is room.
+        $this->deleteJson("/api/v1/students/$c")->assertOk();
+        $this->add('Daniel', 'Otieno');
+        $this->postJson("/api/v1/recycle-bin/student/$c/restore")->assertStatus(402);
+
+        $plan->forceFill(['max_students' => null])->save();
+        $this->postJson("/api/v1/recycle-bin/student/$c/restore")->assertOk();
+        $this->postJson("/api/v1/students/$a/rejoin")->assertOk();
     }
 }

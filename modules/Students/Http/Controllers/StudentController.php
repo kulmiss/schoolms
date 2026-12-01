@@ -26,6 +26,7 @@ use Modules\Students\Models\Family;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentGuardian;
 use Modules\Students\Models\StudentSubject;
+use Modules\Students\StudentLimit;
 use Modules\Students\StudentNumbers;
 
 final class StudentController extends Controller
@@ -38,6 +39,7 @@ final class StudentController extends Controller
         private readonly StudentNumbers $numbers,
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
+        private readonly StudentLimit $limit,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -145,6 +147,8 @@ final class StudentController extends Controller
         }
 
         $student = DB::transaction(function () use ($data, $section, $year): Student {
+            $this->limit->assertRoomForOne();
+
             if (! $this->numbers->isManual() || ($data['student_no'] ?? '') === '') {
                 $data['student_no'] = $this->numbers->next(Carbon::parse($data['admitted_on']));
             }
@@ -213,7 +217,10 @@ final class StudentController extends Controller
             abort(409, __('This student is already active.'));
         }
 
-        $student->update(['status' => 'active', 'left_on' => null, 'left_reason' => null]);
+        DB::transaction(function () use ($student): void {
+            $this->limit->assertRoomForOne();
+            $student->update(['status' => 'active', 'left_on' => null, 'left_reason' => null]);
+        });
 
         return response()->json($this->present($student->refresh(), $this->currentUser($request)));
     }

@@ -28,6 +28,12 @@ final class PlanLimits
         return $this->plan($school)?->max_branches;
     }
 
+    /** Most active students the school's plan allows (null = no limit). */
+    public function maxStudents(School $school): ?int
+    {
+        return $this->plan($school)?->max_students;
+    }
+
     public function canAddBranch(School $school): bool
     {
         $max = $this->maxBranches($school);
