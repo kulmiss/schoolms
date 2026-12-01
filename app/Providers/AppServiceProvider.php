@@ -16,6 +16,7 @@ use App\Models\Membership;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
+use App\Modules\ModuleInstaller;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Schools\PlanLimits;
@@ -85,7 +86,10 @@ class AppServiceProvider extends ServiceProvider
         $this->registerRecycleTypes();
 
         // Every new school gets the 8 prebuilt roles.
-        School::created(fn (School $school) => $this->app->make(RoleManager::class)->installDefaults($school));
+        School::created(function (School $school): void {
+            $this->app->make(RoleManager::class)->installDefaults($school);
+            $this->app->make(ModuleInstaller::class)->install($school, quietly: true);
+        });
 
         // An accepted invitation gives its role.
         Event::listen(InvitationAccepted::class, function (InvitationAccepted $event): void {

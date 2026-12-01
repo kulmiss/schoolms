@@ -33,6 +33,11 @@ export function useSchoolFormat(): SchoolFormat {
   return useMe()?.school ?? BROWSER_FORMAT
 }
 
+/** Is a module (or "module.feature") ON in the chosen school? */
+export function moduleOn(me: Me | null, key: string): boolean {
+  return me?.modules.includes(key) ?? false
+}
+
 export function canDo(me: Me | null, permission: string): boolean {
   return (
     me?.access?.is_owner === true ||

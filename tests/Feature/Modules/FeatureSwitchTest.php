@@ -156,7 +156,8 @@ final class FeatureSwitchTest extends TestCase
     {
         $keys = array_map(fn ($m) => $m->key, $this->features()->enabledModules($this->onPlan('free')));
 
-        $this->assertSame(['alpha'], $keys);
+        // Beta needs Basic; Gamma is a core module, so always on.
+        $this->assertSame(['alpha', 'gamma'], $keys);
     }
 
     public function test_route_middleware_blocks_off_features(): void

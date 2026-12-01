@@ -107,7 +107,11 @@
     "toggleSidebar": "Show or hide the menu",
     "skip": "Skip to content",
     "activity": "Activity log",
-    "recycle": "Recycle bin"
+    "recycle": "Recycle bin",
+    "groups": {
+      "people": "Students & staff",
+      "teaching": "Teaching"
+    }
   },
   "search": {
     "placeholder": "Search people…",
@@ -583,7 +587,8 @@
       "description": "Turn every module and feature on or off for all schools or for one plan. One school: open it from Schools.",
       "item": "Module / feature",
       "all": "All schools",
-      "none": "No modules are installed yet. They appear here when added."
+      "none": "No modules are installed yet. They appear here when added.",
+      "alwaysOn": "Always on (core)"
     },
     "log": {
       "title": "Private log",

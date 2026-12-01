@@ -204,7 +204,7 @@ final class SuperAdminTest extends TestCase
         $id = $this->school->ulid;
         $this->putJson("/api/v1/platform/schools/$id/features", ['key' => 'alpha', 'enabled' => false])->assertOk()->assertJsonPath('enabled', false);
         $detail = collect($this->getJson("/api/v1/platform/schools/$id")->json('features'))->firstWhere('key', 'alpha');
-        $this->assertSame(['key' => 'alpha', 'module' => $detail['module'], 'enabled' => false, 'school_switch' => false], $detail);
+        $this->assertSame(['key' => 'alpha', 'core' => false, 'module' => $detail['module'], 'enabled' => false, 'school_switch' => false], $detail);
 
         $this->putJson('/api/v1/platform/features', ['scope' => 'global', 'key' => 'nope', 'enabled' => true])->assertStatus(422);
         $this->putJson('/api/v1/platform/features', ['scope' => 'plan', 'key' => 'alpha', 'enabled' => true])->assertStatus(422);

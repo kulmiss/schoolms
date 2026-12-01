@@ -12,6 +12,15 @@ export interface SchoolFormat {
   status: 'active' | 'read_only' | 'suspended' | 'closed'
 }
 
+export interface ModuleMenuItem {
+  key: string
+  module: string
+  label: string
+  path: string
+  icon: string
+  group: string
+}
+
 export interface Me {
   user: {
     id: string
@@ -27,6 +36,10 @@ export interface Me {
   schools: { id: string; name: string; code: string }[]
   current_school: string | null
   school: SchoolFormat | null
+  /** Modules and features that are ON in this school. */
+  modules: string[]
+  /** Menu items of ON modules that this person may open. */
+  menu: ModuleMenuItem[]
   access: {
     is_owner: boolean
     roles: string[]

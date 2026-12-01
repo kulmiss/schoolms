@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { ApiError, get, patch, put } from '@/lib/api'
 import { platformCan } from '@/lib/platform'
 import { useMe } from '@/lib/session'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -34,6 +35,7 @@ interface Detail extends AdminSchool {
     key: string
     module: string
     enabled: boolean
+    core: boolean
     school_switch: Switch
   }[]
 }
@@ -253,12 +255,18 @@ export function AdminSchoolDetail() {
                             : t('admin.switch.off')}
                         </p>
                       </div>
-                      <SwitchSelect
-                        value={f.school_switch}
-                        defaultOn
-                        label={f.key}
-                        onChange={(v) => void setSwitch(f.key, v)}
-                      />
+                      {f.core ? (
+                        <Badge variant='secondary'>
+                          {t('admin.features.alwaysOn')}
+                        </Badge>
+                      ) : (
+                        <SwitchSelect
+                          value={f.school_switch}
+                          defaultOn
+                          label={f.key}
+                          onChange={(v) => void setSwitch(f.key, v)}
+                        />
+                      )}
                     </li>
                   ))}
                 </ul>

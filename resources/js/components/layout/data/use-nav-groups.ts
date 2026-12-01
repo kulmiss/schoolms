@@ -11,8 +11,9 @@ import {
   Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useCan } from '@/lib/session'
+import { useCan, useMe } from '@/lib/session'
 import { type NavGroup, type NavItem } from '../types'
+import { moduleIcon } from './module-icons'
 
 /**
  * Sidebar + Ctrl+K menu for the school portal, filtered by the person's rights.
@@ -21,9 +22,11 @@ import { type NavGroup, type NavItem } from '../types'
 export function useNavGroups(): NavGroup[] {
   const { t } = useTranslation()
   const can = useCan()
+  const me = useMe()
 
-  const groups: NavGroup[] = [
+  const groups: (NavGroup & { id: string })[] = [
     {
+      id: 'general',
       title: t('nav.general'),
       items: [
         { title: t('nav.dashboard'), url: '/', icon: LayoutDashboard },
@@ -35,7 +38,10 @@ export function useNavGroups(): NavGroup[] {
         },
       ],
     },
+    { id: 'people', title: t('nav.groups.people'), items: [] },
+    { id: 'teaching', title: t('nav.groups.teaching'), items: [] },
     {
+      id: 'school',
       title: t('nav.school'),
       items: [
         {
@@ -71,6 +77,7 @@ export function useNavGroups(): NavGroup[] {
       ],
     },
     {
+      id: 'me',
       title: t('nav.me'),
       items: [
         {
@@ -92,11 +99,23 @@ export function useNavGroups(): NavGroup[] {
     },
   ]
 
+  // Menu items of modules that are ON (the server already checked the rights).
+  for (const item of me?.menu ?? []) {
+    const group =
+      groups.find((g) => g.id === item.group) ??
+      groups.find((g) => g.id === 'school')
+    group?.items.push({
+      title: t(item.label),
+      url: item.path,
+      icon: moduleIcon(item.icon),
+    })
+  }
+
   const allowed = (item: { permission?: string }) =>
     !item.permission || can(item.permission)
 
   return groups
-    .map((group) => ({
+    .map(({ id: _id, ...group }) => ({
       ...group,
       items: group.items
         .filter(allowed)

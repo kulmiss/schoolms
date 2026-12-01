@@ -80,6 +80,8 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
     currency: 'ETB',
     status: 'active',
   },
+  modules: [],
+  menu: [],
   access: {
     is_owner: true,
     roles: ['owner'],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Access\Access;
+use App\Features\Features;
 use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
@@ -28,6 +29,44 @@ final class MePayload
             'permissions' => $access->permissions($user),
             'fields' => $access->fields($user),
         ];
+    }
+
+    /**
+     * Modules and features that are ON for this school, and the menu items this person may open.
+     *
+     * @return array{modules: list<string>, menu: list<array{key: string, module: string, label: string, path: string, icon: string, group: string}>}
+     */
+    private static function modules(User $user, School $school): array
+    {
+        $features = app(Features::class);
+        $access = app(Access::class);
+        $keys = [];
+        $menu = [];
+
+        foreach ($features->enabledModules($school) as $module) {
+            $keys[] = $module->key;
+
+            foreach (array_keys($module->features) as $feature) {
+                if ($features->enabled($module->featureKey($feature), $school)) {
+                    $keys[] = $module->featureKey($feature);
+                }
+            }
+
+            foreach ($module->menu as $item) {
+                if ($item['permission'] === null || $access->can($user, $item['permission'])) {
+                    $menu[] = [
+                        'key' => $item['key'],
+                        'module' => $module->key,
+                        'label' => $item['label'],
+                        'path' => $item['path'],
+                        'icon' => $item['icon'],
+                        'group' => $item['group'],
+                    ];
+                }
+            }
+        }
+
+        return ['modules' => $keys, 'menu' => $menu];
     }
 
     /**
@@ -66,6 +105,7 @@ final class MePayload
                 'status' => $current->status,
             ],
             'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
+            ...($current === null ? ['modules' => [], 'menu' => []] : app(CurrentSchool::class)->runAs($current, fn (): array => self::modules($user, $current))),
         ];
     }
 }

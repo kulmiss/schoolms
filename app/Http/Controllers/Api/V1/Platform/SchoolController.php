@@ -94,6 +94,7 @@ final class SchoolController extends PlatformController
             foreach ($keys as $key) {
                 $moduleList[] = [
                     'key' => $key,
+                    'core' => $module->core && $key === $module->key,
                     'module' => $module->name,
                     'enabled' => $features->enabled($key, $school),
                     'school_switch' => $switches[$key] ?? null,
@@ -226,6 +227,10 @@ final class SchoolController extends PlatformController
         if ($module === null || ! $registry->has($module)
             || ($feature !== null && ! array_key_exists($feature, $registry->get($module)->features))) {
             abort(422, __('Unknown module or feature.'));
+        }
+
+        if ($feature === null && $registry->get($module)->core) {
+            abort(422, __('Core modules are always on.'));
         }
     }
 }

@@ -36,6 +36,13 @@ php artisan platform:grant someone@example.com --revoke
 
 They must turn on 2-step sign-in, then open `/admin`.
 
+## After every deploy
+
+```sh
+php artisan migrate --force
+php artisan modules:install   # new modules give their default rights to existing schools
+```
+
 ## Nightly jobs
 
 The host must run `php artisan schedule:run` every minute (cron). It purges the recycle bin

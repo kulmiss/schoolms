@@ -54,10 +54,18 @@ final class ModuleRegistryTest extends TestCase
     {
         $registry = new ModuleRegistry([dirname(__DIR__, 2).'/Fixtures/modules']);
 
-        $this->assertSame(['alpha', 'beta'], array_keys($registry->all()));
+        $this->assertSame(['alpha', 'beta', 'gamma'], array_keys($registry->all()));
         $this->assertSame(['alpha'], $registry->get('beta')->dependsOn);
         $this->assertSame(['reports' => ['pro']], $registry->get('alpha')->features);
         $this->assertSame('alpha.view', $registry->get('alpha')->menu[0]['permission']);
+        $this->assertSame('school', $registry->get('alpha')->menu[0]['group'], 'Menu items without a group go to "school".');
+        $this->assertFalse($registry->get('alpha')->core);
+
+        $gamma = $registry->get('gamma');
+        $this->assertTrue($gamma->core);
+        $this->assertSame(['principal' => ['gamma.view', 'gamma.manage'], 'teacher' => ['gamma.view']], $gamma->roleDefaults);
+        $this->assertSame(['principal' => ['gamma.secret' => 'view']], $gamma->fieldDefaults);
+        $this->assertSame('people', $gamma->menu[0]['group']);
     }
 
     public function test_an_empty_or_missing_folder_gives_no_modules(): void
