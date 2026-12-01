@@ -1,0 +1,24 @@
+# Decisions
+
+Big decisions, newest last. "Owner" = Kulmiss.
+
+| # | Date | Decision | Why | By |
+|---|---|---|---|---|
+| D1 | 2026-12-01 | "Log in as": schools not told per visit; private log; privacy policy + terms say in general words that platform support staff may access accounts for support and safety | Legal + trust (children's data) | Owner (Q1 A) |
+| D2 | 2026-12-01 | Usernames unique worldwide, school picks freely; instant free-name suggestions; PIN lock after 5 wrong tries | One login page, no school code | Owner (Q2 C) |
+| D3 | 2026-12-01 | Support MySQL 8 + MariaDB 10.11+, PHP 8.3+, tested on both in CI | cPanel hosts vary | Owner (Q3 A) |
+| D4 | 2026-12-01 | cPanel SMTP with a slow throttled queue; switch to a provider later by setting | Shared-host email limits | Owner (Q4 A) |
+| D5 | 2026-12-01 | Live demo: separate database + subdomain, restored nightly from a snapshot, sends nothing | Never mixed with real schools; fast reset | Owner (Q5 A) |
+| D6 | 2026-12-01 | Fee lock = overdue amount above school minimum; also hides results from student login; quiz results stay visible | Clear rule | Owner (Q6 A) |
+| D7 | 2026-12-01 | ONE currency per school | Simple, exact totals | Owner (Q7 B) |
+| D8 | 2026-12-01 | Recycle bin auto-purges after 30 days, except protected money/marks/log tables (never) | Clean + safe | Owner (Q8 A) |
+| D9 | 2026-12-01 | Global from day one: global defaults, pluggable SMS per country, editable regional prices | Owner choice | Owner (Q9 B) |
+| D10 | 2026-12-01 | E.C. money months: 12 months, Pagume joins Nehase | Simple payroll/fees | Owner (Q10 A) |
+| D11 | 2026-12-01 | One account per person, roles per school; owner role at max one school | Parents/teachers in several schools | Owner (Q11 A) |
+| D12 | 2026-12-01 | Billing "per term" = fixed 4 months | Terms differ per school | Owner (Q12 A) |
+| D13 | 2026-12-01 | PDFs with mPDF; class teacher sees own class medical alerts; read-only mode = view/export/print only; messages show "may be seen by school leadership"; QR = random code; concept images as HTML/SVG → PNG | Approved small decisions | Owner |
+| D14 | 2026-12-01 | Laravel 13 (latest stable, PHP 8.3+) | Brief: latest stable | Claude |
+| D15 | 2026-12-01 | Money stored as BIGINT minor units + ISO 4217 decimals; never floats | Exact maths | Claude |
+| D16 | 2026-12-01 | Dashboards read summary tables built by queued jobs | Speed at 10k students on shared hosting | Claude |
+| D17 | 2026-12-01 | PIN lock = 15 minutes (not forever) + teacher/admin can unlock + alert after repeated locks | Stops guessing without letting others lock children out for good | Claude |
+| D18 | 2026-12-01 | Ethiopian dates via a tested library (andegna/calender or own wrapper), all stored as Gregorian | Proven maths; one storage format | Claude |

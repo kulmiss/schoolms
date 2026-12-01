@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3 design directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1800px; background: #EEF0F4; font-family: Inter, sans-serif; color: #111827; padding: 36px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  header img { width: 52px; height: 52px; }
+  header h1 { font: 700 30px "Inter Display", Inter, sans-serif; letter-spacing: -.02em; }
+  header p { color: #4B5563; font-size: 15px; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .dir { background: #fff; border-radius: 22px; padding: 26px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
+  .dir h2 { font-size: 22px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: #DCFCE7; color: #166534; }
+  .dir .tag { color: #6B7280; font-size: 14px; margin: 6px 0 16px; line-height: 1.45; }
+  .sw { display: flex; gap: 8px; margin-bottom: 14px; }
+  .sw span { flex: 1; height: 44px; border-radius: 10px; border: 1px solid rgba(0,0,0,.06); position: relative; }
+  .sw span i { position: absolute; bottom: -18px; left: 0; font-style: normal; font-size: 10.5px; color: #6B7280; }
+  .type { margin: 30px 0 18px; padding: 14px 16px; border-radius: 12px; background: #F9FAFB; }
+  .type .big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .type .small { font-size: 13px; color: #6B7280; margin-top: 4px; }
+  .stage { position: relative; height: 470px; }
+  /* desktop mock */
+  .desk { position: absolute; left: 0; top: 0; width: 440px; border-radius: 14px; overflow: hidden; background: var(--bg); color: var(--fg); border: 1px solid var(--line); font-family: var(--font); }
+  .desk .bar { height: 26px; background: var(--chrome); display: flex; align-items: center; gap: 5px; padding: 0 10px; }
+  .desk .bar b { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .desk .body { display: flex; height: 330px; }
+  .side { width: 104px; background: var(--side); padding: 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .side .logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; margin-bottom: 8px; color: var(--sidefg); }
+  .side .logo img { width: 18px; height: 18px; }
+  .side div.it { font-size: 10px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--sidefg); opacity: .8; }
+  .side div.it.on { background: var(--accent); color: #fff; opacity: 1; }
+  .main { flex: 1; padding: 14px; }
+  .main h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; font-family: var(--head); }
+  .main .sub { font-size: 9.5px; color: var(--muted); margin-bottom: 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; }
+  .kpi small { font-size: 8.5px; color: var(--muted); display: block; }
+  .kpi strong { font-size: 15px; font-family: var(--head); }
+  .kpi em { font-style: normal; font-size: 8.5px; color: var(--good); }
+  .chart { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 9px; height: 150px; }
+  .chart small { font-size: 9px; color: var(--muted); }
+  .bars { display: flex; align-items: flex-end; gap: 7px; height: 110px; margin-top: 8px; }
+  .bars span { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: .9; }
+  .bars span:nth-child(odd) { background: var(--accent2); }
+  /* phone mock */
+  .phone { position: absolute; right: 0; top: 70px; width: 196px; height: 396px; border-radius: 30px; padding: 8px; background: #0A0A0A; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  .scr { width: 100%; height: 100%; border-radius: 23px; overflow: hidden; background: var(--dbg); color: var(--dfg); font-family: var(--font); padding: 16px 12px; }
+  .scr .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .scr .hi { font-size: 13px; font-weight: 700; font-family: var(--head); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; padding: 4px 8px; border-radius: 99px; background: var(--dcard); border: 1px solid var(--dline); }
+  .chip i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent2); display: inline-block; }
+  .tile { background: var(--dcard); border: 1px solid var(--dline); border-radius: var(--r); padding: 10px; margin-bottom: 8px; }
+  .tile small { font-size: 8.5px; color: var(--dmuted); display: block; }
+  .tile strong { font-size: 13px; font-family: var(--head); }
+  .ok { color: var(--good); }
+  .due { color: var(--warn); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn { background: var(--accent); color: #fff; font-size: 9.5px; font-weight: 600; text-align: center; padding: 9px 4px; border-radius: var(--r-btn); }
+  .btn.alt { background: var(--dcard); color: var(--dfg); border: 1px solid var(--dline); }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 6px; }
+  .spark span { flex: 1; background: var(--accent2); border-radius: 2px; }
+  .notes { margin-top: 18px; font-size: 13px; line-height: 1.55; color: #374151; }
+  .notes b { color: #111827; }
+  .lbl { position: absolute; font-size: 11px; color: #6B7280; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-mark.svg" alt="">
+  <div>
+    <h1>3 design directions for the app</h1>
+    <p>Each card shows the owner dashboard (desktop, light) and the parent home (phone, dark). Same layout, different feel.</p>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const dirs = [
+  { name: 'A · Clarity', rec: true,
+    tag: 'Calm, sharp and data-first. Cool greys with one strong indigo. Feels like modern pro software. Charts are easy to read.',
+    font: 'Inter, sans-serif', head: "'Inter Display', Inter, sans-serif", r: '10px', rsm: '7px', rbtn: '9px',
+    sw: [['#4F46E5','Indigo'],['#F59E0B','Amber'],['#0F172A','Ink'],['#F8FAFC','Paper'],['#10B981','Success']],
+    bg:'#F8FAFC', fg:'#0F172A', card:'#FFFFFF', line:'#E2E8F0', muted:'#64748B', chrome:'#E2E8F0', side:'#0F172A', sidefg:'#E2E8F0',
+    accent:'#4F46E5', accent2:'#A5B4FC', good:'#059669', warn:'#F59E0B',
+    dbg:'#0B0F19', dfg:'#E5E7EB', dcard:'#151B2B', dline:'#232B3E', dmuted:'#94A3B8',
+    notes: '<b>Best for:</b> owners, accountants and busy admin work. <b>Risk:</b> can feel a bit "corporate" for KG parents. That\'s fixed by simple mode and friendly illustrations.' },
+  { name: 'B · Sunrise', rec: false,
+    tag: 'Warm, friendly and rounded. Cream background, coral and teal. Big soft buttons. Feels like a family app.',
+    font: "'DM Sans', sans-serif", head: 'Poppins, sans-serif', r: '16px', rsm: '12px', rbtn: '99px',
+    sw: [['#F2613F','Coral'],['#14B8A6','Teal'],['#3B2F2F','Cocoa'],['#FFF8F1','Cream'],['#22C55E','Success']],
+    bg:'#FFF8F1', fg:'#3B2F2F', card:'#FFFFFF', line:'#F3E3D3', muted:'#8B7769', chrome:'#F3E3D3', side:'#FFFFFF', sidefg:'#3B2F2F',
+    accent:'#F2613F', accent2:'#14B8A6', good:'#16A34A', warn:'#EA580C',
+    dbg:'#1C1614', dfg:'#F5EDE6', dcard:'#2A211D', dline:'#3A2E28', dmuted:'#B8A89B',
+    notes: '<b>Best for:</b> parents, KG and primary schools. <b>Risk:</b> dense screens (marks grid, finance) look less "serious", and coral is close to the red used for warnings.' },
+  { name: 'C · Savanna', rec: false,
+    tag: 'Trusted and classic. Deep green with gold, serif headings. Feels like a respected old school, made modern.',
+    font: 'Inter, sans-serif', head: 'Lora, serif', r: '8px', rsm: '6px', rbtn: '8px',
+    sw: [['#14532D','Forest'],['#D4A017','Gold'],['#1C1917','Stone'],['#FAFAF5','Ivory'],['#65A30D','Success']],
+    bg:'#FAFAF5', fg:'#1C1917', card:'#FFFFFF', line:'#E7E5DA', muted:'#78716C', chrome:'#E7E5DA', side:'#14532D', sidefg:'#ECFDF5',
+    accent:'#166534', accent2:'#D4A017', good:'#15803D', warn:'#B45309',
+    dbg:'#0C1410', dfg:'#E7EDE9', dcard:'#16211B', dline:'#243229', dmuted:'#9CB0A4',
+    notes: '<b>Best for:</b> secondary schools and premium private schools. <b>Risk:</b> serif headings are harder to read on cheap phones, and green clashes with many school brand colours.' },
+];
+const bars = [42, 55, 48, 66, 61, 74, 70, 82, 77, 88];
+const spark = [60, 72, 66, 80, 76, 90, 86];
+document.getElementById('grid').innerHTML = dirs.map(d => {
+  const v = `--font:${d.font};--head:${d.head};--r:${d.r};--r-sm:${d.rsm};--r-btn:${d.rbtn};--bg:${d.bg};--fg:${d.fg};--card:${d.card};--line:${d.line};--muted:${d.muted};--chrome:${d.chrome};--side:${d.side};--sidefg:${d.sidefg};--accent:${d.accent};--accent2:${d.accent2};--good:${d.good};--warn:${d.warn};--dbg:${d.dbg};--dfg:${d.dfg};--dcard:${d.dcard};--dline:${d.dline};--dmuted:${d.dmuted}`;
+  return `<section class="dir" style="${v}">
+    <h2>${d.name} ${d.rec ? '<span class="badge">Recommended</span>' : ''}</h2>
+    <p class="tag">${d.tag}</p>
+    <div class="sw">${d.sw.map(s => `<span style="background:${s[0]}"><i>${s[1]}</i></span>`).join('')}</div>
+    <div class="type" style="font-family:${d.font}"><div class="big" style="font-family:${d.head}">Good morning, Amina</div><div class="small">Body text · 14 px · numbers 1 234 567.50 · ETB · USD</div></div>
+    <div class="stage">
+      <div class="desk"><div class="bar"><b></b><b></b><b></b></div><div class="body">
+        <div class="side"><div class="logo"><img src="logo-mark.svg" alt="">Ilmora</div>
+          <div class="it on">Dashboard</div><div class="it">Students</div><div class="it">Attendance</div><div class="it">Exams</div><div class="it">Fees</div><div class="it">Reports</div></div>
+        <div class="main"><h3>Owner dashboard</h3><div class="sub">Greenfield Academy · Term 2 · Main branch</div>
+          <div class="kpis"><div class="kpi"><small>Students</small><strong>1,248</strong> <em>+4%</em></div><div class="kpi"><small>Attendance today</small><strong>94.2%</strong></div><div class="kpi"><small>Fees collected</small><strong>78%</strong> <em>+6%</em></div></div>
+          <div class="chart"><small>Fees collected per month</small><div class="bars">${bars.map(b => `<span style="height:${b}%"></span>`).join('')}</div></div>
+        </div></div></div>
+      <div class="phone"><div class="scr">
+        <div class="top"><span class="hi">Hi, Fatima</span><span class="chip"><i></i>Yusuf ▾</span></div>
+        <div class="tile"><small>Today</small><strong class="ok">Present · 7:42</strong></div>
+        <div class="tile"><small>Fees owed</small><strong class="due">2,400.00 ETB</strong><small>Due 15 Dec</small></div>
+        <div class="tile"><small>Maths average</small><strong>82%</strong><div class="spark">${spark.map(s => `<span style="height:${s}%"></span>`).join('')}</div></div>
+        <div class="btns"><div class="btn">Pay info</div><div class="btn alt">Message</div></div>
+      </div></div>
+    </div>
+    <p class="notes">${d.notes}</p>
+  </section>`;
+}).join('');
+</script>
+</body>
+</html>
