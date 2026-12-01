@@ -40,3 +40,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D34 | 2026-12-01 | Self sign-up: owner account + school on Free + main branch + 8 roles; verification email sent but not blocking | Low friction, no trial (brief) | Claude |
 | D35 | 2026-12-01 | Setup wizard in Phase 1 = basics, levels, branches, security, student ID format. Years/terms, classes, subjects, grading and sample data join the wizard in Phase 2/4 | Those modules come later | Claude |
 | D36 | 2026-12-01 | Staff idle sign-out: choices 5–480 min or off; only browser sessions; parents/students never | Brief | Claude |
+| D37 | 2026-12-01 | UI built from Radix + Tailwind in shadcn style (written in the repo, no CLI download); pages load only when opened | Small first load on phones | Claude |
+| D38 | 2026-12-01 | /sw.js served by Laravel from the Vite manifest: built files cached, pages network-first with an offline shell, API never cached (offline sync comes with attendance/marks) | One source of truth, no build plugin | Claude |
+| D39 | 2026-12-01 | Opera Mini (extreme mode) gets a friendly "open in Chrome" page | Brief | Claude |
+| D40 | 2026-12-01 | Sign-in, sign-up and invitation-accept refuse requests without a session (400) before changing anything | Found while testing in a real browser | Claude |

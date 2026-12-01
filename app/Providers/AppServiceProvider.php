@@ -9,8 +9,10 @@ use App\Access\Catalog;
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Invitations\InvitationAccepted;
+use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
+use App\Search\SearchRegistry;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Access::class);
         $this->app->scoped(Catalog::class);
         $this->app->scoped(SchoolSettings::class);
+        $this->app->singleton(SearchRegistry::class);
     }
 
     public function boot(): void
@@ -45,6 +48,28 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return $this->app->make(Access::class)->can($user, $ability);
+        });
+
+        // Global search: people in the current school (needs members.view).
+        $this->app->make(SearchRegistry::class)->register('people', function (User $user, string $query): array {
+            if (! $this->app->make(Access::class)->can($user, 'members.view')) {
+                return [];
+            }
+
+            $like = addcslashes(mb_strtolower($query), '%_\\');
+
+            return array_values(Membership::query()
+                ->with('user')
+                ->whereHas('user', fn ($q) => $q->where('name', 'like', '%'.$like.'%')->orWhere('username', 'like', $like.'%'))
+                ->limit(8)
+                ->get()
+                ->map(fn (Membership $m): array => [
+                    'id' => $m->ulid,
+                    'title' => (string) $m->user?->name,
+                    'subtitle' => $m->user?->username,
+                    'url' => '/members?focus='.$m->ulid,
+                ])
+                ->all());
         });
 
         // Every new school gets the 8 prebuilt roles.

@@ -1,0 +1,21 @@
+{
+    "roles.owner": "Owner",
+    "roles.principal": "Principal",
+    "roles.vice_principal": "Vice principal",
+    "roles.registrar": "Registrar / admin staff",
+    "roles.accountant": "Accountant / cashier",
+    "roles.teacher": "Teacher",
+    "roles.parent": "Parent",
+    "roles.student": "Student",
+    "permissions.school_settings_manage": "Change school settings",
+    "permissions.branches_manage": "Manage branches",
+    "permissions.roles_manage": "Manage roles",
+    "permissions.members_view": "See people",
+    "permissions.members_manage": "Manage people",
+    "permissions.members_invite": "Invite people",
+    "permissions.members_unlock_pin": "Unlock student PINs",
+    "permissions.activity_view": "See the activity log",
+    "permissions.recycle_view": "See the recycle bin",
+    "permissions.recycle_restore": "Restore from the recycle bin",
+    "fields.member_contact": "People's email and phone"
+}

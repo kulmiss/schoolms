@@ -143,6 +143,16 @@ final class SessionController extends Controller
         return $this->signIn($request, $user, 'two_factor', $remember);
     }
 
+    /**
+     * Public: who is signed in on this browser? Answers 200 for guests too (no console error).
+     */
+    public function session(Request $request): JsonResponse
+    {
+        $user = $request->user('sanctum');
+
+        return response()->json(['me' => $user instanceof User ? MePayload::for($user, $this->context->get()) : null]);
+    }
+
     public function me(Request $request): JsonResponse
     {
         return response()->json(MePayload::for($this->currentUser($request), $this->context->get()));

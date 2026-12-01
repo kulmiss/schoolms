@@ -41,6 +41,9 @@ final class SignupService
                 'timezone' => $school['timezone'],
                 'calendar' => $school['calendar'],
                 'locale' => 'en',
+                'week_start' => 1,
+                // Saturday + Sunday by default; the setup wizard lets the school change it.
+                'weekend_days' => [0, 6],
                 'status' => School::STATUS_ACTIVE,
             ]);
 

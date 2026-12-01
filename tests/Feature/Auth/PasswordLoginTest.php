@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Models\LoginEvent;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -166,5 +167,18 @@ final class PasswordLoginTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.result', 'success')
             ->assertJsonPath('data.1.result', 'failed');
+    }
+
+    public function test_sign_in_from_another_address_is_refused_before_anything_happens(): void
+    {
+        $this->person();
+
+        // No Origin/Referer of the app: Sanctum gives no session.
+        $this->postJson('/api/v1/auth/login', ['login' => 'amina01', 'password' => 'secret-pass'])
+            ->assertStatus(400)
+            ->assertJsonPath('code', 'session_unavailable');
+
+        $this->postJson('/api/v1/signup', ['school_name' => 'X'])->assertStatus(400);
+        $this->assertSame(0, School::query()->count());
     }
 }

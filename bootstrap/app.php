@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EnforceStaffSecurity;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
 use App\Tenancy\MissingSchoolContext;
 use Illuminate\Auth\Middleware\Authorize;
@@ -56,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'school' => SetSchoolContext::class,
             'feature' => EnsureFeatureEnabled::class,
             'staff.security' => EnforceStaffSecurity::class,
+            'session.required' => RequireSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

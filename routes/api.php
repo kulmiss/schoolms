@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RoleController;
 use App\Http\Controllers\Api\V1\School\SchoolController;
+use App\Http\Controllers\Api\V1\School\SearchController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,7 +22,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     // Signing in. The per-IP limit is high on purpose: a whole class signs in from one school network.
     // Wrong passwords/PINs are limited per account in SessionController.
-    Route::middleware('throttle:300,1')->prefix('auth')->group(function (): void {
+    Route::middleware(['throttle:300,1', 'session.required'])->prefix('auth')->group(function (): void {
         Route::post('/login', [SessionController::class, 'login'])->name('auth.login');
         Route::post('/pin-login', [SessionController::class, 'pinLogin'])->name('auth.pin');
         Route::post('/two-factor-challenge', [SessionController::class, 'twoFactorChallenge'])->name('auth.two-factor');
@@ -29,13 +30,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/reset-password', [PasswordController::class, 'reset'])->name('auth.reset');
     });
 
+    Route::get('/auth/session', [SessionController::class, 'session'])->middleware(['school', 'staff.security:idle'])->name('auth.session');
+
     // A school signs itself up (guest or signed-in person without a school of their own).
-    Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:10,60')->name('signup');
+    Route::post('/signup', [SignupController::class, 'store'])->middleware(['throttle:10,60', 'session.required'])->name('signup');
 
     // Invitations work for guests and signed-in people.
     Route::middleware('throttle:20,1')->group(function (): void {
         Route::get('/invitations/{tokenOrCode}', [InvitationController::class, 'show'])->name('invitations.show');
-        Route::post('/invitations/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+        Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware('session.required')->name('invitations.accept');
     });
 
     // Signed in: my account (never blocked by "2-step required", so people can turn it on).
@@ -57,6 +60,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     // Signed in: school data (needs a chosen school + a permission; staff may need 2-step).
     Route::middleware(['auth:sanctum', 'school', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
+        Route::get('/search', SearchController::class)->middleware('throttle:120,1')->name('search');
+
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
         Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');
         Route::patch('/school/settings', [SchoolController::class, 'updateSettings'])->middleware('can:school.settings.manage')->name('school.settings');
