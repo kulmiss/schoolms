@@ -1,0 +1,272 @@
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useParams } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { ApiError, get, patch, put } from '@/lib/api'
+import { platformCan } from '@/lib/platform'
+import { useMe } from '@/lib/session'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { AdminPage } from './admin-page'
+import { adminDate } from './format'
+import { StatusBadge } from './status-badge'
+import { SwitchSelect } from './switch-select'
+import { type AdminSchool, type Overview, type Switch } from './types'
+
+interface Detail extends AdminSchool {
+  people: number
+  branches: number
+  timezone: string
+  calendar: string
+  setup_completed: boolean
+  features: {
+    key: string
+    module: string
+    enabled: boolean
+    school_switch: Switch
+  }[]
+}
+
+const SETTABLE = ['active', 'read_only', 'suspended'] as const
+
+export function AdminSchoolDetail() {
+  const { t } = useTranslation()
+  const { id } = useParams({ from: '/admin/schools/$id' })
+  const me = useMe()
+  const client = useQueryClient()
+  const school = useQuery({
+    queryKey: ['platform', 'school', id],
+    queryFn: () => get<Detail>(`/platform/schools/${id}`),
+  })
+  const plans = useQuery({
+    queryKey: ['platform', 'overview'],
+    queryFn: () => get<Overview>('/platform/overview'),
+  })
+  const [plan, setPlan] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const data = school.data
+  const canPlan = platformCan(me, 'schools.plan')
+  const canStatus = platformCan(me, 'schools.status')
+  const canSwitch = platformCan(me, 'features.manage')
+  const chosenPlan = plan ?? data?.plan?.key ?? ''
+  const chosenStatus = status ?? data?.status ?? 'active'
+  const changed =
+    (plan !== null && plan !== data?.plan?.key) ||
+    (status !== null && status !== data?.status)
+
+  async function refresh() {
+    await client.invalidateQueries({ queryKey: ['platform'] })
+  }
+
+  async function save() {
+    setSaving(true)
+    try {
+      await patch(`/platform/schools/${id}`, {
+        ...(plan !== null && plan !== data?.plan?.key ? { plan } : {}),
+        ...(status !== null && status !== data?.status ? { status } : {}),
+        reason: reason.trim(),
+      })
+      // Load the saved values first, so the form never shows the old ones.
+      await refresh()
+      setPlan(null)
+      setStatus(null)
+      setReason('')
+      toast.success(t('app.saved'))
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : t('app.error'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function setSwitch(key: string, enabled: Switch) {
+    try {
+      await put(`/platform/schools/${id}/features`, { key, enabled })
+      toast.success(t('app.saved'))
+      await refresh()
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : t('app.error'))
+    }
+  }
+
+  return (
+    <AdminPage
+      title={data?.name ?? t('app.loading')}
+      description={data ? `${data.code} · ${data.country ?? '—'}` : ''}
+      actions={
+        <Button variant='outline' asChild>
+          <Link to='/admin/schools'>
+            <ArrowLeft /> {t('admin.schools.title')}
+          </Link>
+        </Button>
+      }
+    >
+      {data && (
+        <div className='grid gap-4 lg:grid-cols-2'>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('admin.school.facts')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className='grid grid-cols-2 gap-x-4 gap-y-2 text-sm'>
+                <dt className='text-muted-foreground'>
+                  {t('admin.schools.status')}
+                </dt>
+                <dd>
+                  <StatusBadge status={data.status} />
+                </dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.schools.plan')}
+                </dt>
+                <dd>{data.plan?.name ?? '—'}</dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.schools.owner')}
+                </dt>
+                <dd className='break-all'>
+                  {data.owner
+                    ? `${data.owner.name} (${data.owner.email ?? '—'})`
+                    : '—'}
+                </dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.schools.people')}
+                </dt>
+                <dd>{data.people}</dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.school.branches')}
+                </dt>
+                <dd>{data.branches}</dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.school.setup')}
+                </dt>
+                <dd>
+                  {data.setup_completed ? t('activity.yes') : t('activity.no')}
+                </dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.school.calendar')}
+                </dt>
+                <dd>
+                  {t(`signup.${data.calendar}`, {
+                    defaultValue: data.calendar,
+                  })}{' '}
+                  · {data.timezone} · {data.currency}
+                </dd>
+                <dt className='text-muted-foreground'>
+                  {t('admin.schools.created')}
+                </dt>
+                <dd>{adminDate(data.created_at)}</dd>
+              </dl>
+            </CardContent>
+          </Card>
+
+          {(canPlan || canStatus) && data.status !== 'closed' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('admin.school.change')}</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {canPlan && (
+                  <div className='space-y-2'>
+                    <Label htmlFor='plan'>{t('admin.schools.plan')}</Label>
+                    <Select value={chosenPlan} onValueChange={setPlan}>
+                      <SelectTrigger id='plan' className='w-full'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {plans.data?.by_plan.map((p) => (
+                          <SelectItem key={p.key} value={p.key}>
+                            {p.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                {canStatus && (
+                  <div className='space-y-2'>
+                    <Label htmlFor='status'>{t('admin.schools.status')}</Label>
+                    <Select value={chosenStatus} onValueChange={setStatus}>
+                      <SelectTrigger id='status' className='w-full'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SETTABLE.map((s) => (
+                          <SelectItem key={s} value={s}>
+                            {t(`admin.status.${s}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                <div className='space-y-2'>
+                  <Label htmlFor='reason'>{t('admin.school.reason')}</Label>
+                  <Textarea
+                    id='reason'
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder={t('admin.school.reasonHint')}
+                    maxLength={500}
+                  />
+                </div>
+                <Button
+                  onClick={() => void save()}
+                  disabled={!changed || reason.trim().length < 3 || saving}
+                >
+                  {t('app.save')}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {canSwitch && data.features.length > 0 && (
+            <Card className='lg:col-span-2'>
+              <CardHeader>
+                <CardTitle>{t('admin.school.switches')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className='divide-y'>
+                  {data.features.map((f) => (
+                    <li
+                      key={f.key}
+                      className='flex flex-wrap items-center justify-between gap-2 py-2'
+                    >
+                      <div>
+                        <p className='font-medium'>{f.module}</p>
+                        <p className='text-xs text-muted-foreground'>
+                          {f.key} ·{' '}
+                          {f.enabled
+                            ? t('admin.switch.on')
+                            : t('admin.switch.off')}
+                        </p>
+                      </div>
+                      <SwitchSelect
+                        value={f.school_switch}
+                        defaultOn
+                        label={f.key}
+                        onChange={(v) => void setSwitch(f.key, v)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+    </AdminPage>
+  )
+}

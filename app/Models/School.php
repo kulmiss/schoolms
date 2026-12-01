@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RecordsActivity;
+use Database\Factories\SchoolFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * A school is the tenant. It is platform-level (it has no school_id itself).
+ *
+ * @property int $id
+ * @property string $ulid
+ * @property string $name
+ * @property string $code
+ * @property int|null $owner_id
+ * @property int|null $plan_id
+ * @property string|null $country
+ * @property string $currency
+ * @property string $timezone
+ * @property string $locale
+ * @property string $calendar
+ * @property string $date_format
+ * @property int $week_start
+ * @property list<int>|null $weekend_days
+ * @property string $status
+ * @property bool $is_demo
+ * @property Carbon|null $setup_completed_at
+ */
+class School extends Model
+{
+    /** @use HasFactory<SchoolFactory> */
+    use HasFactory, HasPublicId, RecordsActivity, SoftDeletes;
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_READ_ONLY = 'read_only';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
+    public const STATUS_CLOSED = 'closed';
+
+    protected $fillable = [
+        'name', 'code', 'owner_id', 'plan_id', 'country', 'currency', 'timezone', 'locale',
+        'calendar', 'date_format', 'week_start', 'weekend_days', 'status', 'is_demo',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'week_start' => 'integer',
+            'weekend_days' => 'array',
+            'is_demo' => 'boolean',
+            'setup_completed_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** A school's own changes go to its own log. */
+    protected function activitySchool(): ?School
+    {
+        return $this;
+    }
+
+    /**
+     * The chain head changes with every log row; logging it would never end.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnored(): array
+    {
+        return ['activity_seq', 'activity_head'];
+    }
+
+    /**
+     * People in this school. Read them inside this school's context (or a platform bypass).
+     *
+     * @return HasMany<Membership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    /**
+     * Branches of this school. Read them inside this school's context.
+     *
+     * @return HasMany<Branch, $this>
+     */
+    public function branches(): HasMany
+    {
+        return $this->hasMany(Branch::class);
+    }
+}
