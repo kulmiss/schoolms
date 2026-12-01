@@ -1,0 +1,12 @@
+{
+    "key": "alpha",
+    "name": "Alpha",
+    "version": "1.0.0",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [
+        { "key": "reports", "default_plans": ["pro"] }
+    ],
+    "menu": [
+        { "key": "alpha", "label": "menu.alpha", "path": "/alpha", "icon": "box", "permission": "alpha.view" }
+    ]
+}

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $name
  * @property string $code
  * @property int|null $owner_id
+ * @property int|null $plan_id
  * @property string|null $country
  * @property string $currency
  * @property string $timezone
@@ -45,7 +46,7 @@ class School extends Model
     public const STATUS_CLOSED = 'closed';
 
     protected $fillable = [
-        'name', 'code', 'owner_id', 'country', 'currency', 'timezone', 'locale',
+        'name', 'code', 'owner_id', 'plan_id', 'country', 'currency', 'timezone', 'locale',
         'calendar', 'date_format', 'week_start', 'weekend_days', 'status', 'is_demo',
     ];
 
@@ -56,6 +57,14 @@ class School extends Model
             'weekend_days' => 'array',
             'is_demo' => 'boolean',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
     }
 
     /**

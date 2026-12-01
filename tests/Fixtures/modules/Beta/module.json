@@ -1,0 +1,7 @@
+{
+    "key": "beta",
+    "name": "Beta",
+    "version": "1.0.0",
+    "depends_on": ["alpha"],
+    "default_plans": ["basic", "pro"]
+}
