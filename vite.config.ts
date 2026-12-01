@@ -6,10 +6,13 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     plugins: [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/main.tsx'],
-            refresh: true,
-        }),
+        // The Laravel plugin is for the dev server and builds only; Vitest does not need it.
+        process.env.VITEST
+            ? null
+            : laravel({
+                  input: ['resources/css/app.css', 'resources/js/main.tsx'],
+                  refresh: true,
+              }),
         react(),
         tailwindcss(),
     ],
