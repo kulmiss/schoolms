@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Plus } from 'lucide-react'
+import { HeartPulse, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { get } from '@/lib/api'
 import { useCan } from '@/lib/session'
@@ -84,6 +84,13 @@ export function StudentsPage() {
           >
             {row.original.name}
           </Link>
+          {row.original.medical_alert && (
+            <HeartPulse
+              className='ms-1 inline size-4 text-destructive'
+              role='img'
+              aria-label={t('students.medicalAlert')}
+            />
+          )}
           <p className='text-xs text-muted-foreground'>
             {row.original.student_no}
             <span className='sm:hidden'>

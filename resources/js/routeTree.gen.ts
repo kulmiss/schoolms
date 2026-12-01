@@ -42,6 +42,8 @@ import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_a
 import { Route as AuthenticatedSettingsLevelsRouteImport } from './routes/_authenticated/settings/levels'
 import { Route as AuthenticatedSettingsSchoolSecurityRouteImport } from './routes/_authenticated/settings/school-security'
 import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings/security'
+import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff/index'
+import { Route as AuthenticatedStaffIdRouteImport } from './routes/_authenticated/staff/$id'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students/index'
 import { Route as AuthenticatedStudentsIdRouteImport } from './routes/_authenticated/students/$id'
 import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/index'
@@ -224,6 +226,16 @@ const AuthenticatedSettingsSecurityRoute =
     path: '/security',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
+  id: '/staff/',
+  path: '/staff/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStaffIdRoute = AuthenticatedStaffIdRouteImport.update({
+  id: '/staff/$id',
+  path: '/staff/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStudentsIndexRoute =
   AuthenticatedStudentsIndexRouteImport.update({
     id: '/students/',
@@ -270,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/staff/$id': typeof AuthenticatedStaffIdRoute
   '/students/$id': typeof AuthenticatedStudentsIdRoute
   '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/invite/': typeof authInviteIndexRoute
@@ -281,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/staff/': typeof AuthenticatedStaffIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
@@ -306,6 +320,7 @@ export interface FileRoutesByTo {
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/staff/$id': typeof AuthenticatedStaffIdRoute
   '/students/$id': typeof AuthenticatedStudentsIdRoute
   '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/invite': typeof authInviteIndexRoute
@@ -317,6 +332,7 @@ export interface FileRoutesByTo {
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
+  '/staff': typeof AuthenticatedStaffIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
   '/admin/schools': typeof AdminSchoolsIndexRoute
 }
@@ -346,6 +362,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/_authenticated/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/_authenticated/staff/$id': typeof AuthenticatedStaffIdRoute
   '/_authenticated/students/$id': typeof AuthenticatedStudentsIdRoute
   '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/(auth)/invite/': typeof authInviteIndexRoute
@@ -357,6 +374,7 @@ export interface FileRoutesById {
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
@@ -386,6 +404,7 @@ export interface FileRouteTypes {
     | '/settings/levels'
     | '/settings/school-security'
     | '/settings/security'
+    | '/staff/$id'
     | '/students/$id'
     | '/admin/schools/$id'
     | '/invite/'
@@ -397,6 +416,7 @@ export interface FileRouteTypes {
     | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
+    | '/staff/'
     | '/students/'
     | '/admin/schools/'
   fileRoutesByTo: FileRoutesByTo
@@ -422,6 +442,7 @@ export interface FileRouteTypes {
     | '/settings/levels'
     | '/settings/school-security'
     | '/settings/security'
+    | '/staff/$id'
     | '/students/$id'
     | '/admin/schools/$id'
     | '/invite'
@@ -433,6 +454,7 @@ export interface FileRouteTypes {
     | '/recycle-bin'
     | '/roles'
     | '/settings'
+    | '/staff'
     | '/students'
     | '/admin/schools'
   id:
@@ -461,6 +483,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/levels'
     | '/_authenticated/settings/school-security'
     | '/_authenticated/settings/security'
+    | '/_authenticated/staff/$id'
     | '/_authenticated/students/$id'
     | '/admin/schools/$id'
     | '/(auth)/invite/'
@@ -472,6 +495,7 @@ export interface FileRouteTypes {
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
+    | '/_authenticated/staff/'
     | '/_authenticated/students/'
     | '/admin/schools/'
   fileRoutesById: FileRoutesById
@@ -723,6 +747,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsSecurityRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/staff/': {
+      id: '/_authenticated/staff/'
+      path: '/staff'
+      fullPath: '/staff/'
+      preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/staff/$id': {
+      id: '/_authenticated/staff/$id'
+      path: '/staff/$id'
+      fullPath: '/staff/$id'
+      preLoaderRoute: typeof AuthenticatedStaffIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/students/': {
       id: '/_authenticated/students/'
       path: '/students'
@@ -782,6 +820,7 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedStaffIdRoute: typeof AuthenticatedStaffIdRoute
   AuthenticatedStudentsIdRoute: typeof AuthenticatedStudentsIdRoute
   AuthenticatedAcademicIndexRoute: typeof AuthenticatedAcademicIndexRoute
   AuthenticatedActivityIndexRoute: typeof AuthenticatedActivityIndexRoute
@@ -790,12 +829,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
+  AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
   AuthenticatedStudentsIndexRoute: typeof AuthenticatedStudentsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedStaffIdRoute: AuthenticatedStaffIdRoute,
   AuthenticatedStudentsIdRoute: AuthenticatedStudentsIdRoute,
   AuthenticatedAcademicIndexRoute: AuthenticatedAcademicIndexRoute,
   AuthenticatedActivityIndexRoute: AuthenticatedActivityIndexRoute,
@@ -804,6 +845,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
+  AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
   AuthenticatedStudentsIndexRoute: AuthenticatedStudentsIndexRoute,
 }
 

@@ -116,7 +116,8 @@
     },
     "academic": "Classes & years",
     "calendar": "Calendar",
-    "students": "Students"
+    "students": "Students",
+    "staff": "Staff"
   },
   "search": {
     "placeholder": "Search people…",
@@ -802,7 +803,8 @@
     "now": "now",
     "electives": "Electives",
     "noElectives": "No electives chosen.",
-    "noElectivesOffered": "The class offers no electives."
+    "noElectivesOffered": "The class offers no electives.",
+    "medicalAlert": "Medical alert"
   },
   "guardians": {
     "search": "Find a guardian already in the school",
@@ -873,7 +875,8 @@
     "unknown": "Not known",
     "edit": "Health notes of {{name}}",
     "allergiesHint": "Allergies and conditions show a medical alert to staff who may see it.",
-    "private": "Private: only staff with the right to see health notes can read this."
+    "private": "Private: only staff with the right to see health notes can read this.",
+    "alertOnly": "As class teacher you see only allergies and conditions."
   },
   "documents": {
     "private": "Private files. Only staff with the right to see documents can open them.",
@@ -900,6 +903,86 @@
       "id_document": "ID document",
       "photo_consent": "Photo permission",
       "other": "Other"
+    },
+    "from": "From",
+    "until": "Until (empty = no end)",
+    "openEnded": "no end"
+  },
+  "staff": {
+    "title": "Staff",
+    "description_one": "{{count}} staff member",
+    "description_other": "{{count}} staff members",
+    "howToAdd": "To add staff, invite them on the People page and give them a staff role. Their staff record is made at once.",
+    "search": "Search name, number or job",
+    "empty": "No staff found.",
+    "notFound": "This staff member was not found.",
+    "name": "Name",
+    "jobTitle": "Job title",
+    "department": "Department",
+    "roles": "Roles",
+    "employment": "Employment",
+    "employments": {
+      "full_time": "Full time",
+      "part_time": "Part time",
+      "contract": "Contract",
+      "volunteer": "Volunteer"
+    },
+    "gender": "Gender",
+    "startedOn": "Started on",
+    "endedOn": "Left on",
+    "work": "Work",
+    "personal": "Personal details",
+    "emergency": "Emergency contact",
+    "emergencyName": "Emergency contact name",
+    "emergencyRelation": "Relation",
+    "emergencyPhone": "Emergency contact phone",
+    "qualifications": "Qualifications",
+    "noQualifications": "No qualifications yet.",
+    "qualificationsHelp": "Degrees, diplomas and certificates.",
+    "qualificationN": "Qualification {{n}}",
+    "qualificationTitle": "Title (for example BSc Mathematics)",
+    "institution": "School or university",
+    "year": "Year",
+    "addQualification": "Add qualification",
+    "removeQualification": "Remove",
+    "tabs": {
+      "details": "Details",
+      "teaching": "Teaching",
+      "bank": "Bank",
+      "documents": "Documents"
+    },
+    "bank": {
+      "title": "Bank details",
+      "bank_name": "Bank",
+      "branch_name": "Branch",
+      "account_name": "Account name",
+      "account_number": "Account number",
+      "mobile_money": "Mobile money number",
+      "private": "Private and encrypted. Only the owner and the accountant can see this."
+    },
+    "documentTypes": {
+      "contract": "Contract",
+      "certificate": "Certificate",
+      "cv": "CV",
+      "id_document": "ID document",
+      "other": "Other"
     }
+  },
+  "teaching": {
+    "classTeacherOf": "Class teacher of",
+    "noClass": "Not a class teacher.",
+    "classTeacherHelp": "Class teachers are chosen on the Classes & years page.",
+    "teaches": "Teaches",
+    "none": "No classes yet.",
+    "allSubjects": "All subjects",
+    "add": "Add a class",
+    "class": "Class",
+    "section": "Section",
+    "subject": "Subject",
+    "addButton": "Add",
+    "remove": "Remove {{name}}",
+    "saved": "Teaching saved.",
+    "help": "Teachers see only the students of the sections they teach or are class teacher of.",
+    "noAccess": "You cannot see teaching details."
   }
 }

@@ -185,9 +185,9 @@ final class StudentsTest extends TestCase
         $s = $this->add('Amina', 'Yusuf', ['phone' => '+254700000001', 'address' => 'Nairobi', 'national_id' => 'B123']);
         $id = $s['id'];
 
+        // A teacher who does not teach the student's class does not even find them (D64).
         $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
-        $this->switchTo($teacher)->fromApp()->getJson("/api/v1/students/$id")->assertOk()
-            ->assertJsonPath('contact', null)->assertJsonPath('national_id', null);
+        $this->switchTo($teacher)->fromApp()->getJson("/api/v1/students/$id")->assertNotFound();
 
         $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
         $this->switchTo($accountant)->fromApp()->getJson("/api/v1/students/$id")

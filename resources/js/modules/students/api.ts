@@ -8,6 +8,8 @@ export interface StudentRow {
   gender: 'female' | 'male' | null
   status: 'active' | 'left' | 'alumni'
   section: { id: string; name: string } | null
+  /** Allergies or conditions (only for people who may see them, or the class teacher). */
+  medical_alert: boolean
 }
 
 export interface GuardianLink {
@@ -87,6 +89,8 @@ export interface Student {
     see_medical: boolean
     edit_documents: boolean
     see_documents: boolean
+    /** Class teacher without the medical right: allergies and conditions only. */
+    medical_alert_only: boolean
   }
   /** Id of the current photo (changes with every new photo), or null. */
   photo: string | null

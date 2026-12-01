@@ -193,6 +193,23 @@ final class StudentFileController extends Controller
     }
 
     /**
+     * Only what a class teacher needs to keep the child safe.
+     *
+     * @return array<string, mixed>
+     */
+    public static function presentMedicalAlert(?StudentMedical $medical): array
+    {
+        return [
+            'has_alert' => (bool) $medical?->has_alert,
+            'blood_group' => null,
+            'allergies' => $medical?->allergies,
+            'conditions' => $medical?->conditions,
+            'medications' => null,
+            'notes' => null,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function presentDocument(StudentDocument $document): array

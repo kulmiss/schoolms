@@ -7,7 +7,7 @@ use Modules\Students\Http\Controllers\GuardianController;
 use Modules\Students\Http\Controllers\StudentController;
 use Modules\Students\Http\Controllers\StudentFileController;
 
-Route::middleware('can:students.view')->group(function (): void {
+Route::middleware(['can:students.view', 'students.scope'])->group(function (): void {
     Route::get('/students', [StudentController::class, 'index'])->name('students.index');
     Route::get('/students/form-options', [StudentController::class, 'formOptions'])->name('students.form-options');
     Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
@@ -17,7 +17,7 @@ Route::middleware('can:students.view')->group(function (): void {
     Route::get('/student-documents/{document}/download', [StudentFileController::class, 'download'])->name('student-documents.download');
 });
 
-Route::middleware('can:students.manage')->group(function (): void {
+Route::middleware(['can:students.manage', 'students.scope'])->group(function (): void {
     Route::post('/students', [StudentController::class, 'store'])->name('students.store');
     Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');

@@ -88,9 +88,11 @@ final class StudentFilesTest extends TestCase
         $this->assertStringStartsWith('schools/'.$this->school->ulid.'/students/photos/', $file->path);
         $this->assertFalse(Route::has('storage.local'));
 
-        // A teacher may see it; a parent may not.
+        // The accountant (sees all students) may see it; a teacher of other classes and a parent may not.
+        $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
+        $this->switchTo($accountant)->fromApp()->get("/api/v1/students/{$this->student}/photo")->assertOk();
         $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
-        $this->switchTo($teacher)->fromApp()->get("/api/v1/students/{$this->student}/photo")->assertOk();
+        $this->switchTo($teacher)->fromApp()->get("/api/v1/students/{$this->student}/photo")->assertNotFound();
         $parent = $this->withRole($this->school, DefaultRoles::PARENT);
         $this->switchTo($parent)->fromApp()->get("/api/v1/students/{$this->student}/photo")->assertForbidden();
     }
@@ -139,20 +141,19 @@ final class StudentFilesTest extends TestCase
         $this->switchTo($vice)->fromApp()->getJson("/api/v1/students/{$this->student}")
             ->assertJsonPath('medical.blood_group', 'O+')->assertJsonPath('can.edit_medical', false);
         $this->putJson("/api/v1/students/{$this->student}/medical", ['allergies' => 'x'])->assertForbidden();
-        // A field right alone is not enough to change: changing students is needed too.
-        $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
-        $this->inSchool($this->school, function (): void {
-            $role = Role::query()->where('key', DefaultRoles::TEACHER)->firstOrFail();
-            $role->field_access = ['students.medical' => 'edit'] + $role->field_access;
-            $role->save();
-        });
-        $this->switchTo($teacher)->fromApp()->getJson("/api/v1/students/{$this->student}")
-            ->assertJsonPath('medical.blood_group', 'O+')->assertJsonPath('can.edit_medical', false);
-        $this->putJson("/api/v1/students/{$this->student}/medical", ['allergies' => 'x'])->assertForbidden();
-
         $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
         $this->switchTo($accountant)->fromApp()->getJson("/api/v1/students/{$this->student}")
             ->assertJsonPath('medical', null)->assertJsonPath('documents', null);
+
+        // A field right alone is not enough to change: changing students is needed too.
+        $this->inSchool($this->school, function (): void {
+            $role = Role::query()->where('key', DefaultRoles::ACCOUNTANT)->firstOrFail();
+            $role->field_access = ['students.medical' => 'edit'] + $role->field_access;
+            $role->save();
+        });
+        $this->switchTo($accountant)->fromApp()->getJson("/api/v1/students/{$this->student}")
+            ->assertJsonPath('medical.blood_group', 'O+')->assertJsonPath('can.edit_medical', false);
+        $this->putJson("/api/v1/students/{$this->student}/medical", ['allergies' => 'x'])->assertForbidden();
     }
 
     public function test_documents_are_private_downloads_for_allowed_staff(): void
@@ -171,8 +172,11 @@ final class StudentFilesTest extends TestCase
         $vice = $this->withRole($this->school, DefaultRoles::VICE_PRINCIPAL);
         $this->switchTo($vice)->fromApp()->get("/api/v1/student-documents/$doc/download")->assertOk();
         $this->post("/api/v1/students/{$this->student}/documents", ['file' => $this->upload('x.pdf', $this->pdf()), 'type' => 'other', 'title' => 'X'], ['Accept' => 'application/json'])->assertForbidden();
+        // The accountant sees the student but has no right to documents; a teacher of other classes finds nothing.
+        $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
+        $this->switchTo($accountant)->fromApp()->get("/api/v1/student-documents/$doc/download")->assertForbidden();
         $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
-        $this->switchTo($teacher)->fromApp()->get("/api/v1/student-documents/$doc/download")->assertForbidden();
+        $this->switchTo($teacher)->fromApp()->get("/api/v1/student-documents/$doc/download")->assertNotFound();
         $this->switchTo($this->owner)->fromApp()->post("/api/v1/students/{$this->student}/documents", ['file' => $this->upload('x.pdf', $this->pdf()), 'type' => 'secret', 'title' => 'X'], ['Accept' => 'application/json'])->assertStatus(422);
 
         // Another school never reaches it.
@@ -209,14 +213,14 @@ final class StudentFilesTest extends TestCase
         $this->getJson("/api/v1/students/{$this->student}")->assertJsonCount(0, 'documents');
         $this->assertSame(1, $this->filesOnDisk(), 'Still kept while in the bin.');
 
-        // People who only look at students (here: a teacher allowed into the bin) do not see documents there.
-        $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
+        // People who only look at students (here: an accountant allowed into the bin) do not see documents there.
+        $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
         $this->inSchool($this->school, function (): void {
-            $role = Role::query()->where('key', DefaultRoles::TEACHER)->firstOrFail();
+            $role = Role::query()->where('key', DefaultRoles::ACCOUNTANT)->firstOrFail();
             $role->permissions = [...$role->permissions, 'recycle.view'];
             $role->save();
         });
-        $types = array_column($this->switchTo($teacher)->fromApp()->getJson('/api/v1/recycle-bin')->assertOk()->json('data'), 'key');
+        $types = array_column($this->switchTo($accountant)->fromApp()->getJson('/api/v1/recycle-bin')->assertOk()->json('data'), 'key');
         $this->assertContains('student', $types);
         $this->assertNotContains('student_document', $types);
 

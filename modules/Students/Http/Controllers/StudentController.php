@@ -27,9 +27,11 @@ use Modules\Students\Models\Family;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentDocument;
 use Modules\Students\Models\StudentGuardian;
+use Modules\Students\Models\StudentMedical;
 use Modules\Students\Models\StudentSubject;
 use Modules\Students\StudentLimit;
 use Modules\Students\StudentNumbers;
+use Modules\Students\StudentScope;
 
 final class StudentController extends Controller
 {
@@ -42,6 +44,7 @@ final class StudentController extends Controller
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
         private readonly StudentLimit $limit,
+        private readonly StudentScope $scope,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -67,7 +70,8 @@ final class StudentController extends Controller
             $sectionIds = Section::query()->whereHas('schoolClass', fn ($q) => $q->where('ulid', $data['class']))->pluck('id')->all();
         }
 
-        $page = Student::query()
+        $user = $this->currentUser($request);
+        $page = $this->scope->apply(Student::query(), $user)
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('first_name', 'like', $like)
@@ -80,7 +84,18 @@ final class StudentController extends Controller
             ->orderBy('last_name')->orderBy('first_name')->orderBy('id')
             ->paginate(self::PAGE);
 
-        $current = $this->currentSections(array_values(array_map(intval(...), $page->getCollection()->pluck('id')->all())), $year);
+        $ids = array_values(array_map(intval(...), $page->getCollection()->pluck('id')->all()));
+        $current = $this->currentSections($ids, $year);
+
+        // The medical alert sign: for people who may see medical notes, and for class teachers (their own class only).
+        $seesMedical = $this->fields->level($user, 'students.medical')->canView();
+        $classTeacherOf = $this->scope->classTeacherSectionIds($user);
+        $alerts = $seesMedical || $classTeacherOf !== []
+            ? array_flip(array_map(intval(...), StudentMedical::query()->whereIn('student_id', $ids)->where('has_alert', true)->pluck('student_id')->all()))
+            : [];
+        $openSections = $classTeacherOf === [] || $seesMedical || $year === null ? [] : Enrollment::query()
+            ->whereIn('student_id', $ids)->where('academic_year_id', $year->id)->whereNull('ends_on')
+            ->pluck('section_id', 'student_id')->all();
 
         return response()->json([
             'data' => $page->getCollection()->map(fn (Student $s): array => [
@@ -90,6 +105,7 @@ final class StudentController extends Controller
                 'gender' => $s->gender,
                 'status' => $s->status,
                 'section' => $current[$s->id] ?? null,
+                'medical_alert' => isset($alerts[$s->id]) && ($seesMedical || in_array((int) ($openSections[$s->id] ?? 0), $classTeacherOf, true)),
             ])->values(),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ]);
@@ -302,7 +318,10 @@ final class StudentController extends Controller
         $q = trim((string) $request->validate(['search' => ['required', 'string', 'min:2', 'max:60']])['search']);
         $like = addcslashes($q, '%_\\').'%';
 
+        $user = $this->currentUser($request);
         $found = Family::query()
+            // Teachers find only families of students they may see.
+            ->when(! $this->scope->seesAll($user), fn ($f) => $f->whereIn('id', $this->scope->apply(Student::query(), $user)->whereNotNull('family_id')->select('family_id')))
             ->where(fn ($w) => $w
                 ->where('name', 'like', $like)
                 ->orWhereHas('students', fn ($s) => $s->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)))
@@ -492,7 +511,12 @@ final class StudentController extends Controller
             'national_id' => $identity->canView() ? $student->national_id : null,
             // The photo id changes with every new photo, so the browser never shows an old one.
             'photo' => $student->photo_file_id === null ? null : StoredFile::query()->whereKey($student->photo_file_id)->value('ulid'),
-            'medical' => $medical->canView() ? StudentFileController::presentMedical($student->medical) : null,
+            'medical' => match (true) {
+                $medical->canView() => StudentFileController::presentMedical($student->medical),
+                // Class teachers: only the alert (allergies + conditions) of their own class.
+                $this->scope->isClassTeacherOf($user, $student) => StudentFileController::presentMedicalAlert($student->medical),
+                default => null,
+            },
             'documents' => $documents->canView()
                 ? $student->documents()->with('file')->get()->map(fn (StudentDocument $d): array => StudentFileController::presentDocument($d))->values()->all()
                 : null,
@@ -504,6 +528,7 @@ final class StudentController extends Controller
                 'see_identity' => $identity->canView(),
                 'edit_medical' => $manages && $medical === FieldAccess::Edit,
                 'see_medical' => $medical->canView(),
+                'medical_alert_only' => ! $medical->canView() && $this->scope->isClassTeacherOf($user, $student),
                 'edit_documents' => $manages && $documents === FieldAccess::Edit,
                 'see_documents' => $documents->canView(),
             ],

@@ -12,10 +12,13 @@ use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Search\SearchRegistry;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Router;
 use Modules\Students\FieldGuard;
+use Modules\Students\Http\Middleware\EnforceStudentScope;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentDocument;
 use Modules\Students\StudentLimit;
+use Modules\Students\StudentScope;
 
 final class StudentsServiceProvider extends ModuleServiceProvider
 {
@@ -24,8 +27,15 @@ final class StudentsServiceProvider extends ModuleServiceProvider
         return 'students';
     }
 
+    public function register(): void
+    {
+        parent::register();
+        $this->app->scoped(StudentScope::class);
+    }
+
     public function boot(): void
     {
+        $this->app->make(Router::class)->aliasMiddleware('students.scope', EnforceStudentScope::class);
         parent::boot();
 
         $this->app->make(RecycleBin::class)->register(new RecycleType(
@@ -33,7 +43,8 @@ final class StudentsServiceProvider extends ModuleServiceProvider
             model: Student::class,
             label: 'recycle.types.student',
             managePermission: 'students.manage',
-            viewPermission: 'students.view',
+            // Teachers who see only their classes never browse all deleted students.
+            viewPermission: 'students.view_all',
             // A restored active student must still fit in the plan.
             beforeRestore: function (Model $student): void {
                 if ($student instanceof Student && $student->status === 'active') {
@@ -69,7 +80,7 @@ final class StudentsServiceProvider extends ModuleServiceProvider
 
             $like = addcslashes($query, '%_\\');
 
-            return array_values(Student::query()
+            return array_values($this->app->make(StudentScope::class)->apply(Student::query(), $user)
                 ->where(fn ($q) => $q->where('first_name', 'like', $like.'%')
                     ->orWhere('last_name', 'like', $like.'%')
                     ->orWhere('student_no', 'like', $like.'%'))

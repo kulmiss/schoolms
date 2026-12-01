@@ -32,6 +32,7 @@ export function Health({
   const [editing, setEditing] = useState(false)
   const medical = student.medical
   if (!medical) return null
+  const alertOnly = student.can.medical_alert_only
 
   return (
     <Card>
@@ -47,25 +48,29 @@ export function Health({
       </CardHeader>
       <CardContent>
         <dl className='grid gap-x-6 gap-y-3 sm:grid-cols-2'>
-          <div>
-            <dt className='text-sm text-muted-foreground'>
-              {t('health.blood_group')}
-            </dt>
-            <dd>{medical.blood_group ?? '—'}</dd>
-          </div>
-          {TEXTS.map((key) => (
-            <div key={key}>
+          {!alertOnly && (
+            <div>
               <dt className='text-sm text-muted-foreground'>
-                {t(`health.${key}`)}
+                {t('health.blood_group')}
               </dt>
-              <dd className='break-words whitespace-pre-line'>
-                {medical[key] ?? '—'}
-              </dd>
+              <dd>{medical.blood_group ?? '—'}</dd>
             </div>
-          ))}
+          )}
+          {(alertOnly ? (['allergies', 'conditions'] as const) : TEXTS).map(
+            (key) => (
+              <div key={key}>
+                <dt className='text-sm text-muted-foreground'>
+                  {t(`health.${key}`)}
+                </dt>
+                <dd className='break-words whitespace-pre-line'>
+                  {medical[key] ?? '—'}
+                </dd>
+              </div>
+            )
+          )}
         </dl>
         <p className='mt-4 text-xs text-muted-foreground'>
-          {t('health.private')}
+          {alertOnly ? t('health.alertOnly') : t('health.private')}
         </p>
       </CardContent>
       <EntityDialog

@@ -34,6 +34,7 @@ const student = {
     see_medical: true,
     edit_documents: true,
     see_documents: true,
+    medical_alert_only: false,
   },
   photo: null,
   medical: {
@@ -114,6 +115,7 @@ function api(
               gender: 'female',
               status: 'active',
               section: { id: 's1', name: 'Grade 1 A' },
+              medical_alert: true,
             },
           ],
           meta: { current_page: 1, last_page: 1, total: 1 },
@@ -362,5 +364,45 @@ describe('students', () => {
     expect(sent?.body.type).toBe('birth_certificate')
     expect(sent?.body.title).toBe('Birth certificate')
     expect((sent?.body.file as File).name).toBe('scan.pdf')
+  })
+
+  it('marks students with a medical alert in the list', async () => {
+    api(person(['students.view']))
+    renderApp('/students')
+    expect(
+      await screen.findByRole('img', { name: 'Medical alert' })
+    ).toBeInTheDocument()
+  })
+
+  it('shows class teachers only allergies and conditions', async () => {
+    api(person(['students.view']), (c) =>
+      c.path === '/students/st1'
+        ? {
+            status: 200,
+            body: {
+              ...student,
+              medical: { ...student.medical, blood_group: null },
+              documents: null,
+              can: {
+                ...student.can,
+                see_medical: false,
+                edit_medical: false,
+                see_documents: false,
+                edit_documents: false,
+                medical_alert_only: true,
+              },
+            },
+          }
+        : null
+    )
+    renderApp('/students/st1')
+    expect(await screen.findByText('Peanuts')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'As class teacher you see only allergies and conditions.'
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Blood group')).toBeNull()
+    expect(screen.queryByText('Medicines')).toBeNull()
   })
 })

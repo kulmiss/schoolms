@@ -47,6 +47,12 @@ class Section extends Model implements RecyclableModel
         return ['capacity' => 'integer'];
     }
 
+    /** For example "Grade 4 A". */
+    public function label(): string
+    {
+        return trim(($this->schoolClass === null ? '' : $this->schoolClass->name).' '.$this->name);
+    }
+
     /**
      * @return BelongsTo<SchoolClass, $this>
      */

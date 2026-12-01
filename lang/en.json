@@ -48,5 +48,12 @@
     "fields.students_identity": "ID numbers of students and parents",
     "fields.students_medical": "Medical notes and allergies of students",
     "fields.students_documents": "Documents of students (birth certificate, ...)",
-    "recycle.types.student_document": "Student documents"
+    "recycle.types.student_document": "Student documents",
+    "permissions.students_view_all": "See all students (not only own classes)",
+    "permissions.staff_view": "See staff records",
+    "permissions.staff_manage": "Add and change staff records",
+    "fields.staff_personal": "Personal details of staff (birth date, ID, address, emergency contact)",
+    "fields.staff_bank": "Bank details of staff",
+    "fields.staff_documents": "Staff contracts and documents",
+    "recycle.types.staff_document": "Staff documents"
 }

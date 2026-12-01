@@ -1,7 +1,7 @@
 {
     "key": "students",
     "name": "Students",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "core": true,
     "depends_on": [
         "academic"
@@ -17,6 +17,10 @@
         {
             "key": "students.view",
             "label": "permissions.students_view"
+        },
+        {
+            "key": "students.view_all",
+            "label": "permissions.students_view_all"
         },
         {
             "key": "students.manage",
@@ -44,18 +48,22 @@
     "role_defaults": {
         "principal": [
             "students.view",
+            "students.view_all",
             "students.manage"
         ],
         "vice_principal": [
             "students.view",
+            "students.view_all",
             "students.manage"
         ],
         "registrar": [
             "students.view",
+            "students.view_all",
             "students.manage"
         ],
         "accountant": [
-            "students.view"
+            "students.view",
+            "students.view_all"
         ],
         "teacher": [
             "students.view"

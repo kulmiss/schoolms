@@ -17,6 +17,7 @@ use Modules\Students\FieldGuard;
 use Modules\Students\Models\Guardian;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentGuardian;
+use Modules\Students\StudentScope;
 
 /**
  * Guardians (parents and others) and their links to students.
@@ -27,6 +28,7 @@ final class GuardianController extends Controller
     public function __construct(
         private readonly FieldGuard $fields,
         private readonly ActivityLog $activity,
+        private readonly StudentScope $scope,
     ) {}
 
     /** Find an existing guardian to link (by name, or by phone for people who may see phones). */
@@ -40,6 +42,9 @@ final class GuardianController extends Controller
         $found = Guardian::query()
             ->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
                 ->when($contact->canView(), fn ($p) => $p->orWhere('phone', 'like', $like)))
+            // Teachers find only guardians of students they may see.
+            ->when(! $this->scope->seesAll($user), fn ($g) => $g->whereIn('id', StudentGuardian::query()->select('guardian_id')
+                ->whereIn('student_id', $this->scope->apply(Student::query(), $user)->select('id'))))
             ->withCount('studentLinks')
             ->orderBy('last_name')->limit(10)->get();
 
