@@ -26,6 +26,13 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $locale
  * @property string|null $platform_role
  * @property Carbon|null $last_login_at
+ * @property string|null $password
+ * @property string|null $pin_hash
+ * @property string|null $google_id
+ * @property string|null $two_factor_secret
+ * @property list<string>|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property int|null $two_factor_last_slot
  */
 class User extends Authenticatable
 {
@@ -34,7 +41,10 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'phone', 'username', 'password', 'locale'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = [
+        'password', 'remember_token', 'pin_hash', 'google_id',
+        'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_slot',
+    ];
 
     protected function casts(): array
     {
@@ -42,6 +52,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_slot' => 'integer',
         ];
     }
 
@@ -61,6 +75,11 @@ class User extends Authenticatable
                 ->whereHas('school', fn ($q) => $q->where('status', '!=', School::STATUS_CLOSED))
                 ->get(),
         );
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
     }
 
     public function isMemberOf(School $school): bool

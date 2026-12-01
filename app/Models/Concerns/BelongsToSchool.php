@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * (checked by SchoolIsolationTest).
  *
  * @property int $school_id
+ * @property-read School|null $school
  */
 trait BelongsToSchool
 {

@@ -38,6 +38,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * Load every column after create, like a real signed-in user loaded from the database.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->refresh());
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

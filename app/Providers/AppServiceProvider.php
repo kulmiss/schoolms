@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Models\School;
 use App\Tenancy\CurrentSchool;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Event;
@@ -23,6 +24,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Password reset emails link to the React app page.
+        ResetPassword::createUrlUsing(
+            fn (object $user, string $token): string => url('/reset-password?token='.urlencode($token)
+                .'&email='.urlencode((string) data_get($user, 'email'))),
+        );
 
         // Every queued job remembers the school it was dispatched for...
         Queue::createPayloadUsing(fn (): array => [
