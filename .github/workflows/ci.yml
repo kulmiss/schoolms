@@ -104,6 +104,38 @@ jobs:
       - run: npm test
       - run: npx vite build
 
+  browser:
+    name: Browser tests (Playwright, phone + desktop)
+    runs-on: ubuntu-latest
+    env:
+      # Sign-in cookies are tied to this address (see playwright.config.ts).
+      APP_URL: http://127.0.0.1:8123
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, intl, bcmath, gd
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Demo database
+        run: touch database/database.sqlite && php artisan migrate --seed --force
+      - run: npm run build
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results
+          retention-days: 7
+
   security:
     name: Security (gitleaks + audits)
     runs-on: ubuntu-latest
