@@ -135,7 +135,9 @@ test('the setup guide shows every step as done', async ({
   await expect(
     page.getByRole('heading', { name: 'Set up your school' })
   ).toBeVisible()
-  await expect(page.getByText('Current year: 2019 E.C.')).toBeVisible()
+  await expect(
+    page.getByText('Current year: 2019 E.C.', { exact: true })
+  ).toBeVisible()
   await expect(
     page.getByText('Setup is finished. You can still change anything here.')
   ).toBeVisible()

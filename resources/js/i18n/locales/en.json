@@ -1139,7 +1139,7 @@
     "branchesText": "Add other campuses if you have more than one.",
     "year": "School year and terms",
     "yearText": "Add this school year. We can split it into terms for you.",
-    "yearDone": "Current year: {{name}}.",
+    "yearDone": "Current year: {{name}}",
     "yearName": "Year name",
     "yearStart": "First day",
     "yearEnd": "Last day",

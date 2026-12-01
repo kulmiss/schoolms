@@ -134,7 +134,7 @@ describe('setup guide', () => {
     await pickDate('setup-year-end', '31', 'July', '2027')
     await userEvent.click(screen.getByRole('button', { name: 'Add the year' }))
     expect(
-      await screen.findByText('Current year: 2026/2027.')
+      await screen.findByText('Current year: 2026/2027')
     ).toBeInTheDocument()
     const posts = calls.filter((c) => c.method === 'POST')
     expect(posts.map((c) => [c.path, c.body])).toEqual([
