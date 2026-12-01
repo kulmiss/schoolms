@@ -22,12 +22,50 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 export { expect }
 
 export async function signIn(page: Page, login: string) {
+  track(page)
   await page.goto('/sign-in')
   await page.getByLabel('Email, phone or username').fill(login)
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   // Wait until the app has moved on, so the next page opens signed in.
   await page.waitForURL((url) => !url.pathname.startsWith('/sign-in'))
+  await settle(page)
+}
+
+const pending = new WeakMap<Page, Set<unknown>>()
+
+/** Opens another page once the current one has finished loading. */
+export async function go(page: Page, path: string) {
+  await settle(page)
+  await page.goto(path)
+}
+
+/** Starts counting the page's open requests (once per page). */
+export function track(page: Page) {
+  if (pending.has(page)) return
+  const open = new Set<unknown>()
+  pending.set(page, open)
+  page.on('request', (r) => open.add(r))
+  page.on('requestfinished', (r) => open.delete(r))
+  page.on('requestfailed', (r) => open.delete(r))
+}
+
+/**
+ * Waits until the page has had no open request for a short while. Leaving a page while it
+ * still loads makes Firefox and WebKit log "aborted" errors, which would hide real ones.
+ * (The app changes pages without a full reload, so the browser's own "network idle" is not enough.)
+ */
+export async function settle(page: Page) {
+  track(page)
+  const open = pending.get(page) ?? new Set()
+  let quietSince = Date.now()
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    if (open.size > 0) quietSince = Date.now()
+    else if (Date.now() - quietSince >= 400) return
+    await page.waitForTimeout(50)
+  }
+  throw new Error(`The page still had ${open.size} open request(s) after 15 s.`)
 }
 
 // Shared by all test processes: the server refuses the same code twice (replay protection).

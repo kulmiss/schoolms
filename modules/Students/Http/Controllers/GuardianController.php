@@ -8,6 +8,7 @@ use App\Access\FieldAccess;
 use App\Activity\ActivityLog;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Search\NameSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,12 +37,10 @@ final class GuardianController extends Controller
     {
         $user = $this->currentUser($request);
         $q = trim((string) $request->validate(['search' => ['required', 'string', 'min:2', 'max:60']])['search']);
-        $like = addcslashes($q, '%_\\').'%';
         $contact = $this->fields->level($user, 'students.contact');
 
         $found = Guardian::query()
-            ->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
-                ->when($contact->canView(), fn ($p) => $p->orWhere('phone', 'like', $like)))
+            ->where(fn ($w) => NameSearch::apply($w, $q, ['first_name', 'last_name'], $contact->canView() ? ['phone'] : []))
             // Teachers find only guardians of students they may see.
             ->when(! $this->scope->seesAll($user), fn ($g) => $g->whereIn('id', StudentGuardian::query()->select('guardian_id')
                 ->whereIn('student_id', $this->scope->apply(Student::query(), $user)->select('id'))))

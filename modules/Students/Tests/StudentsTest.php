@@ -275,6 +275,28 @@ final class StudentsTest extends TestCase
         $this->getJson('/api/v1/students')->assertForbidden();
     }
 
+    public function test_searches_find_full_names_in_any_order(): void
+    {
+        $amina = $this->add('Amina', 'Yusuf', ['middle_name' => 'Hodan', 'section' => $this->sections['Grade 1']]);
+        $this->add('Amina', 'Otieno');
+        $this->add('Juma', 'Yusuf');
+        $this->postJson("/api/v1/students/{$amina['id']}/guardians", ['first_name' => 'Fatuma', 'last_name' => 'Yusuf', 'relation' => 'mother', 'is_primary' => true])->assertCreated();
+        $this->putJson("/api/v1/students/{$amina['id']}/family", ['new_family' => 'The Yusufs'])->assertOk();
+
+        $names = fn (string $q): array => array_column($this->getJson('/api/v1/students?search='.urlencode($q))->json('data'), 'name');
+        $this->assertSame(['Amina Hodan Yusuf'], $names('Amina Yusuf'));
+        $this->assertSame(['Amina Hodan Yusuf'], $names('yusuf amina'));
+        $this->assertSame(['Amina Hodan Yusuf'], $names('  Amina   Hod  '));
+        $this->assertSame([], $names('Amina Ali'));
+        $this->assertSame(['Amina Otieno', 'Amina Hodan Yusuf'], $names('Amina'));
+        $this->assertSame(['Amina Hodan Yusuf'], $names('HS-2026-0001'));
+        $this->assertSame([], $names('Amina %'));
+
+        $this->assertSame(['Amina Hodan Yusuf'], array_column(collect($this->getJson('/api/v1/search?q='.urlencode('amina yus'))->json('data'))->firstWhere('group', 'students')['items'] ?? [], 'title'));
+        $this->getJson('/api/v1/guardians?search='.urlencode('Fatuma Yusuf'))->assertJsonPath('data.0.name', 'Fatuma Yusuf')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/families?search='.urlencode('Amina Yusuf'))->assertJsonCount(1, 'data');
+    }
+
     public function test_deleted_students_wait_in_the_recycle_bin(): void
     {
         $s = $this->add('Amina', 'Yusuf', ['section' => $this->sections['Grade 1']]);

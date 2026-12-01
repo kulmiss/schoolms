@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Http\Controllers\Controller;
 use App\Models\StoredFile;
 use App\Models\User;
+use App\Search\NameSearch;
 use App\Support\Sequences;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
@@ -60,7 +61,6 @@ final class StudentController extends Controller
 
         $year = Enrollments::currentYear();
         $search = trim((string) ($data['search'] ?? ''));
-        $like = addcslashes($search, '%_\\').'%';
         $status = $data['status'] ?? 'active';
 
         $sectionIds = null;
@@ -74,11 +74,7 @@ final class StudentController extends Controller
         $user = $this->currentUser($request);
         $page = $this->scope->apply(Student::query(), $user)
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('first_name', 'like', $like)
-                ->orWhere('last_name', 'like', $like)
-                ->orWhere('middle_name', 'like', $like)
-                ->orWhere('student_no', 'like', $like)))
+            ->when($search !== '', fn ($q) => NameSearch::apply($q, $search, ['first_name', 'middle_name', 'last_name'], ['student_no']))
             ->when($sectionIds !== null, fn ($q) => $q->whereHas('enrollments', fn ($e) => $e
                 ->whereIn('section_id', $sectionIds)->whereNull('ends_on')
                 ->when($year !== null, fn ($y) => $y->where('academic_year_id', $year === null ? 0 : $year->id))))
@@ -295,15 +291,13 @@ final class StudentController extends Controller
     public function families(Request $request): JsonResponse
     {
         $q = trim((string) $request->validate(['search' => ['required', 'string', 'min:2', 'max:60']])['search']);
-        $like = addcslashes($q, '%_\\').'%';
-
         $user = $this->currentUser($request);
         $found = Family::query()
             // Teachers find only families of students they may see.
             ->when(! $this->scope->seesAll($user), fn ($f) => $f->whereIn('id', $this->scope->apply(Student::query(), $user)->whereNotNull('family_id')->select('family_id')))
             ->where(fn ($w) => $w
-                ->where('name', 'like', $like)
-                ->orWhereHas('students', fn ($s) => $s->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)))
+                ->where('name', 'like', NameSearch::escape($q).'%')
+                ->orWhereHas('students', fn ($s) => NameSearch::apply($s, $q, ['first_name', 'middle_name', 'last_name'])))
             ->with(['students' => fn ($s) => $s->orderBy('first_name')])
             ->orderBy('name')->orderBy('id')
             ->limit(10)

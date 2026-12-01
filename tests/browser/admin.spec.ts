@@ -1,4 +1,4 @@
-import { expect, freshTotp, signIn, test } from './fixtures'
+import { expect, freshTotp, signIn, test, go } from './fixtures'
 
 test('the Super Admin signs in with 2-step and opens the platform', async ({
   page,
@@ -14,11 +14,11 @@ test('the Super Admin signs in with 2-step and opens the platform', async ({
 
   // Staff in no school land in Super Admin.
   await expect(page.getByText('Schools by plan')).toBeVisible()
-  await page.goto('/admin/schools')
+  await go(page, '/admin/schools')
   await expect(
     page.getByRole('link', { name: 'Sunrise Demo School' })
   ).toBeVisible()
-  await page.goto('/admin/log')
+  await go(page, '/admin/log')
   await page.getByRole('button', { name: 'Check the log' }).click()
   await expect(page.getByText(/The log is complete/)).toBeVisible()
   expect(consoleErrors).toEqual([])
@@ -32,7 +32,7 @@ test('school people get "page not found" in Super Admin', async ({
   await expect(
     page.getByRole('heading', { name: 'Welcome, Sara Bekele' })
   ).toBeVisible()
-  await page.goto('/admin')
+  await go(page, '/admin')
   await expect(page.getByText('Page not found')).toBeVisible()
   expect(consoleErrors).toEqual([])
 })

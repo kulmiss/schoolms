@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Search\NameSearch;
 use App\Search\SearchRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
@@ -86,12 +87,8 @@ final class StudentsServiceProvider extends ModuleServiceProvider
                 return [];
             }
 
-            $like = addcslashes($query, '%_\\');
-
             return array_values($this->app->make(StudentScope::class)->apply(Student::query(), $user)
-                ->where(fn ($q) => $q->where('first_name', 'like', $like.'%')
-                    ->orWhere('last_name', 'like', $like.'%')
-                    ->orWhere('student_no', 'like', $like.'%'))
+                ->where(fn ($q) => NameSearch::apply($q, $query, ['first_name', 'middle_name', 'last_name'], ['student_no']))
                 ->orderBy('last_name')->orderBy('first_name')
                 ->limit(8)
                 ->get()
