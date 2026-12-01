@@ -38,6 +38,7 @@ final class SessionEndpointTest extends TestCase
         $this->actingAs($user)->fromApp()->getJson('/api/v1/auth/session')->assertOk()
             ->assertJsonPath('me.school', [
                 'timezone' => 'Africa/Addis_Ababa', 'calendar' => 'ethiopian', 'date_format' => 'DD.MM.YYYY', 'currency' => 'ETB',
+                'status' => 'active',
             ]);
     }
 }

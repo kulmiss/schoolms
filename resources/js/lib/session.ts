@@ -25,6 +25,7 @@ const BROWSER_FORMAT: SchoolFormat = {
   calendar: 'gregorian',
   date_format: 'DD/MM/YYYY',
   currency: 'USD',
+  status: 'active',
 }
 
 /** How the chosen school shows dates and money. */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EnforceStaffSecurity;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\EnsurePlatformStaff;
+use App\Http\Middleware\EnsureSchoolActive;
 use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
 use App\Tenancy\MissingSchoolContext;
@@ -48,7 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
             ThrottleRequestsWithRedis::class,
             AuthenticatesSessions::class,
             SetSchoolContext::class,
+            EnsureSchoolActive::class,
             EnforceStaffSecurity::class,
+            EnsurePlatformStaff::class,
             EnsureFeatureEnabled::class,
             Authorize::class,
             SubstituteBindings::class,
@@ -58,6 +62,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'feature' => EnsureFeatureEnabled::class,
             'staff.security' => EnforceStaffSecurity::class,
             'session.required' => RequireSession::class,
+            'school.active' => EnsureSchoolActive::class,
+            'platform' => EnsurePlatformStaff::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

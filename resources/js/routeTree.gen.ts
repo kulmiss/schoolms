@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as authChooseSchoolRouteImport } from './routes/(auth)/choose-school'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as authPinRouteImport } from './routes/(auth)/pin'
@@ -19,6 +20,13 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authTwoFactorRouteImport } from './routes/(auth)/two-factor'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAccountRouteImport } from './routes/admin/account'
+import { Route as AdminAppearanceRouteImport } from './routes/admin/appearance'
+import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
+import { Route as AdminLogRouteImport } from './routes/admin/log'
+import { Route as AdminPlansRouteImport } from './routes/admin/plans'
+import { Route as AdminSecurityRouteImport } from './routes/admin/security'
 import { Route as authInviteIndexRouteImport } from './routes/(auth)/invite/index'
 import { Route as authInviteTokenRouteImport } from './routes/(auth)/invite/$token'
 import { Route as AuthenticatedActivityIndexRouteImport } from './routes/_authenticated/activity/index'
@@ -32,9 +40,16 @@ import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_a
 import { Route as AuthenticatedSettingsLevelsRouteImport } from './routes/_authenticated/settings/levels'
 import { Route as AuthenticatedSettingsSchoolSecurityRouteImport } from './routes/_authenticated/settings/school-security'
 import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings/security'
+import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/index'
+import { Route as AdminSchoolsIdRouteImport } from './routes/admin/schools/$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authChooseSchoolRoute = authChooseSchoolRouteImport.update({
@@ -83,6 +98,41 @@ const AuthenticatedSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAccountRoute = AdminAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAppearanceRoute = AdminAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLogRoute = AdminLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPlansRoute = AdminPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSecurityRoute = AdminSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const authInviteIndexRoute = authInviteIndexRouteImport.update({
   id: '/(auth)/invite/',
   path: '/invite/',
@@ -158,9 +208,20 @@ const AuthenticatedSettingsSecurityRoute =
     path: '/security',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AdminSchoolsIndexRoute = AdminSchoolsIndexRouteImport.update({
+  id: '/schools/',
+  path: '/schools/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSchoolsIdRoute = AdminSchoolsIdRouteImport.update({
+  id: '/schools/$id',
+  path: '/schools/$id',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/choose-school': typeof authChooseSchoolRoute
   '/forgot-password': typeof authForgotPasswordRoute
@@ -169,12 +230,20 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/invite/': typeof authInviteIndexRoute
   '/activity/': typeof AuthenticatedActivityIndexRoute
   '/branches/': typeof AuthenticatedBranchesIndexRoute
@@ -182,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/choose-school': typeof authChooseSchoolRoute
@@ -191,13 +261,21 @@ export interface FileRoutesByTo {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/security': typeof AdminSecurityRoute
   '/': typeof AuthenticatedIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/invite': typeof authInviteIndexRoute
   '/activity': typeof AuthenticatedActivityIndexRoute
   '/branches': typeof AuthenticatedBranchesIndexRoute
@@ -205,10 +283,12 @@ export interface FileRoutesByTo {
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
+  '/admin/schools': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin': typeof AdminRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/(auth)/choose-school': typeof authChooseSchoolRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
@@ -217,13 +297,21 @@ export interface FileRoutesById {
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
   '/(auth)/two-factor': typeof authTwoFactorRoute
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/security': typeof AdminSecurityRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/(auth)/invite/$token': typeof authInviteTokenRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/_authenticated/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
+  '/admin/schools/$id': typeof AdminSchoolsIdRoute
   '/(auth)/invite/': typeof authInviteIndexRoute
   '/_authenticated/activity/': typeof AuthenticatedActivityIndexRoute
   '/_authenticated/branches/': typeof AuthenticatedBranchesIndexRoute
@@ -231,11 +319,13 @@ export interface FileRoutesById {
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/settings'
     | '/choose-school'
     | '/forgot-password'
@@ -244,12 +334,20 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/two-factor'
+    | '/admin/account'
+    | '/admin/appearance'
+    | '/admin/features'
+    | '/admin/log'
+    | '/admin/plans'
+    | '/admin/security'
+    | '/admin/'
     | '/invite/$token'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
     | '/settings/school-security'
     | '/settings/security'
+    | '/admin/schools/$id'
     | '/invite/'
     | '/activity/'
     | '/branches/'
@@ -257,6 +355,7 @@ export interface FileRouteTypes {
     | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
+    | '/admin/schools/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/choose-school'
@@ -266,13 +365,21 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/two-factor'
+    | '/admin/account'
+    | '/admin/appearance'
+    | '/admin/features'
+    | '/admin/log'
+    | '/admin/plans'
+    | '/admin/security'
     | '/'
+    | '/admin'
     | '/invite/$token'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
     | '/settings/school-security'
     | '/settings/security'
+    | '/admin/schools/$id'
     | '/invite'
     | '/activity'
     | '/branches'
@@ -280,9 +387,11 @@ export interface FileRouteTypes {
     | '/recycle-bin'
     | '/roles'
     | '/settings'
+    | '/admin/schools'
   id:
     | '__root__'
     | '/_authenticated'
+    | '/admin'
     | '/_authenticated/settings'
     | '/(auth)/choose-school'
     | '/(auth)/forgot-password'
@@ -291,13 +400,21 @@ export interface FileRouteTypes {
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
     | '/(auth)/two-factor'
+    | '/admin/account'
+    | '/admin/appearance'
+    | '/admin/features'
+    | '/admin/log'
+    | '/admin/plans'
+    | '/admin/security'
     | '/_authenticated/'
+    | '/admin/'
     | '/(auth)/invite/$token'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/levels'
     | '/_authenticated/settings/school-security'
     | '/_authenticated/settings/security'
+    | '/admin/schools/$id'
     | '/(auth)/invite/'
     | '/_authenticated/activity/'
     | '/_authenticated/branches/'
@@ -305,10 +422,12 @@ export interface FileRouteTypes {
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
+    | '/admin/schools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   authChooseSchoolRoute: typeof authChooseSchoolRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authPinRoute: typeof authPinRoute
@@ -327,6 +446,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/choose-school': {
@@ -391,6 +517,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/account': {
+      id: '/admin/account'
+      path: '/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AdminAccountRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/appearance': {
+      id: '/admin/appearance'
+      path: '/appearance'
+      fullPath: '/admin/appearance'
+      preLoaderRoute: typeof AdminAppearanceRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/features': {
+      id: '/admin/features'
+      path: '/features'
+      fullPath: '/admin/features'
+      preLoaderRoute: typeof AdminFeaturesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/log': {
+      id: '/admin/log'
+      path: '/log'
+      fullPath: '/admin/log'
+      preLoaderRoute: typeof AdminLogRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/plans': {
+      id: '/admin/plans'
+      path: '/plans'
+      fullPath: '/admin/plans'
+      preLoaderRoute: typeof AdminPlansRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/security': {
+      id: '/admin/security'
+      path: '/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AdminSecurityRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/(auth)/invite/': {
       id: '/(auth)/invite/'
@@ -483,6 +658,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsSecurityRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/admin/schools/': {
+      id: '/admin/schools/'
+      path: '/schools'
+      fullPath: '/admin/schools/'
+      preLoaderRoute: typeof AdminSchoolsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/schools/$id': {
+      id: '/admin/schools/$id'
+      path: '/schools/$id'
+      fullPath: '/admin/schools/$id'
+      preLoaderRoute: typeof AdminSchoolsIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
   }
 }
 
@@ -534,8 +723,37 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AdminRouteRouteChildren {
+  AdminAccountRoute: typeof AdminAccountRoute
+  AdminAppearanceRoute: typeof AdminAppearanceRoute
+  AdminFeaturesRoute: typeof AdminFeaturesRoute
+  AdminLogRoute: typeof AdminLogRoute
+  AdminPlansRoute: typeof AdminPlansRoute
+  AdminSecurityRoute: typeof AdminSecurityRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminSchoolsIdRoute: typeof AdminSchoolsIdRoute
+  AdminSchoolsIndexRoute: typeof AdminSchoolsIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAccountRoute: AdminAccountRoute,
+  AdminAppearanceRoute: AdminAppearanceRoute,
+  AdminFeaturesRoute: AdminFeaturesRoute,
+  AdminLogRoute: AdminLogRoute,
+  AdminPlansRoute: AdminPlansRoute,
+  AdminSecurityRoute: AdminSecurityRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminSchoolsIdRoute: AdminSchoolsIdRoute,
+  AdminSchoolsIndexRoute: AdminSchoolsIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   authChooseSchoolRoute: authChooseSchoolRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authPinRoute: authPinRoute,

@@ -7,6 +7,7 @@ const nairobi: SchoolFormat = {
   calendar: 'gregorian',
   date_format: 'DD/MM/YYYY',
   currency: 'KES',
+  status: 'active',
 }
 
 describe('school dates', () => {
@@ -41,6 +42,7 @@ describe('school dates', () => {
       calendar: 'ethiopian',
       date_format: 'DD/MM/YYYY',
       currency: 'ETB',
+      status: 'active',
     }
     // 11 Sep 2026 = 1 Meskerem 2019 E.C. (new year).
     expect(formatDate('2026-09-11T09:00:00Z', addis)).toBe('01/01/2019')

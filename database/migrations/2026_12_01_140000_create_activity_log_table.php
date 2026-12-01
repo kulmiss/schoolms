@@ -16,7 +16,8 @@ return new class extends Migration
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
             // 1, 2, 3 ... per school. A gap means a row was removed.
             $table->unsignedBigInteger('seq');
-            $table->foreignId('actor_user_id')->nullable()->constrained('users')->nullOnDelete();
+            // No foreign key on purpose: deleting a person must never change a log row (that would break the chain).
+            $table->unsignedBigInteger('actor_user_id')->nullable()->index();
             $table->string('action', 64);
             $table->string('subject_type', 40)->nullable();
             $table->string('subject_id', 40)->nullable();

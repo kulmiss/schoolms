@@ -25,6 +25,22 @@ npm run typecheck && npm run lint && npm run format && npm test
 
 Docs: `docs/plan/` (plan), `DECISIONS.md`, `QUESTIONS.md`.
 
+## Super Admin
+
+Give an existing account SchoolMS staff access (on the server):
+
+```sh
+php artisan platform:grant someone@example.com owner   # owner | support | billing
+php artisan platform:grant someone@example.com --revoke
+```
+
+They must turn on 2-step sign-in, then open `/admin`.
+
+## Nightly jobs
+
+The host must run `php artisan schedule:run` every minute (cron). It purges the recycle bin
+(after 30 days) and checks every activity log chain.
+
 ## Credits
 
 - UI components: [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT).

@@ -96,6 +96,16 @@ class School extends Model
     }
 
     /**
+     * People in this school. Read them inside this school's context (or a platform bypass).
+     *
+     * @return HasMany<Membership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    /**
      * Branches of this school. Read them inside this school's context.
      *
      * @return HasMany<Branch, $this>

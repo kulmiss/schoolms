@@ -8,6 +8,11 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\SignupController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\Platform\AuditController;
+use App\Http\Controllers\Api\V1\Platform\FeatureController;
+use App\Http\Controllers\Api\V1\Platform\OverviewController;
+use App\Http\Controllers\Api\V1\Platform\PlanController;
+use App\Http\Controllers\Api\V1\Platform\SchoolController as PlatformSchoolController;
 use App\Http\Controllers\Api\V1\School\ActivityController;
 use App\Http\Controllers\Api\V1\School\BranchController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
@@ -61,7 +66,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     });
 
     // Signed in: school data (needs a chosen school + a permission; staff may need 2-step).
-    Route::middleware(['auth:sanctum', 'school', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'school', 'school.active', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
         Route::get('/search', SearchController::class)->middleware('throttle:120,1')->name('search');
 
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
@@ -86,7 +91,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/members/{membership}/unlock-pin', [MemberController::class, 'unlockPin'])->middleware('can:members.unlock_pin')->name('members.unlock-pin');
 
         Route::get('/activity', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activity.index');
-        Route::post('/activity/verify', [ActivityController::class, 'verify'])->middleware(['can:activity.view', 'throttle:6,1'])->name('activity.verify');
+        Route::post('/activity/verify', [ActivityController::class, 'verify'])->middleware(['can:activity.view', 'throttle:6,1,activity-verify'])->name('activity.verify');
 
         Route::get('/recycle-bin', [RecycleBinController::class, 'types'])->middleware('can:recycle.view')->name('recycle.types');
         Route::get('/recycle-bin/{type}', [RecycleBinController::class, 'index'])->middleware('can:recycle.view')->name('recycle.index');
@@ -96,5 +101,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/invitations', [InvitationAdminController::class, 'index'])->middleware('can:members.invite')->name('invitations.index');
         Route::post('/invitations', [InvitationAdminController::class, 'store'])->middleware('can:members.invite')->name('invitations.store');
         Route::delete('/invitations/{invitation}', [InvitationAdminController::class, 'destroy'])->middleware('can:members.invite')->name('invitations.destroy');
+    });
+    // Super Admin (SchoolMS staff). No school context: these routes work across schools.
+    Route::middleware(['auth:sanctum', 'throttle:120,1'])->prefix('platform')->name('platform.')->group(function (): void {
+        Route::get('/overview', OverviewController::class)->middleware('platform:overview')->name('overview');
+
+        Route::get('/schools', [PlatformSchoolController::class, 'index'])->middleware('platform:schools.view')->name('schools.index');
+        Route::get('/schools/{school}', [PlatformSchoolController::class, 'show'])->middleware('platform:schools.view')->name('schools.show');
+        Route::patch('/schools/{school}', [PlatformSchoolController::class, 'update'])->middleware('platform:schools.view')->name('schools.update');
+        Route::put('/schools/{school}/features', [PlatformSchoolController::class, 'setFeature'])->middleware('platform:features.manage')->name('schools.features');
+
+        Route::get('/plans', [PlanController::class, 'index'])->middleware('platform:plans.manage')->name('plans.index');
+        Route::patch('/plans/{plan:key}', [PlanController::class, 'update'])->middleware('platform:plans.manage')->name('plans.update');
+
+        Route::get('/features', [FeatureController::class, 'index'])->middleware('platform:features.manage')->name('features.index');
+        Route::put('/features', [FeatureController::class, 'update'])->middleware('platform:features.manage')->name('features.update');
+
+        Route::get('/audit', [AuditController::class, 'index'])->middleware('platform:audit.view')->name('audit.index');
+        Route::post('/audit/verify', [AuditController::class, 'verify'])->middleware(['platform:audit.view', 'throttle:6,1,audit-verify'])->name('audit.verify');
     });
 });

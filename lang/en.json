@@ -23,5 +23,12 @@
     "recycle.types.invitation": "Invitations",
     "Only the owner can delete forever.": "Only the owner can delete forever.",
     "This kind of record is kept forever and cannot be deleted.": "This kind of record is kept forever and cannot be deleted.",
-    "Type :word to delete forever.": "Type :word to delete forever."
+    "Type :word to delete forever.": "Type :word to delete forever.",
+    "SchoolMS team": "SchoolMS team",
+    "Turn on 2-step sign-in to use Super Admin.": "Turn on 2-step sign-in to use Super Admin.",
+    "This school is paused. Please contact SchoolMS.": "This school is paused. Please contact SchoolMS.",
+    "This school is read-only for now. You can look, but not change anything.": "This school is read-only for now. You can look, but not change anything.",
+    "This school is closed.": "This school is closed.",
+    "Unknown module or feature.": "Unknown module or feature.",
+    "The Free plan cannot be turned off: new schools start on it.": "The Free plan cannot be turned off: new schools start on it."
 }

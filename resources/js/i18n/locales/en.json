@@ -83,7 +83,12 @@
     "choose": "Choose a school",
     "chooseHelp": "You belong to several schools.",
     "none": "You are not in any school yet.",
-    "switch": "Switch school"
+    "switch": "Switch school",
+    "status": {
+      "read_only": "This school is read-only for now. You can look, but not change anything. Please contact SchoolMS.",
+      "suspended": "This school is paused. Please contact SchoolMS.",
+      "closed": "This school is closed."
+    }
   },
   "nav": {
     "general": "General",
@@ -499,5 +504,107 @@
     "deleted": "Deleted forever.",
     "moved": "Moved to the recycle bin. You can restore it for {{days}} days.",
     "more": "Show more"
+  },
+  "admin": {
+    "title": "Super Admin",
+    "nav": {
+      "platform": "Platform",
+      "overview": "Overview",
+      "schools": "Schools",
+      "plans": "Plans",
+      "features": "Feature switches",
+      "log": "Private log",
+      "schoolArea": "My school",
+      "backToSchool": "Back to my school"
+    },
+    "status": {
+      "active": "Active",
+      "read_only": "Read-only",
+      "suspended": "Paused",
+      "closed": "Closed"
+    },
+    "switch": {
+      "on": "On",
+      "off": "Off",
+      "default": "Default ({{state}})"
+    },
+    "overview": {
+      "title": "Overview",
+      "description": "All schools on SchoolMS. Demo schools are counted apart.",
+      "schools": "Schools",
+      "new": "New in 30 days",
+      "people": "Active people",
+      "demo": "Demo schools",
+      "byStatus": "Schools by status",
+      "byPlan": "Schools by plan"
+    },
+    "schools": {
+      "title": "Schools",
+      "description": "{{count}} schools.",
+      "search": "Search name, code or owner",
+      "allStatuses": "All statuses",
+      "allPlans": "All plans",
+      "name": "School",
+      "plan": "Plan",
+      "status": "Status",
+      "people": "People",
+      "owner": "Owner",
+      "created": "Started",
+      "demo": "Demo",
+      "empty": "No schools found."
+    },
+    "school": {
+      "facts": "Facts",
+      "branches": "Branches",
+      "setup": "Setup finished",
+      "calendar": "Calendar · time zone · money",
+      "change": "Change plan or status",
+      "reason": "Reason (kept in the private log)",
+      "reasonHint": "For example: paid for one year",
+      "switches": "Modules for this school"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Limits for each plan. Prices come with billing.",
+      "name": "Name",
+      "max_students": "Students",
+      "max_branches": "Branches",
+      "max_staff": "Staff",
+      "storage_mb": "Storage (MB)",
+      "unlimited": "No limit",
+      "off": "Off",
+      "edit": "Edit",
+      "editTitle": "Edit plan “{{name}}”",
+      "emptyMeans": "Leave a box empty for no limit.",
+      "active": "New schools can choose this plan"
+    },
+    "features": {
+      "title": "Feature switches",
+      "description": "Turn every module and feature on or off for all schools or for one plan. One school: open it from Schools.",
+      "item": "Module / feature",
+      "all": "All schools",
+      "none": "No modules are installed yet. They appear here when added."
+    },
+    "log": {
+      "title": "Private log",
+      "description": "Everything SchoolMS staff do. Only you can see this. Rows can never be edited.",
+      "console": "Server command",
+      "broken": "The private log was changed near row {{row}}.",
+      "actions": {
+        "school": {
+          "changed": "Changed school",
+          "feature_switched": "Switched a module for"
+        },
+        "plan": {
+          "changed": "Changed plan"
+        },
+        "feature": {
+          "switched": "Switched"
+        },
+        "staff": {
+          "role_changed": "Changed staff access of"
+        }
+      }
+    }
   }
 }

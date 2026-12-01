@@ -45,6 +45,7 @@ final class MePayload
                 'locale' => $user->locale,
                 'two_factor_enabled' => $user->hasTwoFactor(),
                 'is_platform_staff' => $user->platform_role !== null,
+                'platform_role' => $user->platform_role,
             ],
             'schools' => $user->activeMemberships()
                 ->filter(fn (Membership $m): bool => $m->school !== null)
@@ -62,6 +63,7 @@ final class MePayload
                 'calendar' => $current->calendar,
                 'date_format' => $current->date_format,
                 'currency' => $current->currency,
+                'status' => $current->status,
             ],
             'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
         ];

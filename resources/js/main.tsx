@@ -61,7 +61,10 @@ onApiError((error) => {
   }
   if (error.code === 'two_factor_setup_required') {
     toast.info(error.message)
-    void router.navigate({ to: '/settings/security' })
+    const inAdmin = router.state.location.pathname.startsWith('/admin')
+    void router.navigate({
+      to: inAdmin ? '/admin/security' : '/settings/security',
+    })
   }
 })
 

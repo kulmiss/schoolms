@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { get } from '@/lib/api'
+import { useArea } from '@/context/area-provider'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -15,7 +16,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
-import { useNavGroups } from './layout/data/use-nav-groups'
+import { useAreaNav } from './layout/data/use-area-nav'
 import { ScrollArea } from './ui/scroll-area'
 
 interface SearchGroup {
@@ -38,7 +39,9 @@ export function CommandMenu() {
   const navigate = useNavigate()
   const { setTheme } = useTheme()
   const { open, setOpen } = useSearch()
-  const groups = useNavGroups()
+  const groups = useAreaNav()
+  // People search belongs to a school; Super Admin has no school open.
+  const area = useArea()
   const [query, setQuery] = useState('')
   const term = useDebounced(query.trim())
 
@@ -46,7 +49,7 @@ export function CommandMenu() {
     queryKey: ['search', term],
     queryFn: () =>
       get<{ data: SearchGroup[] }>(`/search?q=${encodeURIComponent(term)}`),
-    enabled: open && term.length >= 2,
+    enabled: open && area === 'school' && term.length >= 2,
   })
 
   const runCommand = React.useCallback(

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '@/lib/session'
+import { useArea } from '@/context/area-provider'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,10 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAccountLinks } from '@/components/layout/data/use-area-nav'
 import { UserAvatar } from '@/components/layout/user-avatar'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
 export function ProfileDropdown() {
+  const area = useArea()
+  const links = useAccountLinks()
   const { t } = useTranslation()
   const [open, setOpen] = useDialogState()
   const me = useMe()
@@ -44,14 +48,19 @@ export function ProfileDropdown() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            {me?.user.platform_role && area === 'school' && (
+              <DropdownMenuItem asChild>
+                <Link to='/admin'>{t('admin.title')}</Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
-              <Link to='/settings/account'>{t('nav.account')}</Link>
+              <Link to={links.account}>{t('nav.account')}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to='/settings/security'>{t('nav.security')}</Link>
+              <Link to={links.security}>{t('nav.security')}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to='/settings/appearance'>{t('nav.appearance')}</Link>
+              <Link to={links.appearance}>{t('nav.appearance')}</Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

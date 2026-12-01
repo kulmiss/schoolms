@@ -69,6 +69,7 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
     locale: 'en',
     two_factor_enabled: false,
     is_platform_staff: false,
+    platform_role: null,
   },
   schools: [{ id: 's1', name: 'Hillside School', code: 'HS' }],
   current_school: 's1',
@@ -77,6 +78,7 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
     calendar: 'ethiopian',
     date_format: 'DD/MM/YYYY',
     currency: 'ETB',
+    status: 'active',
   },
   access: {
     is_owner: true,

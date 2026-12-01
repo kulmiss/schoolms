@@ -8,6 +8,7 @@ use App\Access\Access;
 use App\Activity\ChainVerifier;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
+use App\Models\Membership;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ final class ActivityController extends Controller
         $showIp = $this->access->isOwner($this->currentUser($request));
 
         $rows = ActivityEntry::query()
-            ->with('actor:id,name')
+            ->with('actor:id,name,platform_role')
             ->when(isset($data['type']), fn ($q) => $q->where('subject_type', $data['type']))
             ->when(isset($data['before']), fn ($q) => $q->where('seq', '<', (int) $data['before']))
             ->orderByDesc('seq')
@@ -44,11 +45,19 @@ final class ActivityController extends Controller
         $hasMore = $rows->count() > self::PAGE;
         $page = $rows->take(self::PAGE);
 
+        // SchoolMS staff who are not members of this school show as "SchoolMS team", not by name.
+        $staffIds = $page->filter(fn (ActivityEntry $e): bool => $e->actor?->platform_role !== null)->pluck('actor_user_id')->unique()->all();
+        $memberIds = $staffIds === [] ? [] : Membership::query()->whereIn('user_id', $staffIds)->pluck('user_id')->all();
+
         return response()->json([
             'data' => $page->map(fn (ActivityEntry $e): array => [
                 'id' => $e->seq,
                 'at' => $e->created_at->toIso8601ZuluString(),
-                'actor' => $e->actor === null ? null : ['name' => $e->actor->name],
+                'actor' => $e->actor === null ? null : [
+                    'name' => $e->actor->platform_role !== null && ! in_array($e->actor_user_id, $memberIds, true)
+                        ? __('SchoolMS team')
+                        : $e->actor->name,
+                ],
                 'action' => $e->action,
                 'subject' => $e->subject_type === null ? null : [
                     'type' => $e->subject_type,

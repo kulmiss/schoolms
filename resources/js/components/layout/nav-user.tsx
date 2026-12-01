@@ -1,7 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronsUpDown, LogOut, Palette, ShieldCheck } from 'lucide-react'
+import {
+  ChevronsUpDown,
+  Gauge,
+  LogOut,
+  Palette,
+  ShieldCheck,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '@/lib/session'
+import { useArea } from '@/context/area-provider'
 import useDialogState from '@/hooks/use-dialog-state'
 import {
   DropdownMenu,
@@ -19,9 +26,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { useAccountLinks } from './data/use-area-nav'
 import { UserAvatar } from './user-avatar'
 
 export function NavUser() {
+  const area = useArea()
+  const links = useAccountLinks()
   const { t } = useTranslation()
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
@@ -64,14 +74,22 @@ export function NavUser() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
+                {me?.user.platform_role && area === 'school' && (
+                  <DropdownMenuItem asChild>
+                    <Link to='/admin'>
+                      <Gauge />
+                      {t('admin.title')}
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
-                  <Link to='/settings/security'>
+                  <Link to={links.security}>
                     <ShieldCheck />
                     {t('nav.security')}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to='/settings/appearance'>
+                  <Link to={links.appearance}>
                     <Palette />
                     {t('nav.appearance')}
                   </Link>
