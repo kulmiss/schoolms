@@ -40,5 +40,10 @@
     "recycle.types.holiday": "Holidays",
     "recycle.types.event": "Events",
     "permissions.calendar_view": "See the school calendar",
-    "permissions.calendar_manage": "Change holidays and events"
+    "permissions.calendar_manage": "Change holidays and events",
+    "recycle.types.student": "Students",
+    "permissions.students_view": "See students",
+    "permissions.students_manage": "Add and change students",
+    "fields.students_contact": "Student and parent contact details",
+    "fields.students_identity": "ID numbers of students and parents"
 }

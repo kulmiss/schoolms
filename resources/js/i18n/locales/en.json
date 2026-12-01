@@ -12,7 +12,9 @@
     "close": "Close",
     "error": "Something went wrong. Please try again.",
     "continue": "Continue",
-    "required": "This field is required."
+    "required": "This field is required.",
+    "add": "Add",
+    "edit": "Edit"
   },
   "auth": {
     "signIn": "Sign in",
@@ -113,14 +115,16 @@
       "teaching": "Teaching"
     },
     "academic": "Classes & years",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "students": "Students"
   },
   "search": {
     "placeholder": "Search people…",
     "empty": "No results.",
     "hint": "Ctrl K",
     "groups": {
-      "people": "People"
+      "people": "People",
+      "students": "Students"
     }
   },
   "home": {
@@ -729,5 +733,124 @@
       "students": "Students"
     },
     "allBranches": "All branches"
+  },
+  "students": {
+    "title": "Students",
+    "description_one": "{{count}} student",
+    "description_other": "{{count}} students",
+    "add": "Add student",
+    "edit": "Edit student",
+    "search": "Search name or number",
+    "empty": "No students found.",
+    "name": "Name",
+    "number": "Student number",
+    "firstName": "First name",
+    "middleName": "Middle name",
+    "lastName": "Last name",
+    "gender": "Gender",
+    "genders": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "notGiven": "Not given",
+    "dateOfBirth": "Date of birth",
+    "admittedOn": "Admitted on",
+    "leftOn": "Left on",
+    "reason": "Reason",
+    "section": "Section",
+    "sectionIn": "Section in {{year}}",
+    "later": "Choose later",
+    "noSection": "No section",
+    "allSections": "All sections",
+    "status": "Status",
+    "everyone": "Everyone",
+    "statuses": {
+      "active": "Active",
+      "left": "Left",
+      "alumni": "Alumni"
+    },
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "nationalId": "National ID",
+    "duplicateTitle": "Maybe this student is already here",
+    "duplicateText": "A student with the same name and birth date already exists:",
+    "addAnyway": "Add anyway",
+    "more": "More actions",
+    "move": "Move to another section",
+    "place": "Put in a section",
+    "moveHelp": "Choose the new section and the first day there. The old place ends the day before.",
+    "from": "From",
+    "leave": "Mark as left",
+    "leaveHelp": "The student stays in the records. You can bring them back later.",
+    "graduated": "Finished school (alumni)",
+    "rejoin": "Rejoin",
+    "rejoinText": "{{name}} becomes an active student again. Put them in a section after this.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The student goes to the recycle bin for 30 days. You can restore them from there.",
+    "deleted": "Student moved to the recycle bin.",
+    "notFound": "This student was not found. Maybe they were deleted.",
+    "tabs": {
+      "details": "Details",
+      "guardians": "Guardians",
+      "classes": "Classes",
+      "family": "Family"
+    },
+    "history": "Class history",
+    "noHistory": "Not in any section yet.",
+    "now": "now",
+    "electives": "Electives",
+    "noElectives": "No electives chosen.",
+    "noElectivesOffered": "The class offers no electives."
+  },
+  "guardians": {
+    "search": "Find a guardian already in the school",
+    "noneFound": "No guardian found. Add a new one.",
+    "linkedTo_one": "linked to {{count}} student",
+    "linkedTo_other": "linked to {{count}} students",
+    "addNew": "Add new guardian",
+    "link": "Link",
+    "linkTitle": "Link {{name}}",
+    "linkExisting": "Link the existing guardian",
+    "addAnyway": "No, add a new guardian anyway",
+    "duplicateTitle": "This phone number is already used",
+    "duplicateText": "{{name}} already has this phone number. Is it the same person?",
+    "none": "No guardians yet.",
+    "relation": "Relation",
+    "relations": {
+      "mother": "Mother",
+      "father": "Father",
+      "guardian": "Guardian",
+      "grandparent": "Grandparent",
+      "sibling": "Brother or sister",
+      "other": "Other"
+    },
+    "primary": "Main contact",
+    "emergency": "Emergency contact",
+    "pickUp": "May pick up",
+    "occupation": "Job",
+    "editLink": "Edit relation",
+    "details": "Guardian details",
+    "detailsHelp": "These details are shared by all students this guardian is linked to.",
+    "editDetails": "Edit details of {{name}}",
+    "unlink": "Unlink {{name}}",
+    "unlinkTitle": "Unlink {{name}}?",
+    "unlinkText": "The guardian is removed from this student. If they have no other student and no login, their record is deleted.",
+    "unlinkButton": "Unlink"
+  },
+  "family": {
+    "none": "No family",
+    "help": "Link brothers and sisters in one family. This helps with sibling discounts and parent logins later.",
+    "noSiblings": "No brothers or sisters in this family yet.",
+    "new": "Start a new family",
+    "newHelp": "The student moves into the new family.",
+    "name": "Family name",
+    "nameRequired": "Type a family name.",
+    "remove": "Remove from family",
+    "removeText": "{{name}} will not be in any family. An empty family is deleted.",
+    "join": "Join a sibling's family",
+    "search": "Search family or sibling name",
+    "noneFound": "No family found.",
+    "joinButton": "Join"
   }
 }

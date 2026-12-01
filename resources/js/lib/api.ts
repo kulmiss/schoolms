@@ -6,7 +6,9 @@ export class ApiError extends Error {
     public readonly status: number,
     message: string,
     public readonly errors: Record<string, string[]> = {},
-    public readonly code: string | null = null
+    public readonly code: string | null = null,
+    /** The whole error body, for extra details (for example possible duplicates). */
+    public readonly body: unknown = null
   ) {
     super(message)
   }
@@ -86,7 +88,8 @@ export async function api<T>(
       response.status,
       payload.message ?? response.statusText,
       payload.errors ?? {},
-      payload.code ?? null
+      payload.code ?? null,
+      data
     )
     if (response.status === 419) csrfReady = false
     listeners.forEach((listener) => listener(error))

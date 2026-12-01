@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use Modules\Students\Http\Controllers\GuardianController;
+use Modules\Students\Http\Controllers\StudentController;
+
+Route::middleware('can:students.view')->group(function (): void {
+    Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+    Route::get('/students/form-options', [StudentController::class, 'formOptions'])->name('students.form-options');
+    Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::get('/guardians', [GuardianController::class, 'search'])->name('guardians.search');
+    Route::get('/families', [StudentController::class, 'families'])->name('families.search');
+});
+
+Route::middleware('can:students.manage')->group(function (): void {
+    Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+    Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+    Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+    Route::post('/students/{student}/leave', [StudentController::class, 'leave'])->name('students.leave');
+    Route::post('/students/{student}/rejoin', [StudentController::class, 'rejoin'])->name('students.rejoin');
+    Route::post('/students/{student}/enrollments', [StudentController::class, 'enroll'])->name('students.enroll');
+    Route::put('/students/{student}/subjects', [StudentController::class, 'setSubjects'])->name('students.subjects');
+    Route::put('/students/{student}/family', [StudentController::class, 'setFamily'])->name('students.family');
+
+    Route::post('/students/{student}/guardians', [GuardianController::class, 'store'])->name('students.guardians.store');
+    Route::put('/student-guardians/{link}', [GuardianController::class, 'updateLink'])->name('student-guardians.update');
+    Route::delete('/student-guardians/{link}', [GuardianController::class, 'destroyLink'])->name('student-guardians.destroy');
+    Route::put('/guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
+});
