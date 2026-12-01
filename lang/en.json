@@ -30,5 +30,11 @@
     "This school is read-only for now. You can look, but not change anything.": "This school is read-only for now. You can look, but not change anything.",
     "This school is closed.": "This school is closed.",
     "Unknown module or feature.": "Unknown module or feature.",
-    "The Free plan cannot be turned off: new schools start on it.": "The Free plan cannot be turned off: new schools start on it."
+    "The Free plan cannot be turned off: new schools start on it.": "The Free plan cannot be turned off: new schools start on it.",
+    "recycle.types.academic_year": "School years",
+    "recycle.types.class": "Classes",
+    "recycle.types.section": "Sections",
+    "recycle.types.subject": "Subjects",
+    "permissions.academic_view": "See years, classes and subjects",
+    "permissions.academic_manage": "Change years, classes and subjects"
 }

@@ -111,7 +111,8 @@
     "groups": {
       "people": "Students & staff",
       "teaching": "Teaching"
-    }
+    },
+    "academic": "Classes & years"
   },
   "search": {
     "placeholder": "Search people…",
@@ -348,7 +349,9 @@
       "selectAll": "Select all",
       "selectRow": "Select row",
       "actions": "Actions"
-    }
+    },
+    "choose": "Choose…",
+    "none": "None"
   },
   "errors": {
     "back": "Go back",
@@ -611,5 +614,84 @@
         }
       }
     }
+  },
+  "ethiopian": {
+    "day": "Day",
+    "month": "Month",
+    "year": "Year (E.C.)",
+    "yearHint": "2019",
+    "months": [
+      "Meskerem",
+      "Tikimt",
+      "Hidar",
+      "Tahsas",
+      "Tir",
+      "Yekatit",
+      "Megabit",
+      "Miyazya",
+      "Ginbot",
+      "Sene",
+      "Hamle",
+      "Nehase",
+      "Pagume"
+    ]
+  },
+  "academic": {
+    "title": "Classes & years",
+    "description": "School years, terms, classes, sections and subjects.",
+    "tabs": {
+      "years": "Years & terms",
+      "classes": "Classes",
+      "subjects": "Subjects"
+    },
+    "name": "Name",
+    "code": "Code",
+    "codeHint": "Short code, for example MATH.",
+    "startsOn": "Starts on",
+    "endsOn": "Ends on",
+    "addYear": "Add school year",
+    "editYear": "Edit school year",
+    "yearHint": "For example 2026/2027. Years may not overlap.",
+    "noYears": "No school years yet. Add your first one.",
+    "current": "Current",
+    "archived": "Archived (read-only)",
+    "makeCurrent": "Make current",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "edit": "Edit",
+    "delete": "Delete",
+    "terms": "Terms",
+    "noTerms": "No terms yet.",
+    "addTerm": "Add term",
+    "editTerm": "Edit term",
+    "deleteYear": "Move the year “{{name}}” and its terms to the recycle bin?",
+    "deleteTerm": "Delete the term “{{name}}”?",
+    "deleteNamed": "Move “{{name}}” to the recycle bin?",
+    "editNamed": "Edit {{name}}",
+    "deleteNamedShort": "Delete {{name}}",
+    "addClass": "Add class",
+    "editClass": "Edit class",
+    "classHint": "Section A is added for you.",
+    "noClasses": "No classes yet.",
+    "level": "Level",
+    "sort": "Order",
+    "sortHint": "Smaller numbers come first.",
+    "sections": "Sections",
+    "addSection": "Add section",
+    "editSection": "Edit section",
+    "sectionName": "Section name",
+    "branch": "Branch",
+    "capacity": "Capacity (students)",
+    "classTeacher": "Class teacher",
+    "subjects": "Subjects",
+    "noClassSubjects": "No subjects chosen. * = elective.",
+    "chooseSubjects": "Choose subjects",
+    "subjectsOf": "Subjects of {{name}}",
+    "elective": "Elective",
+    "perWeek": "/week",
+    "periodsPerWeek": "Periods per week for {{name}}",
+    "addSubject": "Add subject",
+    "editSubject": "Edit subject",
+    "noSubjects": "No subjects yet. Add them in the Subjects tab."
   }
 }

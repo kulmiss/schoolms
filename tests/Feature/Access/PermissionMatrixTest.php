@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Access\DefaultRoles;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
@@ -63,10 +64,11 @@ final class PermissionMatrixTest extends TestCase
     {
         $school = $this->makeSchool();
         $user = $this->withRole($school, $role);
-        $definition = DefaultRoles::definitions()[$role];
+        // The role as installed in this school: core defaults plus every module's defaults.
+        $permissions = $this->inSchool($school, fn () => Role::query()->where('key', $role)->firstOrFail()->permissions);
 
         foreach ($this->protectedRoutes() as $route) {
-            $allowed = $definition['permissions'] === ['*'] || in_array($route['permission'], $definition['permissions'], true);
+            $allowed = $permissions === ['*'] || in_array($route['permission'], $permissions, true);
             $status = $this->actingAs($user)->fromApp()->json($route['method'], $route['uri'])->getStatusCode();
 
             if ($allowed) {

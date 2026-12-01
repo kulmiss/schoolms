@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\School;
 
 use App\Access\Access;
+use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Controller;
@@ -37,8 +38,12 @@ final class MemberController extends Controller
             ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u
                 ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
                 ->orWhere('username', 'like', addcslashes(mb_strtolower($search), '%_\\').'%')))
+            // ?staff=1: people with a staff role or a custom role (same rule as Access::isStaff).
+            ->when($request->boolean('staff'), fn ($q) => $q
+                ->where('status', Membership::STATUS_ACTIVE)
+                ->whereHas('roleAssignments.role', fn ($r) => $r->whereIn('key', DefaultRoles::STAFF)->orWhereNull('key')))
             ->orderBy('id')
-            ->paginate(50);
+            ->paginate(min(200, max(1, $request->integer('per_page', 50))));
 
         $ownerId = $this->context->get()?->owner_id;
 

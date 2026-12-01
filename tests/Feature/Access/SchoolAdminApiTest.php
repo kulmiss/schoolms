@@ -237,4 +237,20 @@ final class SchoolAdminApiTest extends TestCase
         $this->actingAs($this->owner)->fromApp()->getJson('/api/v1/roles')
             ->assertForbidden();
     }
+
+    public function test_the_staff_filter_lists_only_active_staff(): void
+    {
+        $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
+        $parent = $this->withRole($this->school, DefaultRoles::PARENT);
+        $suspended = $this->withRole($this->school, DefaultRoles::TEACHER);
+        $this->inSchool($this->school, fn () => Membership::query()->where('user_id', $suspended->id)->update(['status' => Membership::STATUS_SUSPENDED]));
+
+        $names = array_column($this->actingAs($this->owner)->fromApp()->getJson('/api/v1/members?staff=1&per_page=200')->assertOk()->json('data'), 'name');
+
+        $this->assertContains($teacher->name, $names);
+        $this->assertContains($this->owner->name, $names);
+        $this->assertNotContains($parent->name, $names);
+        $this->assertNotContains($suspended->name, $names);
+        $this->getJson('/api/v1/members?per_page=5000')->assertOk()->assertJsonCount(4, 'data');
+    }
 }

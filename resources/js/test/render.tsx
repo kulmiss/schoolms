@@ -98,3 +98,14 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
   },
   ...overrides,
 })
+
+/** Renders one component with a signed-in person in the session (no router). */
+export function renderWithSession(person: unknown, ui: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  })
+  queryClient.setQueryData(['session'], person)
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  )
+}

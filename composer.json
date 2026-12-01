@@ -33,7 +33,11 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\": "modules/"
-        }
+        },
+        "exclude-from-classmap": [
+            "modules/*/Database/Migrations/",
+            "modules/*/Routes/"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

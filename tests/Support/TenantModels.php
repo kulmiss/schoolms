@@ -25,7 +25,9 @@ final class TenantModels
         $base = dirname(__DIR__, 2);
         $roots = array_filter([$base.'/app', $base.'/modules'], is_dir(...));
 
-        foreach ((new Finder)->files()->in($roots)->name('*.php') as $file) {
+        // Class files are StudlyCase; this skips migrations (2026_...) and route files (api.php),
+        // which must never be loaded twice.
+        foreach ((new Finder)->files()->in($roots)->name('/^[A-Z][A-Za-z0-9]*\.php$/') as $file) {
             $relative = Str::of($file->getRealPath())->after($base.DIRECTORY_SEPARATOR)->replaceLast('.php', '');
             $class = $relative->startsWith('app')
                 ? 'App\\'.$relative->after('app'.DIRECTORY_SEPARATOR)->replace(DIRECTORY_SEPARATOR, '\\')
