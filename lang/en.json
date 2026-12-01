@@ -95,5 +95,7 @@
     "imports.help.existing_student": "The number of a student already in the school.",
     "imports.help.staff_contact": "The invitation is emailed. Write an email or a phone number (or both).",
     "imports.help.staff_phone": "With + and the country code. The sign-in code is shown after the import.",
-    "imports.help.role": "teacher, accountant, registrar, vice principal or principal."
+    "imports.help.role": "teacher, accountant, registrar, vice principal or principal.",
+    "permissions.timetable_view": "See timetables",
+    "permissions.timetable_manage": "Change timetables and substitutions"
 }

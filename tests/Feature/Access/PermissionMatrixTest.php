@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Access\DefaultRoles;
+use App\Models\Plan;
 use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
@@ -62,7 +63,8 @@ final class PermissionMatrixTest extends TestCase
     #[DataProvider('roles')]
     public function test_role_gets_403_exactly_when_it_lacks_the_permission(string $role): void
     {
-        $school = $this->makeSchool();
+        // Pro plan: every module is on, so only the rights decide (plans are tested elsewhere).
+        $school = $this->makeSchool(['plan_id' => Plan::query()->where('key', 'pro')->value('id')]);
         $user = $this->withRole($school, $role);
         // The role as installed in this school: core defaults plus every module's defaults.
         $permissions = $this->inSchool($school, fn () => Role::query()->where('key', $role)->firstOrFail()->permissions);

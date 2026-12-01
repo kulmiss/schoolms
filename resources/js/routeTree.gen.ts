@@ -47,6 +47,7 @@ import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedStaffIdRouteImport } from './routes/_authenticated/staff/$id'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students/index'
 import { Route as AuthenticatedStudentsIdRouteImport } from './routes/_authenticated/students/$id'
+import { Route as AuthenticatedTimetableIndexRouteImport } from './routes/_authenticated/timetable/index'
 import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/index'
 import { Route as AdminSchoolsIdRouteImport } from './routes/admin/schools/$id'
 
@@ -254,6 +255,12 @@ const AuthenticatedStudentsIdRoute = AuthenticatedStudentsIdRouteImport.update({
   path: '/students/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTimetableIndexRoute =
+  AuthenticatedTimetableIndexRouteImport.update({
+    id: '/timetable/',
+    path: '/timetable/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AdminSchoolsIndexRoute = AdminSchoolsIndexRouteImport.update({
   id: '/schools/',
   path: '/schools/',
@@ -304,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -343,6 +351,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/timetable': typeof AuthenticatedTimetableIndexRoute
   '/admin/schools': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesById {
@@ -386,6 +395,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/_authenticated/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRouteTypes {
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/staff/'
     | '/students/'
+    | '/timetable/'
     | '/admin/schools/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/staff'
     | '/students'
+    | '/timetable'
     | '/admin/schools'
   id:
     | '__root__'
@@ -510,6 +522,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/'
     | '/_authenticated/staff/'
     | '/_authenticated/students/'
+    | '/_authenticated/timetable/'
     | '/admin/schools/'
   fileRoutesById: FileRoutesById
 }
@@ -795,6 +808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudentsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/timetable/': {
+      id: '/_authenticated/timetable/'
+      path: '/timetable'
+      fullPath: '/timetable/'
+      preLoaderRoute: typeof AuthenticatedTimetableIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/admin/schools/': {
       id: '/admin/schools/'
       path: '/schools'
@@ -852,6 +872,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
   AuthenticatedStudentsIndexRoute: typeof AuthenticatedStudentsIndexRoute
+  AuthenticatedTimetableIndexRoute: typeof AuthenticatedTimetableIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -869,6 +890,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
   AuthenticatedStudentsIndexRoute: AuthenticatedStudentsIndexRoute,
+  AuthenticatedTimetableIndexRoute: AuthenticatedTimetableIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
