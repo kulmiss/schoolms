@@ -166,22 +166,25 @@ export function WeekGrid({
         </Select>
         <div className='flex flex-col gap-2'>{cells(phoneDay, null)}</div>
       </div>
-      <div
-        className='hidden gap-2 sm:grid'
-        style={{
-          gridTemplateColumns: `repeat(${week.days.length}, minmax(0, 1fr))`,
-        }}
-      >
-        {week.days.map((d, i) => (
-          <h3
-            key={`h${d.weekday}`}
-            style={{ gridColumn: i + 1, gridRow: 1 }}
-            className='text-center text-sm font-semibold'
-          >
-            {dayName(d.weekday, i18n.language)}
-          </h3>
-        ))}
-        {week.days.map((d, i) => cells(d.weekday, i + 1))}
+      {/* A long week on a narrow screen scrolls inside this box, never the whole page. */}
+      <div className='hidden overflow-x-auto pb-1 sm:block'>
+        <div
+          className='grid gap-2'
+          style={{
+            gridTemplateColumns: `repeat(${week.days.length}, minmax(8rem, 1fr))`,
+          }}
+        >
+          {week.days.map((d, i) => (
+            <h3
+              key={`h${d.weekday}`}
+              style={{ gridColumn: i + 1, gridRow: 1 }}
+              className='text-center text-sm font-semibold'
+            >
+              {dayName(d.weekday, i18n.language)}
+            </h3>
+          ))}
+          {week.days.map((d, i) => cells(d.weekday, i + 1))}
+        </div>
       </div>
     </>
   )

@@ -31,7 +31,7 @@ final class SampleData
                 ['Biology', 'BIO', 3, false], ['History', 'HIS', 2, false], ['Geography', 'GEO', 2, false], ['ICT', 'ICT', 2, false],
                 ['French', 'FR', 2, true], ['Arabic', 'AR', 2, true],
             ]],
-            'tuition' => ['classes' => ['Group A', 'Group B'], 'subjects' => [['Mathematics', 'MATH', 3, false], ['English', 'ENG', 3, false], ['Science', 'SCI', 2, false]]],
+            'tuition' => ['classes' => ['Group 1', 'Group 2'], 'subjects' => [['Mathematics', 'MATH', 3, false], ['English', 'ENG', 3, false], ['Science', 'SCI', 2, false]]],
             'language' => ['classes' => $courses, 'subjects' => [['Speaking', 'SPK', 3, false], ['Reading and writing', 'RW', 3, false], ['Grammar', 'GRM', 2, false]]],
             'computer' => ['classes' => $courses, 'subjects' => [['Computer basics', 'CB', 2, false], ['Office tools', 'OFF', 3, false], ['Programming', 'PRG', 3, false]]],
             'skills' => ['classes' => $courses, 'subjects' => [['Theory', 'THE', 2, false], ['Practice', 'PRA', 4, false]]],

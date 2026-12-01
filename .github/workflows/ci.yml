@@ -105,7 +105,7 @@ jobs:
       - run: npx vite build
 
   browser:
-    name: Browser tests (Playwright, phone + desktop)
+    name: Browser tests (Chrome, Firefox, WebKit; phone, tablet, desktop; light + dark)
     runs-on: ubuntu-latest
     env:
       # Sign-in cookies are tied to this address (see playwright.config.ts).
@@ -123,7 +123,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: cp .env.example .env && php artisan key:generate
       - name: Demo database
         run: touch database/database.sqlite && php artisan migrate --seed --force
