@@ -1,7 +1,10 @@
 import '@/i18n'
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+// Pages load their code on first visit (code splitting); slow CI machines need more than 1 s.
+configure({ asyncUtilTimeout: 5000 })
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

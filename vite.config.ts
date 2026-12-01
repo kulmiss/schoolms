@@ -61,5 +61,7 @@ export default defineConfig({
     setupFiles: ['resources/js/test/setup.ts'],
     include: ['resources/js/**/*.test.{ts,tsx}'],
     css: false,
+    // Above the 5 s wait for async lookups (see resources/js/test/setup.ts).
+    testTimeout: 15000,
   },
 })
