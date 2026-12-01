@@ -17,5 +17,11 @@
     "permissions.activity_view": "See the activity log",
     "permissions.recycle_view": "See the recycle bin",
     "permissions.recycle_restore": "Restore from the recycle bin",
-    "fields.member_contact": "People's email and phone"
+    "fields.member_contact": "People's email and phone",
+    "recycle.types.branch": "Branches",
+    "recycle.types.role": "Roles",
+    "recycle.types.invitation": "Invitations",
+    "Only the owner can delete forever.": "Only the owner can delete forever.",
+    "This kind of record is kept forever and cannot be deleted.": "This kind of record is kept forever and cannot be deleted.",
+    "Type :word to delete forever.": "Type :word to delete forever."
 }

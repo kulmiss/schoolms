@@ -72,6 +72,12 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
   },
   schools: [{ id: 's1', name: 'Hillside School', code: 'HS' }],
   current_school: 's1',
+  school: {
+    timezone: 'Africa/Addis_Ababa',
+    calendar: 'ethiopian',
+    date_format: 'DD/MM/YYYY',
+    currency: 'ETB',
+  },
   access: {
     is_owner: true,
     roles: ['owner'],
@@ -80,6 +86,9 @@ export const me = (overrides: Record<string, unknown> = {}) => ({
       'roles.manage',
       'branches.manage',
       'school.settings.manage',
+      'activity.view',
+      'recycle.view',
+      'recycle.restore',
     ],
     fields: {},
   },

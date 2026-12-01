@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invitations;
 
+use App\Activity\ActivityLog;
 use App\Models\Invitation;
 use App\Models\Membership;
 use App\Models\User;
@@ -17,7 +18,10 @@ final class InvitationService
     /** Letters and digits that are easy to read aloud (no 0/O, 1/I/L). */
     private const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    public function __construct(private readonly CurrentSchool $context) {}
+    public function __construct(
+        private readonly CurrentSchool $context,
+        private readonly ActivityLog $activity,
+    ) {}
 
     /**
      * Creates an invitation in the CURRENT school. Returns the plain link token and code ONCE.
@@ -64,7 +68,8 @@ final class InvitationService
     {
         $school = $invitation->school ?? throw new LogicException('This invitation has no school.');
 
-        return $this->context->runAs($school, fn (): Membership => DB::transaction(function () use ($invitation, $user): Membership {
+        // The person joining did it, even if they are not signed in yet (new account).
+        return $this->activity->as($user, fn (): Membership => $this->context->runAs($school, fn (): Membership => DB::transaction(function () use ($invitation, $user): Membership {
             $membership = Membership::query()->withTrashed()->firstOrNew(['user_id' => $user->id]);
 
             if ($membership->trashed()) {
@@ -79,7 +84,7 @@ final class InvitationService
             event(new InvitationAccepted($invitation, $membership));
 
             return $membership;
-        }));
+        })));
     }
 
     private function newCode(): string

@@ -56,6 +56,13 @@ final class MePayload
                 ->values()
                 ->all(),
             'current_school' => $current?->ulid,
+            // How the app shows dates, times and money in the chosen school.
+            'school' => $current === null ? null : [
+                'timezone' => $current->timezone,
+                'calendar' => $current->calendar,
+                'date_format' => $current->date_format,
+                'currency' => $current->currency,
+            ],
             'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
         ];
     }

@@ -1,10 +1,12 @@
 import {
   Building2,
+  History,
   KeyRound,
   LayoutDashboard,
   Palette,
   School,
   ShieldCheck,
+  Trash2,
   UserCog,
   Users,
 } from 'lucide-react'
@@ -53,6 +55,18 @@ export function useNavGroups(): NavGroup[] {
           url: '/roles',
           icon: KeyRound,
           permission: 'roles.manage',
+        },
+        {
+          title: t('nav.activity'),
+          url: '/activity',
+          icon: History,
+          permission: 'activity.view',
+        },
+        {
+          title: t('nav.recycle'),
+          url: '/recycle-bin',
+          icon: Trash2,
+          permission: 'recycle.view',
         },
       ],
     },

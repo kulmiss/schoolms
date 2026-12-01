@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToSchool;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RecordsActivity;
 use App\Tenancy\SchoolBuilder;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
@@ -32,7 +33,7 @@ use Illuminate\Support\Carbon;
 class Membership extends Model
 {
     /** @use HasFactory<MembershipFactory> */
-    use BelongsToSchool, HasFactory, HasPublicId, SoftDeletes;
+    use BelongsToSchool, HasFactory, HasPublicId, RecordsActivity, SoftDeletes;
 
     public const STATUS_ACTIVE = 'active';
 
@@ -53,6 +54,24 @@ class Membership extends Model
     public function roleAssignments(): HasMany
     {
         return $this->hasMany(MembershipRole::class);
+    }
+
+    public function activityLabel(): ?string
+    {
+        // No lazy loading: read the name with one small query when the user is not loaded.
+        $name = $this->relationLoaded('user') ? $this->user?->name : User::query()->whereKey($this->user_id)->value('name');
+
+        return is_string($name) ? $name : null;
+    }
+
+    /**
+     * Using the school (last_used_at) is not a change worth logging.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnored(): array
+    {
+        return ['user_id', 'last_used_at'];
     }
 
     /**

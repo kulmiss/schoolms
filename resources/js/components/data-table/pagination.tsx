@@ -27,7 +27,8 @@ export function DataTablePagination<TData>({
 }: DataTablePaginationProps<TData>) {
   const { t } = useTranslation()
   const currentPage = table.getState().pagination.pageIndex + 1
-  const totalPages = table.getPageCount()
+  // An empty table still reads "Page 1 of 1", not "Page 1 of 0".
+  const totalPages = Math.max(1, table.getPageCount())
   const pageNumbers = getPageNumbers(currentPage, totalPages)
 
   return (

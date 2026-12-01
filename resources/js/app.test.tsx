@@ -1,6 +1,6 @@
 import { directionFor } from '@/i18n'
 import { me, mockApi, renderApp } from '@/test/render'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -176,6 +176,158 @@ describe('signed in', () => {
     expect(await screen.findByText('Halima Noor')).toBeInTheDocument()
     expect(screen.getByText('Teacher')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Invite/ })).toBeInTheDocument()
+  })
+})
+
+describe('activity log and recycle bin', () => {
+  it('shows the menu items and log rows in the school calendar', async () => {
+    mockApi((path) => {
+      if (path === '/auth/session') return { status: 200, body: { me: me() } }
+      if (path === '/activity')
+        return {
+          status: 200,
+          body: {
+            data: [
+              {
+                id: 7,
+                at: '2026-09-11T06:30:00Z',
+                actor: { name: 'Amina Yusuf' },
+                action: 'branch.created',
+                subject: { type: 'branch', id: 'b1', label: 'North' },
+                changes: { email: { masked: true }, code: { new: 'NORTH' } },
+                ip: '10.0.0.1',
+              },
+            ],
+            next_before: null,
+          },
+        }
+      return { status: 404, body: {} }
+    })
+    renderApp('/activity')
+    expect(await screen.findByText('Added branch “North”')).toBeInTheDocument()
+    // Addis Ababa is UTC+3; 11 Sep 2026 is 1 Meskerem 2019 E.C.
+    // Shown in the "When" column and, for phones, under the sentence.
+    expect(screen.getAllByText('01/01/2019 E.C. 09:30')).toHaveLength(2)
+    expect(screen.getByText('(hidden)')).toBeInTheDocument()
+    expect(screen.getByText('10.0.0.1')).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('link', { name: 'Recycle bin' }).length
+    ).toBeGreaterThan(0)
+  })
+
+  it('restores, and deletes forever only after typing CONFIRM', async () => {
+    const item = {
+      id: 'b1',
+      type: 'branch',
+      label: 'North',
+      deleted_at: '2026-11-30T08:00:00Z',
+      deleted_by: 'Amina Yusuf',
+      purge_on: '2026-12-30T08:00:00Z',
+      can_restore: true,
+      can_delete_forever: true,
+    }
+    const fetchMock = mockApi((path, init) => {
+      if (path === '/auth/session') return { status: 200, body: { me: me() } }
+      if (path === '/recycle-bin')
+        return {
+          status: 200,
+          body: {
+            data: [
+              { key: 'branch', label: 'Branches', count: 1 },
+              { key: 'role', label: 'Roles', count: 0 },
+            ],
+            keep_days: 30,
+          },
+        }
+      if (path.startsWith('/recycle-bin/branch?'))
+        return {
+          status: 200,
+          body: {
+            data: [item],
+            meta: { current_page: 1, last_page: 1, total: 1 },
+          },
+        }
+      if (path.startsWith('/recycle-bin/branch/b1'))
+        return { status: 200, body: { ok: true, method: init.method } }
+      return { status: 404, body: {} }
+    })
+    renderApp('/recycle-bin')
+    expect(await screen.findByText('North')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Branches/ })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Restore' }))
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([url, init]) =>
+            url === '/api/v1/recycle-bin/branch/b1/restore' &&
+            init?.method === 'POST'
+        )
+      ).toBe(true)
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Delete forever' })
+    )
+    const dialog = await screen.findByRole('alertdialog')
+    const confirmButton = within(dialog).getByRole('button', {
+      name: 'Delete forever',
+    })
+    expect(confirmButton).toBeDisabled()
+    await userEvent.type(
+      within(dialog).getByLabelText('Type CONFIRM'),
+      'confirm'
+    )
+    expect(confirmButton).toBeDisabled()
+    await userEvent.clear(within(dialog).getByLabelText('Type CONFIRM'))
+    await userEvent.type(
+      within(dialog).getByLabelText('Type CONFIRM'),
+      'CONFIRM'
+    )
+    expect(confirmButton).toBeEnabled()
+    await userEvent.click(confirmButton)
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(
+        ([url, init]) =>
+          url === '/api/v1/recycle-bin/branch/b1' && init?.method === 'DELETE'
+      )
+      expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+        confirm: 'CONFIRM',
+      })
+    })
+  })
+})
+
+describe('recycle bin tabs', () => {
+  it('opens the first kind that holds something', async () => {
+    const fetchMock = mockApi((path) => {
+      if (path === '/auth/session') return { status: 200, body: { me: me() } }
+      if (path === '/recycle-bin')
+        return {
+          status: 200,
+          body: {
+            data: [
+              { key: 'branch', label: 'Branches', count: 0 },
+              { key: 'role', label: 'Roles', count: 1 },
+            ],
+            keep_days: 30,
+          },
+        }
+      return {
+        status: 200,
+        body: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } },
+      }
+    })
+    renderApp('/recycle-bin')
+    expect(
+      await screen.findByRole('tab', { name: /Roles/, selected: true })
+    ).toBeInTheDocument()
+    expect(
+      fetchMock.mock.calls.some(
+        ([url]) => url === '/api/v1/recycle-bin/role?page=1'
+      )
+    ).toBe(true)
+    expect(screen.getAllByText('Page 1 of 1').length).toBeGreaterThan(0)
   })
 })
 

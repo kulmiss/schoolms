@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
 class School extends Model
 {
     /** @use HasFactory<SchoolFactory> */
-    use HasFactory, HasPublicId, SoftDeletes;
+    use HasFactory, HasPublicId, RecordsActivity, SoftDeletes;
 
     public const STATUS_ACTIVE = 'active';
 
@@ -76,6 +77,22 @@ class School extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** A school's own changes go to its own log. */
+    protected function activitySchool(): ?School
+    {
+        return $this;
+    }
+
+    /**
+     * The chain head changes with every log row; logging it would never end.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnored(): array
+    {
+        return ['activity_seq', 'activity_head'];
     }
 
     /**

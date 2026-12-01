@@ -8,13 +8,21 @@ use App\Access\Access;
 use App\Access\Catalog;
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
+use App\Activity\ActivityLog;
 use App\Invitations\InvitationAccepted;
+use App\Models\Branch;
+use App\Models\Invitation;
 use App\Models\Membership;
+use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
+use App\RecycleBin\RecycleBin;
+use App\RecycleBin\RecycleType;
+use App\Schools\PlanLimits;
 use App\Search\SearchRegistry;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +42,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Access::class);
         $this->app->scoped(Catalog::class);
         $this->app->scoped(SchoolSettings::class);
+        $this->app->scoped(ActivityLog::class);
         $this->app->singleton(SearchRegistry::class);
+        $this->app->singleton(RecycleBin::class);
     }
 
     public function boot(): void
@@ -71,6 +81,8 @@ class AppServiceProvider extends ServiceProvider
                 ])
                 ->all());
         });
+
+        $this->registerRecycleTypes();
 
         // Every new school gets the 8 prebuilt roles.
         School::created(fn (School $school) => $this->app->make(RoleManager::class)->installDefaults($school));
@@ -118,5 +130,52 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
         });
+    }
+
+    /**
+     * Core things that go to the recycle bin when deleted.
+     */
+    private function registerRecycleTypes(): void
+    {
+        $bin = $this->app->make(RecycleBin::class);
+
+        $bin->register(new RecycleType(
+            key: 'branch',
+            model: Branch::class,
+            label: 'recycle.types.branch',
+            managePermission: 'branches.manage',
+            beforeRestore: function (Model $branch, User $user): void {
+                $limits = $this->app->make(PlanLimits::class);
+                $school = $this->app->make(CurrentSchool::class)->get() ?? abort(403);
+
+                if (! $limits->canAddBranch($school)) {
+                    abort(402, __('Your plan allows :max branches. Ask for an upgrade to add more.', ['max' => (string) $limits->maxBranches($school)]));
+                }
+            },
+        ));
+
+        $bin->register(new RecycleType(
+            key: 'role',
+            model: Role::class,
+            label: 'recycle.types.role',
+            managePermission: 'roles.manage',
+            beforeRestore: function (Model $role, User $user): void {
+                $access = $this->app->make(Access::class);
+                $permissions = $role instanceof Role ? $role->permissions : [];
+
+                if (! $access->isOwner($user) && array_diff($permissions, $access->permissions($user)) !== []) {
+                    throw new AuthorizationException(__('You cannot give a role with more rights than you have.'));
+                }
+            },
+        ));
+
+        // Cancelled invitations hold contact details: never listed, purged after 30 days.
+        $bin->register(new RecycleType(
+            key: 'invitation',
+            model: Invitation::class,
+            label: 'recycle.types.invitation',
+            managePermission: 'members.invite',
+            listed: false,
+        ));
     }
 }

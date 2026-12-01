@@ -47,7 +47,7 @@ export function Branches() {
     if (!archiving) return
     try {
       await del(`/branches/${archiving.id}`)
-      toast.success(t('app.saved'))
+      toast.success(t('recycle.moved', { days: 30 }))
       await client.invalidateQueries({ queryKey: ['branches'] })
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : t('app.error'))

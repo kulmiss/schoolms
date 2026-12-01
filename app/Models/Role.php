@@ -6,12 +6,14 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToSchool;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Recyclable;
+use App\RecycleBin\RecyclableModel;
 use App\Tenancy\SchoolBuilder;
 use Database\Factories\RoleFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property int $id
@@ -24,10 +26,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, string> $field_access
  */
 #[UseEloquentBuilder(SchoolBuilder::class)]
-class Role extends Model
+class Role extends Model implements RecyclableModel
 {
     /** @use HasFactory<RoleFactory> */
-    use BelongsToSchool, HasFactory, HasPublicId, SoftDeletes;
+    use BelongsToSchool, HasFactory, HasPublicId, RecordsActivity, Recyclable;
 
     protected $fillable = ['school_id', 'key', 'name', 'description', 'is_system', 'permissions', 'field_access'];
 

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Tenancy;
 
 use App\Models\School;
+use App\Tenancy\AppendOnly;
+use App\Tenancy\AppendOnlyViolation;
 use App\Tenancy\CrossSchoolWrite;
 use App\Tenancy\MissingSchoolContext;
 use App\Tenancy\SchoolBuilder;
+use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,8 +94,9 @@ final class SchoolIsolationTest extends TestCase
         $before = $rowB->fresh()?->getAttributes();
 
         $this->inSchool($a, function () use ($model): void {
-            $model::query()->update(['updated_at' => now()->addYear()]);
-            $model::query()->forceDelete();
+            // Append-only models must refuse bulk writes outright; others must stay inside the school.
+            $this->expectRefusalIfAppendOnly($model, fn () => $model::query()->update(['updated_at' => now()->addYear()]));
+            $this->expectRefusalIfAppendOnly($model, fn () => $model::query()->forceDelete());
         });
 
         $this->context()->bypass(function () use ($model, $rowB, $before): void {
@@ -150,7 +154,7 @@ final class SchoolIsolationTest extends TestCase
         [$a, $b] = [$this->makeSchool(), $this->makeSchool()];
         $row = $this->inSchool($a, fn () => $model::factory()->create());
 
-        $this->expectException(CrossSchoolWrite::class);
+        $this->expectException($this->isAppendOnly($model) ? AppendOnlyViolation::class : CrossSchoolWrite::class);
 
         $this->inSchool($a, fn () => $row->forceFill(['school_id' => $b->id])->save());
     }
@@ -163,6 +167,10 @@ final class SchoolIsolationTest extends TestCase
     {
         [$a, $b] = [$this->makeSchool(), $this->makeSchool()];
         $row = $this->rawRow($model, $a);
+
+        if ($this->isAppendOnly($model)) {
+            $this->expectException(AppendOnlyViolation::class);
+        }
 
         $this->inSchool($b, fn () => $model::query()->insert($row));
 
@@ -182,7 +190,7 @@ final class SchoolIsolationTest extends TestCase
         [$a, $b] = [$this->makeSchool(), $this->makeSchool()];
         $row = ['school_id' => $b->id] + $this->rawRow($model, $a);
 
-        $this->expectException(CrossSchoolWrite::class);
+        $this->expectException($this->isAppendOnly($model) ? AppendOnlyViolation::class : CrossSchoolWrite::class);
 
         $this->inSchool($a, fn () => $model::query()->insert($row));
     }
@@ -212,6 +220,33 @@ final class SchoolIsolationTest extends TestCase
         $this->expectException(LogicException::class);
 
         $this->inSchool($a, fn () => $model::query()->insertUsing(['school_id'], $model::query()->select('school_id')));
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     */
+    private function isAppendOnly(string $model): bool
+    {
+        return is_subclass_of($model, AppendOnly::class);
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     */
+    private function expectRefusalIfAppendOnly(string $model, Closure $write): void
+    {
+        if (! $this->isAppendOnly($model)) {
+            $write();
+
+            return;
+        }
+
+        try {
+            $write();
+            $this->fail("$model is append-only but allowed a bulk write.");
+        } catch (AppendOnlyViolation) {
+            $this->addToAssertionCount(1);
+        }
     }
 
     /**

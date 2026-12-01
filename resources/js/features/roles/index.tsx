@@ -7,7 +7,7 @@ import { type ColumnDef } from '@tanstack/react-table'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { get, post } from '@/lib/api'
+import { ApiError, del, get, post } from '@/lib/api'
 import { showServerErrors } from '@/lib/forms'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { Form, FormLabel } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DataTable, DataTableColumnHeader } from '@/components/data-table'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
@@ -38,7 +39,9 @@ interface Role {
 
 export function Roles() {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const [open, setOpen] = useState(false)
+  const [archiving, setArchiving] = useState<Role | null>(null)
   const roles = useQuery({
     queryKey: ['roles'],
     queryFn: () => get<{ data: Role[] }>('/roles'),
@@ -77,7 +80,36 @@ export function Roles() {
       ),
       cell: ({ row }) => t('roles.members', { count: row.original.members }),
     },
+    {
+      id: 'actions',
+      header: () => <span className='sr-only'>{t('ui.table.actions')}</span>,
+      cell: ({ row }) =>
+        !row.original.is_system && (
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => setArchiving(row.original)}
+          >
+            {t('roles.archive')}
+          </Button>
+        ),
+      enableSorting: false,
+      enableHiding: false,
+    },
   ]
+
+  async function archive() {
+    if (!archiving) return
+    try {
+      await del(`/roles/${archiving.id}`)
+      toast.success(t('recycle.moved', { days: 30 }))
+      await client.invalidateQueries({ queryKey: ['roles'] })
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : t('app.error'))
+    } finally {
+      setArchiving(null)
+    }
+  }
 
   return (
     <>
@@ -100,6 +132,15 @@ export function Roles() {
         />
       </Main>
       <NewRoleDialog open={open} onOpenChange={setOpen} />
+      <ConfirmDialog
+        open={archiving !== null}
+        onOpenChange={(isOpen) => !isOpen && setArchiving(null)}
+        title={t('roles.archive')}
+        desc={archiving?.name ?? ''}
+        confirmText={t('roles.archive')}
+        destructive
+        handleConfirm={() => void archive()}
+      />
     </>
   )
 }

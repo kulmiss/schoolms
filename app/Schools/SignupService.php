@@ -6,6 +6,7 @@ namespace App\Schools;
 
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
+use App\Activity\ActivityLog;
 use App\Models\Branch;
 use App\Models\Membership;
 use App\Models\Plan;
@@ -23,6 +24,7 @@ final class SignupService
         private readonly CurrentSchool $context,
         private readonly RoleManager $roles,
         private readonly SchoolCodes $codes,
+        private readonly ActivityLog $activity,
     ) {}
 
     /**
@@ -30,7 +32,8 @@ final class SignupService
      */
     public function register(User $owner, array $school): School
     {
-        return DB::transaction(function () use ($owner, $school): School {
+        // Everything in the new school's log is done by its owner, who is not signed in yet.
+        return $this->activity->as($owner, fn (): School => DB::transaction(function () use ($owner, $school): School {
             $created = School::query()->create([
                 'name' => $school['school_name'],
                 'code' => $this->codes->forName($school['school_name']),
@@ -58,6 +61,6 @@ final class SignupService
             });
 
             return $created;
-        });
+        }));
     }
 }

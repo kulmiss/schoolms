@@ -8,9 +8,11 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\SignupController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\School\ActivityController;
 use App\Http\Controllers\Api\V1\School\BranchController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
+use App\Http\Controllers\Api\V1\School\RecycleBinController;
 use App\Http\Controllers\Api\V1\School\RoleController;
 use App\Http\Controllers\Api\V1\School\SchoolController;
 use App\Http\Controllers\Api\V1\School\SearchController;
@@ -82,6 +84,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::patch('/members/{membership}/status', [MemberController::class, 'updateStatus'])->middleware('can:members.manage')->name('members.status');
         Route::put('/members/{membership}/roles', [MemberController::class, 'setRoles'])->middleware('can:members.manage')->name('members.roles');
         Route::post('/members/{membership}/unlock-pin', [MemberController::class, 'unlockPin'])->middleware('can:members.unlock_pin')->name('members.unlock-pin');
+
+        Route::get('/activity', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activity.index');
+        Route::post('/activity/verify', [ActivityController::class, 'verify'])->middleware(['can:activity.view', 'throttle:6,1'])->name('activity.verify');
+
+        Route::get('/recycle-bin', [RecycleBinController::class, 'types'])->middleware('can:recycle.view')->name('recycle.types');
+        Route::get('/recycle-bin/{type}', [RecycleBinController::class, 'index'])->middleware('can:recycle.view')->name('recycle.index');
+        Route::post('/recycle-bin/{type}/{id}/restore', [RecycleBinController::class, 'restore'])->middleware('can:recycle.view')->name('recycle.restore');
+        Route::delete('/recycle-bin/{type}/{id}', [RecycleBinController::class, 'destroy'])->middleware('can:recycle.view')->name('recycle.destroy');
 
         Route::get('/invitations', [InvitationAdminController::class, 'index'])->middleware('can:members.invite')->name('invitations.index');
         Route::post('/invitations', [InvitationAdminController::class, 'store'])->middleware('can:members.invite')->name('invitations.store');

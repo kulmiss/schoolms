@@ -100,7 +100,9 @@
     "search": "Search",
     "menu": "Menu",
     "toggleSidebar": "Show or hide the menu",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "activity": "Activity log",
+    "recycle": "Recycle bin"
   },
   "search": {
     "placeholder": "Search people…",
@@ -232,7 +234,8 @@
     "permissions": "Permissions",
     "create": "Create role",
     "empty": "No custom roles yet.",
-    "description": "Prebuilt roles and your own roles, with their rights."
+    "description": "Prebuilt roles and your own roles, with their rights.",
+    "archive": "Move to recycle bin"
   },
   "branches": {
     "title": "Branches",
@@ -241,7 +244,7 @@
     "code": "Code",
     "name": "Name",
     "limit": "Your plan limit is reached.",
-    "archive": "Archive",
+    "archive": "Move to recycle bin",
     "empty": "No branches yet.",
     "description": "Places where your school works."
   },
@@ -366,5 +369,135 @@
     "change": "Change password",
     "current": "Current password",
     "changed": "Password changed."
+  },
+  "dates": {
+    "ec": "E.C."
+  },
+  "activity": {
+    "title": "Activity log",
+    "description": "Who changed what, and when. Rows can never be edited or removed.",
+    "empty": "Nothing has happened yet.",
+    "system": "System",
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "details": "Details",
+    "address": "Address",
+    "show": "Show",
+    "all": "Everything",
+    "older": "Show older",
+    "check": "Check the log",
+    "checkOk": "The log is complete. {{count}} rows checked.",
+    "checkBroken": "The log was changed near row {{row}}. Please contact SchoolMS support.",
+    "hidden": "(hidden)",
+    "empty_value": "—",
+    "yes": "Yes",
+    "no": "No",
+    "types": {
+      "school": "School",
+      "branch": "Branches",
+      "role": "Roles",
+      "membership": "People",
+      "invitation": "Invitations",
+      "setting": "Settings"
+    },
+    "things": {
+      "school": "school",
+      "branch": "branch",
+      "role": "role",
+      "membership": "member",
+      "invitation": "invitation",
+      "setting": "setting"
+    },
+    "events": {
+      "created": "Added {{thing}} “{{label}}”",
+      "updated": "Changed {{thing}} “{{label}}”",
+      "archived": "Moved {{thing}} “{{label}}” to the recycle bin",
+      "restored": "Restored {{thing}} “{{label}}”",
+      "deleted": "Deleted {{thing}} “{{label}}” forever"
+    },
+    "actions": {
+      "school": {
+        "created": "Created the school “{{label}}”",
+        "updated": "Changed the school details"
+      },
+      "membership": {
+        "created": "{{label}} joined the school",
+        "updated": "Changed {{label}}",
+        "roles_changed": "Changed the roles of {{label}}"
+      },
+      "invitation": {
+        "created": "Invited {{label}}",
+        "accepted": "{{label}} accepted the invitation",
+        "cancelled": "Cancelled the invitation for {{label}}"
+      },
+      "setting": {
+        "changed": "Changed the setting “{{label}}”"
+      }
+    },
+    "fields": {
+      "name": "Name",
+      "code": "Code",
+      "description": "Description",
+      "permissions": "Rights",
+      "field_access": "Field access",
+      "is_main": "Main branch",
+      "is_system": "Prebuilt",
+      "key": "Key",
+      "status": "Status",
+      "roles": "Roles",
+      "value": "Value",
+      "role_key": "Role",
+      "expires_at": "Expires",
+      "accepted_at": "Accepted",
+      "email": "Email",
+      "phone": "Phone",
+      "country": "Country",
+      "currency": "Currency",
+      "timezone": "Time zone",
+      "locale": "Language",
+      "calendar": "Calendar",
+      "date_format": "Date format",
+      "week_start": "Week starts on",
+      "weekend_days": "Weekend days",
+      "owner_id": "Owner",
+      "plan_id": "Plan",
+      "is_demo": "Demo",
+      "setup_completed_at": "Setup finished"
+    },
+    "settingNames": {
+      "school": {
+        "levels": "School levels"
+      },
+      "security": {
+        "require_two_factor_staff": "Staff must use 2-step sign-in",
+        "staff_idle_minutes": "Sign staff out after inactivity"
+      },
+      "students": {
+        "id_mode": "Student ID numbers",
+        "id_format": "Student ID format",
+        "login_min_age": "Youngest age for student sign-in"
+      }
+    }
+  },
+  "recycle": {
+    "title": "Recycle bin",
+    "description": "Deleted things stay here for {{days}} days. After that they are deleted forever.",
+    "empty": "The recycle bin is empty.",
+    "kind": "Show",
+    "name": "Name",
+    "deletedAt": "Deleted",
+    "deletedBy": "Deleted by",
+    "purgeOn": "Deleted forever on",
+    "keptForever": "Kept forever",
+    "restore": "Restore",
+    "restored": "Restored.",
+    "deleteForever": "Delete forever",
+    "deleteTitle": "Delete “{{label}}” forever?",
+    "deleteDesc": "This cannot be undone. Type {{word}} to confirm.",
+    "typeLabel": "Type {{word}}",
+    "deleted": "Deleted forever.",
+    "moved": "Moved to the recycle bin. You can restore it for {{days}} days.",
+    "more": "Show more"
   }
 }

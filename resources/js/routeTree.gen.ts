@@ -21,8 +21,10 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as authInviteIndexRouteImport } from './routes/(auth)/invite/index'
 import { Route as authInviteTokenRouteImport } from './routes/(auth)/invite/$token'
+import { Route as AuthenticatedActivityIndexRouteImport } from './routes/_authenticated/activity/index'
 import { Route as AuthenticatedBranchesIndexRouteImport } from './routes/_authenticated/branches/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
+import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
@@ -91,6 +93,12 @@ const authInviteTokenRoute = authInviteTokenRouteImport.update({
   path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedActivityIndexRoute =
+  AuthenticatedActivityIndexRouteImport.update({
+    id: '/activity/',
+    path: '/activity/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBranchesIndexRoute =
   AuthenticatedBranchesIndexRouteImport.update({
     id: '/branches/',
@@ -101,6 +109,12 @@ const AuthenticatedMembersIndexRoute =
   AuthenticatedMembersIndexRouteImport.update({
     id: '/members/',
     path: '/members/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRecycleBinIndexRoute =
+  AuthenticatedRecycleBinIndexRouteImport.update({
+    id: '/recycle-bin/',
+    path: '/recycle-bin/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRolesIndexRoute = AuthenticatedRolesIndexRouteImport.update({
@@ -162,8 +176,10 @@ export interface FileRoutesByFullPath {
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/invite/': typeof authInviteIndexRoute
+  '/activity/': typeof AuthenticatedActivityIndexRoute
   '/branches/': typeof AuthenticatedBranchesIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
+  '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
 }
@@ -183,8 +199,10 @@ export interface FileRoutesByTo {
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/invite': typeof authInviteIndexRoute
+  '/activity': typeof AuthenticatedActivityIndexRoute
   '/branches': typeof AuthenticatedBranchesIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
+  '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
 }
@@ -207,8 +225,10 @@ export interface FileRoutesById {
   '/_authenticated/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/(auth)/invite/': typeof authInviteIndexRoute
+  '/_authenticated/activity/': typeof AuthenticatedActivityIndexRoute
   '/_authenticated/branches/': typeof AuthenticatedBranchesIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
+  '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
 }
@@ -231,8 +251,10 @@ export interface FileRouteTypes {
     | '/settings/school-security'
     | '/settings/security'
     | '/invite/'
+    | '/activity/'
     | '/branches/'
     | '/members/'
+    | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -252,8 +274,10 @@ export interface FileRouteTypes {
     | '/settings/school-security'
     | '/settings/security'
     | '/invite'
+    | '/activity'
     | '/branches'
     | '/members'
+    | '/recycle-bin'
     | '/roles'
     | '/settings'
   id:
@@ -275,8 +299,10 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/school-security'
     | '/_authenticated/settings/security'
     | '/(auth)/invite/'
+    | '/_authenticated/activity/'
     | '/_authenticated/branches/'
     | '/_authenticated/members/'
+    | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
   fileRoutesById: FileRoutesById
@@ -380,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authInviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/activity/': {
+      id: '/_authenticated/activity/'
+      path: '/activity'
+      fullPath: '/activity/'
+      preLoaderRoute: typeof AuthenticatedActivityIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/branches/': {
       id: '/_authenticated/branches/'
       path: '/branches'
@@ -392,6 +425,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/members/'
       preLoaderRoute: typeof AuthenticatedMembersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/recycle-bin/': {
+      id: '/_authenticated/recycle-bin/'
+      path: '/recycle-bin'
+      fullPath: '/recycle-bin/'
+      preLoaderRoute: typeof AuthenticatedRecycleBinIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/roles/': {
@@ -474,16 +514,20 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedActivityIndexRoute: typeof AuthenticatedActivityIndexRoute
   AuthenticatedBranchesIndexRoute: typeof AuthenticatedBranchesIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
+  AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedActivityIndexRoute: AuthenticatedActivityIndexRoute,
   AuthenticatedBranchesIndexRoute: AuthenticatedBranchesIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
+  AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
 }
 
