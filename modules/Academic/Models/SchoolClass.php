@@ -26,6 +26,7 @@ use Modules\Academic\Database\Factories\SchoolClassFactory;
  * @property string $name
  * @property string $level
  * @property int $sort
+ * @property bool $is_sample
  * @property-read Collection<int, Section> $sections
  * @property-read Collection<int, ClassSubject> $classSubjects
  */
@@ -38,11 +39,11 @@ class SchoolClass extends Model implements RecyclableModel
 
     protected $table = 'classes';
 
-    protected $fillable = ['school_id', 'name', 'level', 'sort'];
+    protected $fillable = ['school_id', 'name', 'level', 'sort', 'is_sample'];
 
     protected function casts(): array
     {
-        return ['sort' => 'integer'];
+        return ['sort' => 'integer', 'is_sample' => 'boolean'];
     }
 
     public function activityType(): string

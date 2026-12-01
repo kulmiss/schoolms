@@ -21,6 +21,7 @@ use Modules\Academic\Database\Factories\SubjectFactory;
  * @property string $ulid
  * @property string $name
  * @property string $code
+ * @property bool $is_sample
  */
 #[UseEloquentBuilder(SchoolBuilder::class)]
 #[UseFactory(SubjectFactory::class)]
@@ -29,5 +30,10 @@ class Subject extends Model implements RecyclableModel
     /** @use HasFactory<SubjectFactory> */
     use BelongsToSchool, HasFactory, HasPublicId, RecordsActivity, Recyclable;
 
-    protected $fillable = ['school_id', 'name', 'code'];
+    protected $fillable = ['school_id', 'name', 'code', 'is_sample'];
+
+    protected function casts(): array
+    {
+        return ['is_sample' => 'boolean'];
+    }
 }

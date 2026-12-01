@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Academic\Http\Controllers\ClassController;
+use Modules\Academic\Http\Controllers\SampleController;
 use Modules\Academic\Http\Controllers\SubjectController;
 use Modules\Academic\Http\Controllers\TeacherController;
 use Modules\Academic\Http\Controllers\YearController;
@@ -37,6 +38,8 @@ Route::prefix('academic')->name('academic.')->group(function (): void {
         Route::delete('/sections/{section}', [ClassController::class, 'destroySection'])->name('sections.destroy');
 
         Route::post('/subjects', [SubjectController::class, 'store'])->name('subjects.store');
+        Route::post('/sample', [SampleController::class, 'store'])->name('sample.store');
+        Route::delete('/sample', [SampleController::class, 'destroy'])->name('sample.destroy');
         Route::put('/teachers/{membership}/assignments', [TeacherController::class, 'update'])->name('teachers.update');
         Route::put('/subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
         Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy'])->name('subjects.destroy');

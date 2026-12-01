@@ -42,7 +42,7 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               <Button asChild>
-                <Link to='/settings'>{t('home.setupCta')}</Link>
+                <Link to='/setup'>{t('home.setupCta')}</Link>
               </Button>
             </CardContent>
           </Card>
