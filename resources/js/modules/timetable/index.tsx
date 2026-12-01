@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useCan } from '@/lib/session'
+import { moduleOn, useCan, useMe } from '@/lib/session'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
 import { BellSchedules } from './bells'
+import { Generator } from './generator'
 import { SectionView } from './section-view'
 import { Substitutions } from './substitutions'
 import { TeacherView } from './teacher-view'
@@ -12,6 +13,9 @@ import { TeacherView } from './teacher-view'
 export function TimetablePage() {
   const { t } = useTranslation()
   const canManage = useCan()('timetable.manage')
+  const me = useMe()
+  // The generator is a Pro feature.
+  const generator = canManage && moduleOn(me, 'timetable.generator')
 
   return (
     <>
@@ -35,6 +39,11 @@ export function TimetablePage() {
               {t('timetable.tabs.substitutions')}
             </TabsTrigger>
             <TabsTrigger value='bells'>{t('timetable.tabs.bells')}</TabsTrigger>
+            {generator && (
+              <TabsTrigger value='generator'>
+                {t('timetable.tabs.generator')}
+              </TabsTrigger>
+            )}
           </TabsList>
           <TabsContent value='classes'>
             <SectionView canManage={canManage} />
@@ -48,6 +57,11 @@ export function TimetablePage() {
           <TabsContent value='bells'>
             <BellSchedules canManage={canManage} />
           </TabsContent>
+          {generator && (
+            <TabsContent value='generator'>
+              <Generator />
+            </TabsContent>
+          )}
         </Tabs>
       </Main>
     </>

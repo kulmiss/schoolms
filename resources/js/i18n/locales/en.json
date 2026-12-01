@@ -1040,7 +1040,8 @@
       "mine": "My week",
       "teachers": "Teachers",
       "substitutions": "Substitutions",
-      "bells": "Bell times"
+      "bells": "Bell times",
+      "generator": "Generator"
     },
     "noDays": "No school day has a bell schedule yet. Add one under Bell times.",
     "noSections": "Add classes and sections first.",
@@ -1085,6 +1086,39 @@
     "startsAt": "Starts",
     "endsAt": "Ends",
     "isBreak": "This is a break (no lessons)",
-    "deleteBellText": "This cannot be undone. Bell times that lessons use cannot be deleted."
+    "deleteBellText": "This cannot be undone. Bell times that lessons use cannot be deleted.",
+    "gen": {
+      "title": "Build timetables automatically",
+      "help": "Uses each class's lessons per week, the teachers assigned to each class, and the rules below. Look at the preview first; nothing changes until you apply it.",
+      "sections": "Sections to build",
+      "keep": "Keep lessons already placed (only add what is missing)",
+      "preview": "Preview",
+      "apply": "Apply this result",
+      "applied_one": "{{count}} lesson saved.",
+      "applied_other": "{{count}} lessons saved.",
+      "result": "{{placed}} of {{wanted}} lessons fit.",
+      "replaces_one": "Replaces {{count}} lesson placed before.",
+      "replaces_other": "Replaces {{count}} lessons placed before.",
+      "noTeacher_one": "{{count}} lesson has no teacher yet (assign teachers on the staff page).",
+      "noTeacher_other": "{{count}} lessons have no teacher yet (assign teachers on the staff page).",
+      "missing_one": "{{count}} {{subject}} lesson for {{section}} does not fit.",
+      "missing_other": "{{count}} {{subject}} lessons for {{section}} do not fit.",
+      "limits": "Teacher limits",
+      "maxDay": "Most lessons a day",
+      "maxWeek": "Most lessons a week",
+      "saved": "Rules saved.",
+      "unavailable": "Times a teacher cannot teach",
+      "chooseTeacher": "Choose a teacher",
+      "alwaysFree": "Can teach at any time.",
+      "wholeDay": "Whole day",
+      "period": "Period",
+      "removeTime": "Remove",
+      "doubles": "Double lessons",
+      "class": "Class",
+      "perWeek_one": "{{count}} a week",
+      "perWeek_other": "{{count}} a week",
+      "noDoubleSubjects": "No subject of this class has 2 or more lessons a week.",
+      "doublesHelp": "A double lesson uses two periods in a row, never across a break."
+    }
   }
 }

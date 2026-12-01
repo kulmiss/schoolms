@@ -11,7 +11,9 @@ use Modules\Academic\Models\Section;
 use Modules\Academic\Models\TeacherAssignment;
 use Modules\Timetable\Models\BellSchedule;
 use Modules\Timetable\Models\Period;
+use Modules\Timetable\Models\TeacherUnavailability;
 use Modules\Timetable\Models\TimetableEntry;
+use Modules\Timetable\Models\TimetableSetting;
 
 /**
  * The rules for one lesson (D67).
@@ -98,8 +100,26 @@ final class Clashes
                         'name' => (string) $teacher->user->name,
                         'section' => (string) $busy->section?->label(),
                     ]);
-                } elseif (! $this->assigned($teacher, $section, $subjectId)) {
-                    $warnings[] = (string) __(':name is not assigned to teach this class.', ['name' => (string) $teacher->user->name]);
+                } else {
+                    if (! $this->assigned($teacher, $section, $subjectId)) {
+                        $warnings[] = (string) __(':name is not assigned to teach this class.', ['name' => (string) $teacher->user->name]);
+                    }
+
+                    // The generator's rules, as warnings when lessons are placed by hand.
+                    $off = TeacherUnavailability::query()->where('membership_id', $teacher->id)->where('weekday', $weekday)
+                        ->where(fn ($q) => $q->whereNull('period_id')->orWhere('period_id', $period->id))->exists();
+
+                    if ($off) {
+                        $warnings[] = (string) __(':name cannot teach at this time (see the timetable rules).', ['name' => (string) $teacher->user->name]);
+                    }
+
+                    $maxDay = TimetableSetting::query()->value('teacher_max_per_day');
+                    $today = TimetableEntry::query()->where('academic_year_id', $yearId)->where('teacher_id', $teacher->id)->where('weekday', $weekday)
+                        ->when($ignoreEntryId !== null, fn ($q) => $q->whereKeyNot($ignoreEntryId))->count() + 1;
+
+                    if ($maxDay !== null && $today > (int) $maxDay) {
+                        $warnings[] = (string) __(':name would teach :count lessons that day (the rule says :max).', ['name' => (string) $teacher->user->name, 'count' => (string) $today, 'max' => (string) $maxDay]);
+                    }
                 }
             }
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Timetable\Http\Controllers\BellController;
+use Modules\Timetable\Http\Controllers\GeneratorController;
 use Modules\Timetable\Http\Controllers\SubstitutionController;
 use Modules\Timetable\Http\Controllers\TimetableController;
 
@@ -31,6 +32,15 @@ Route::prefix('timetable')->name('timetable.')->group(function (): void {
         Route::delete('/entries/{entry}', [TimetableController::class, 'destroy'])->name('entries.destroy');
 
         Route::put('/substitutions', [SubstitutionController::class, 'upsert'])->name('substitutions.upsert');
+
+        // Rules and the automatic generator (Pro).
+        Route::middleware('feature:timetable.generator')->group(function (): void {
+            Route::get('/rules', [GeneratorController::class, 'rules'])->name('rules');
+            Route::put('/rules/settings', [GeneratorController::class, 'updateSettings'])->name('rules.settings');
+            Route::put('/rules/teachers/{membership}', [GeneratorController::class, 'updateTeacher'])->name('rules.teacher');
+            Route::put('/rules/classes/{class}', [GeneratorController::class, 'updateClass'])->name('rules.class');
+            Route::post('/generate', [GeneratorController::class, 'generate'])->middleware('throttle:10,1,timetable-generate')->name('generate');
+        });
         Route::delete('/substitutions/{substitution}', [SubstitutionController::class, 'destroy'])->name('substitutions.destroy');
     });
 });
