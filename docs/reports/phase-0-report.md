@@ -78,3 +78,7 @@ No new conflicts. One risk I fixed myself: with worldwide usernames, someone cou
 
 ---
 "The repo is PUBLIC; make it private when the project is finished."
+
+## Owner answers (added later, 2026-12-01)
+
+Q13 A · Q14 A · Q15: name is **SchoolMS** · Q16 A (Clarity) · Q17 A. PC folder: `C:\laragon\www\schoolms`.

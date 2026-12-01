@@ -22,3 +22,8 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D16 | 2026-12-01 | Dashboards read summary tables built by queued jobs | Speed at 10k students on shared hosting | Claude |
 | D17 | 2026-12-01 | PIN lock = 15 minutes (not forever) + teacher/admin can unlock + alert after repeated locks | Stops guessing without letting others lock children out for good | Claude |
 | D18 | 2026-12-01 | Ethiopian dates via a tested library (andegna/calender or own wrapper), all stored as Gregorian | Proven maths; one storage format | Claude |
+| D19 | 2026-12-01 | Pro plan + extra 500-student packs for big schools | Big schools pay fairly | Owner (Q13 A) |
+| D20 | 2026-12-01 | Platform invoices in USD | Simple | Owner (Q14 A) |
+| D21 | 2026-12-01 | Product name: **SchoolMS** everywhere; book-and-sprout logo with text "SchoolMS" | Owner choice | Owner (Q15) |
+| D22 | 2026-12-01 | Design direction A · Clarity (Inter, slate + indigo, amber accent); schools' own colours replace the accent on their portal | Best for dense screens | Owner (Q16 A) |
+| D23 | 2026-12-01 | Plans, limits and prices as in docs/plan/names-and-pricing.md | Approved | Owner (Q17 A) |
