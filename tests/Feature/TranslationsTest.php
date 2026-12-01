@@ -68,6 +68,11 @@ final class TranslationsTest extends TestCase
         $texts = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en.json')), true);
         $this->assertIsArray($texts);
 
+        // Modules may bring their own screen texts (resources/js/modules/<key>/locales/en.json).
+        foreach (glob(resource_path('js/modules/*/locales/en.json')) ?: [] as $file) {
+            $texts += (array) json_decode((string) file_get_contents($file), true);
+        }
+
         foreach (app(ModuleRegistry::class)->all() as $module) {
             foreach ($module->menu as $item) {
                 $this->assertIsString(Arr::get($texts, $item['label']), "Missing app text [{$item['label']}] for the {$module->key} menu.");

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Base for a module's service provider. Loads the module's migrations and its school
+ * Base for a module's service provider. Loads the module's migrations, its texts (Lang/*.json) and its school
  * API routes (Routes/api.php) behind the same security as core school routes:
  * signed in, school chosen, school active, staff security, and the module's ON/OFF switch.
  */
@@ -22,6 +22,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $module = $this->app->make(ModuleRegistry::class)->get($this->moduleKey());
 
         $this->loadMigrationsFrom($module->path.'/Database/Migrations');
+
+        // Server texts of the module (permission names, messages): Lang/en.json and other languages.
+        if (is_dir($module->path.'/Lang')) {
+            $this->loadJsonTranslationsFrom($module->path.'/Lang');
+        }
 
         $routes = $module->path.'/Routes/api.php';
 
