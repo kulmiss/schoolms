@@ -27,3 +27,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D21 | 2026-12-01 | Product name: **SchoolMS** everywhere; book-and-sprout logo with text "SchoolMS" | Owner choice | Owner (Q15) |
 | D22 | 2026-12-01 | Design direction A · Clarity (Inter, slate + indigo, amber accent); schools' own colours replace the accent on their portal | Best for dense screens | Owner (Q16 A) |
 | D23 | 2026-12-01 | Plans, limits and prices as in docs/plan/names-and-pricing.md | Approved | Owner (Q17 A) |
+| D24 | 2026-12-01 | Frontend = React SPA (React Router) served by one Blade page; all data through a versioned JSON API `/api/v1` with Sanctum cookie auth | API-first: the same API serves offline sync, a mobile app and a public API later | Claude |
+| D25 | 2026-12-01 | Hand-written service worker (no vite-plugin-pwa/workbox) | The plugin brought build-time dependencies with security advisories; we need custom offline sync anyway | Claude |
+| D26 | 2026-12-01 | Own Ethiopian calendar converter in PHP and TypeScript, tested against the same known dates (replaces D18 library choice) | Same maths on server and phone (offline) | Claude |
+| D27 | 2026-12-01 | Static analysis: Larastan level 8 on app/database/routes; Pint with strict types + strict comparison | Catch bugs early | Claude |
