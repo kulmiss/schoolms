@@ -11,7 +11,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
-    @vite(['resources/css/app.css', 'resources/js/main.tsx'])
+    @vite(['resources/js/styles/index.css', 'resources/js/main.tsx'])
 </head>
 <body>
     <div id="app"></div>

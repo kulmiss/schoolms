@@ -16,7 +16,7 @@ final class SpaShellTest extends TestCase
 
     public function test_root_and_deep_links_serve_the_app_shell(): void
     {
-        foreach (['/', '/students/123', '/offline-shell', '/login'] as $path) {
+        foreach (['/', '/students/123', '/offline-shell', '/sign-in'] as $path) {
             $this->get($path)
                 ->assertOk()
                 ->assertSee('<div id="app"></div>', false)
@@ -33,7 +33,7 @@ final class SpaShellTest extends TestCase
     public function test_opera_mini_gets_a_friendly_message(): void
     {
         $this->withHeader('User-Agent', 'Opera/9.80 (Android; Opera Mini/36.2.2254/119.132; U; id) Presto/2.12.423 Version/12.16')
-            ->get('/login')
+            ->get('/sign-in')
             ->assertOk()
             ->assertSee('Please open this page in Chrome')
             ->assertDontSee('<div id="app"></div>', false);

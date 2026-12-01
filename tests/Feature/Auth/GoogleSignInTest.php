@@ -57,7 +57,7 @@ final class GoogleSignInTest extends TestCase
         User::factory()->create(['email' => 'teacher@example.com']);
         $this->googleReturns('g-1', 'teacher@example.com', false);
 
-        $this->get('/auth/google/callback')->assertRedirect('/login?error=google_unverified');
+        $this->get('/auth/google/callback')->assertRedirect('/sign-in?error=google_unverified');
         $this->assertGuest();
     }
 
@@ -65,7 +65,7 @@ final class GoogleSignInTest extends TestCase
     {
         $this->googleReturns('g-1', 'stranger@example.com', true);
 
-        $this->get('/auth/google/callback')->assertRedirect('/login?error=no_account');
+        $this->get('/auth/google/callback')->assertRedirect('/sign-in?error=no_account');
         $this->assertSame(0, User::query()->count());
     }
 
@@ -74,7 +74,7 @@ final class GoogleSignInTest extends TestCase
         User::factory()->create(['email' => 'o@example.com', 'two_factor_secret' => 'JBSWY3DPEHPK3PXP', 'two_factor_confirmed_at' => now()]);
         $this->googleReturns('g-9', 'o@example.com', true);
 
-        $this->get('/auth/google/callback')->assertRedirect('/login/two-factor');
+        $this->get('/auth/google/callback')->assertRedirect('/two-factor');
         $this->assertGuest();
     }
 
@@ -82,6 +82,6 @@ final class GoogleSignInTest extends TestCase
     {
         config(['services.google.client_id' => null]);
 
-        $this->get('/auth/google/redirect')->assertRedirect('/login?error=google_off');
+        $this->get('/auth/google/redirect')->assertRedirect('/sign-in?error=google_off');
     }
 }

@@ -27,7 +27,7 @@ final class GoogleController extends Controller
     public function redirect(): SymfonyRedirect
     {
         if (! self::configured()) {
-            return redirect('/login?error=google_off');
+            return redirect('/sign-in?error=google_off');
         }
 
         return Socialite::driver('google')->redirect();
@@ -36,17 +36,17 @@ final class GoogleController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         if (! self::configured()) {
-            return redirect('/login?error=google_off');
+            return redirect('/sign-in?error=google_off');
         }
 
         try {
             $google = Socialite::driver('google')->user();
         } catch (Throwable) {
-            return redirect('/login?error=google_failed');
+            return redirect('/sign-in?error=google_failed');
         }
 
         if (! $google instanceof GoogleUser) {
-            return redirect('/login?error=google_failed');
+            return redirect('/sign-in?error=google_failed');
         }
 
         $user = User::query()->where('google_id', (string) $google->getId())->first();
@@ -56,7 +56,7 @@ final class GoogleController extends Controller
             $verified = ($google->getRaw()['email_verified'] ?? false) === true;
 
             if ($email === '' || ! $verified) {
-                return redirect('/login?error=google_unverified');
+                return redirect('/sign-in?error=google_unverified');
             }
 
             $user = User::query()->where('email', $email)->first();
@@ -64,7 +64,7 @@ final class GoogleController extends Controller
             if ($user === null) {
                 $this->recorder->record($request, null, 'google', 'no_account');
 
-                return redirect('/login?error=no_account');
+                return redirect('/sign-in?error=no_account');
             }
 
             $user->forceFill(['google_id' => (string) $google->getId()])->save();
@@ -79,7 +79,7 @@ final class GoogleController extends Controller
             ]);
             $this->recorder->record($request, $user, 'google', 'two_factor_required');
 
-            return redirect('/login/two-factor');
+            return redirect('/two-factor');
         }
 
         Auth::guard('web')->login($user);

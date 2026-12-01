@@ -1,23 +1,90 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { App } from '@/app/App';
-import { applyStoredTheme } from '@/lib/theme-core';
-import '@/i18n';
+import { StrictMode } from 'react'
+import ReactDOM from 'react-dom/client'
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
+import { RouterProvider, createRouter } from '@tanstack/react-router'
+import i18n from '@/i18n'
+import { toast } from 'sonner'
+import { ApiError, onApiError } from '@/lib/api'
+import { sessionQuery } from '@/lib/session'
+import { DirectionProvider } from './context/direction-provider'
+import { FontProvider } from './context/font-provider'
+import { ThemeProvider } from './context/theme-provider'
+import { routeTree } from './routeTree.gen'
 
-applyStoredTheme();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) =>
+        !(
+          error instanceof ApiError &&
+          [401, 403, 404, 422].includes(error.status)
+        ) && failureCount < 2,
+      refetchOnWindowFocus: import.meta.env.PROD,
+      staleTime: 10 * 1000,
+    },
+  },
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error instanceof ApiError && error.status >= 500) {
+        toast.error(i18n.t('app.error'))
+      }
+    },
+  }),
+})
 
-const root = document.getElementById('app');
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultPreload: 'intent',
+  defaultPreloadStaleTime: 0,
+})
 
-if (root) {
-    createRoot(root).render(
-        <StrictMode>
-            <App />
-        </StrictMode>,
-    );
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
+
+// Signed out (expired session, idle sign-out) or 2-step required: send the person to the right page.
+onApiError((error) => {
+  if (error.status === 401) {
+    queryClient.setQueryData(sessionQuery.queryKey, null)
+    if (error.code === 'idle_timeout') toast.info(error.message)
+    void router.navigate({
+      to: '/sign-in',
+      search: { redirect: router.history.location.href },
+    })
+  }
+  if (error.code === 'two_factor_setup_required') {
+    toast.info(error.message)
+    void router.navigate({ to: '/settings/security' })
+  }
+})
+
+const rootElement = document.getElementById('app')
+
+if (rootElement && !rootElement.innerHTML) {
+  ReactDOM.createRoot(rootElement).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <FontProvider>
+            <DirectionProvider>
+              <RouterProvider router={router} />
+            </DirectionProvider>
+          </FontProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </StrictMode>
+  )
 }
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => {
-        void navigator.serviceWorker.register('/sw.js', { scope: '/' });
-    });
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js', { scope: '/' })
+  })
 }

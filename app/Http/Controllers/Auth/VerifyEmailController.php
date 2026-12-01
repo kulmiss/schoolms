@@ -21,7 +21,7 @@ final class VerifyEmailController extends Controller
         $user = User::query()->where('ulid', $id)->first();
 
         if ($user === null || $user->email === null || ! hash_equals(sha1($user->email), $hash)) {
-            return redirect('/login?error=verify_failed');
+            return redirect('/sign-in?error=verify_failed');
         }
 
         if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {

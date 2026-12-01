@@ -1,7 +1,7 @@
 # SchoolMS
 
 School management system (SaaS) for KG, primary and secondary schools and tuition/skills centres.
-Laravel 13 · React + TypeScript · Tailwind + shadcn/ui · MySQL 8 / MariaDB 10.11+.
+Laravel 13 · React 19 + TypeScript · Tailwind 4 + shadcn/ui · TanStack Router/Query · MySQL 8 / MariaDB 10.11+.
 
 ## Run locally (Laragon)
 
@@ -24,3 +24,11 @@ npm run typecheck && npm run lint && npm run format && npm test
 ```
 
 Docs: `docs/plan/` (plan), `DECISIONS.md`, `QUESTIONS.md`.
+
+## Credits
+
+- UI components: [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT).
+- App layout (sidebar, header, tables, settings, Ctrl+K search, theme):
+  [shadcn-admin](https://github.com/satnaing/shadcn-admin) by Sat Naing (MIT).
+  Licences: `licenses/shadcn-admin-MIT.txt`, `licenses/shadcn-ui-MIT.txt`. Copied files live in
+  `resources/js/components`, `context`, `hooks` and `features/settings`.
