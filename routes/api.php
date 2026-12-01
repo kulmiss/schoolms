@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\V1\Auth\InvitationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\School\InvitationAdminController;
+use App\Http\Controllers\Api\V1\School\MemberController;
+use App\Http\Controllers\Api\V1\School\RoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -42,5 +45,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
         Route::post('/auth/two-factor/recovery-codes', [TwoFactorController::class, 'newRecoveryCodes'])->name('two-factor.recovery');
         Route::delete('/auth/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+
+        // School administration (needs a chosen school + a permission).
+        Route::get('/access/catalog', [RoleController::class, 'catalog'])->middleware('can:roles.manage')->name('access.catalog');
+        Route::get('/roles', [RoleController::class, 'index'])->middleware('can:roles.manage')->name('roles.index');
+        Route::post('/roles', [RoleController::class, 'store'])->middleware('can:roles.manage')->name('roles.store');
+        Route::put('/roles/{role}', [RoleController::class, 'update'])->middleware('can:roles.manage')->name('roles.update');
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->middleware('can:roles.manage')->name('roles.destroy');
+
+        Route::get('/members', [MemberController::class, 'index'])->middleware('can:members.view')->name('members.index');
+        Route::patch('/members/{membership}/status', [MemberController::class, 'updateStatus'])->middleware('can:members.manage')->name('members.status');
+        Route::put('/members/{membership}/roles', [MemberController::class, 'setRoles'])->middleware('can:members.manage')->name('members.roles');
+        Route::post('/members/{membership}/unlock-pin', [MemberController::class, 'unlockPin'])->middleware('can:members.unlock_pin')->name('members.unlock-pin');
+
+        Route::get('/invitations', [InvitationAdminController::class, 'index'])->middleware('can:members.invite')->name('invitations.index');
+        Route::post('/invitations', [InvitationAdminController::class, 'store'])->middleware('can:members.invite')->name('invitations.store');
+        Route::delete('/invitations/{invitation}', [InvitationAdminController::class, 'destroy'])->middleware('can:members.invite')->name('invitations.destroy');
     });
 });

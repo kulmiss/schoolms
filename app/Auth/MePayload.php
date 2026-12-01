@@ -4,15 +4,32 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Access\Access;
 use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
+use App\Tenancy\CurrentSchool;
 
 /**
  * What the app gets about the signed-in person.
  */
 final class MePayload
 {
+    /**
+     * @return array{is_owner: bool, roles: list<string>, permissions: list<string>, fields: array<string, string>}
+     */
+    private static function access(User $user): array
+    {
+        $access = app(Access::class);
+
+        return [
+            'is_owner' => $access->isOwner($user),
+            'roles' => $access->roleKeys($user),
+            'permissions' => $access->permissions($user),
+            'fields' => $access->fields($user),
+        ];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -39,6 +56,7 @@ final class MePayload
                 ->values()
                 ->all(),
             'current_school' => $current?->ulid,
+            'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
         ];
     }
 }

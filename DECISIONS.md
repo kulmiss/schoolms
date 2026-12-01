@@ -31,3 +31,8 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D25 | 2026-12-01 | Hand-written service worker (no vite-plugin-pwa/workbox) | The plugin brought build-time dependencies with security advisories; we need custom offline sync anyway | Claude |
 | D26 | 2026-12-01 | Own Ethiopian calendar converter in PHP and TypeScript, tested against the same known dates (replaces D18 library choice) | Same maths on server and phone (offline) | Claude |
 | D27 | 2026-12-01 | Static analysis: Larastan level 8 on app/database/routes; Pint with strict types + strict comparison | Catch bugs early | Claude |
+| D28 | 2026-12-01 | Roles: 8 prebuilt per school + custom roles; permissions and field access stored on the role; owner (schools.owner_id) can do everything | Simple, fast checks | Claude |
+| D29 | 2026-12-01 | A role given for one branch works only in that branch; school-wide actions need a role for all branches | Brief: permissions per branch | Claude |
+| D30 | 2026-12-01 | Nobody can create, give, edit or remove a role with more rights than they have; the owner role can't be given by API | Stops privilege climbing | Claude |
+| D31 | 2026-12-01 | Order on every API call: sign-in → school → module ON/OFF → permission → load records; so no-permission = 403 before any record lookup | No data hints to people without rights | Claude |
+| D32 | 2026-12-01 | Teacher class/subject scopes come in Phase 2 (they need classes) | Classes don't exist yet | Claude |

@@ -167,7 +167,8 @@ final class SchoolIsolationTest extends TestCase
         $this->inSchool($b, fn () => $model::query()->insert($row));
 
         $this->context()->bypass(function () use ($model, $row, $b): void {
-            $saved = $model::query()->withoutGlobalScopes()->where('ulid', $row['ulid'])->firstOrFail();
+            $query = $model::query()->withoutGlobalScopes();
+            $saved = isset($row['ulid']) ? $query->where('ulid', $row['ulid'])->firstOrFail() : $query->latest('id')->firstOrFail();
             $this->assertSame($b->id, (int) $saved->getAttribute('school_id'));
         });
     }
@@ -224,7 +225,9 @@ final class SchoolIsolationTest extends TestCase
         $made = $this->inSchool($helper, fn () => $model::factory()->make());
         $row = $made->getAttributes();
         unset($row['school_id']);
-        $row['ulid'] = (string) Str::ulid();
+        if (in_array('ulid', $made->uniqueIds(), true)) {
+            $row['ulid'] = (string) Str::ulid();
+        }
         $row['created_at'] = $row['updated_at'] = now()->toDateTimeString();
 
         return $row;

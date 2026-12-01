@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Access\Access;
 use App\Models\Membership;
 use App\Models\User;
 use App\Tenancy\CurrentSchool;
@@ -24,10 +25,17 @@ final class SetSchoolContext
 
     public const SESSION_KEY = 'school_ulid';
 
-    public function __construct(private readonly CurrentSchool $context) {}
+    public function __construct(
+        private readonly CurrentSchool $context,
+        private readonly Access $access,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Start every request clean (long-running workers and tests reuse the container).
+        $this->context->forget();
+        $this->access->flush();
+
         $user = $request->user();
 
         if (! $user instanceof User) {
@@ -40,6 +48,7 @@ final class SetSchoolContext
         $membership = null;
 
         if (is_string($wanted) && $wanted !== '') {
+            $wanted = strtolower($wanted);
             $membership = $memberships->first(fn (Membership $m): bool => $m->school?->ulid === $wanted);
 
             if ($membership === null) {

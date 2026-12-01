@@ -18,6 +18,8 @@ final readonly class ModuleDefinition
      * @param  list<string>  $defaultPlans
      * @param  array<string, list<string>>  $features  feature key => default plans
      * @param  list<array{key: string, label: string, path: string, icon: string, permission: string|null}>  $menu
+     * @param  array<string, string>  $permissions  permission key => label
+     * @param  array<string, string>  $fields  protected field key => label
      */
     public function __construct(
         public string $key,
@@ -29,6 +31,8 @@ final readonly class ModuleDefinition
         public array $defaultPlans,
         public array $features,
         public array $menu,
+        public array $permissions = [],
+        public array $fields = [],
     ) {}
 
     public static function fromFile(string $file): self
@@ -76,6 +80,9 @@ final readonly class ModuleDefinition
             ];
         }
 
+        $permissions = self::labelled($data, 'permissions', $key, $file);
+        $fields = self::labelled($data, 'fields', $key, $file);
+
         $provider = $data['provider'] ?? null;
 
         if ($provider !== null && ! is_string($provider)) {
@@ -92,12 +99,45 @@ final readonly class ModuleDefinition
             defaultPlans: self::strings($data['default_plans'] ?? null, $file),
             features: $features,
             menu: $menu,
+            permissions: $permissions,
+            fields: $fields,
         );
     }
 
     public function featureKey(string $feature): string
     {
         return $this->key.'.'.$feature;
+    }
+
+    /**
+     * Reads [{key, label}] items. Keys must start with "<module>." so modules never clash.
+     *
+     * @param  array<mixed>  $data
+     * @return array<string, string>
+     */
+    private static function labelled(array $data, string $field, string $module, string $file): array
+    {
+        $items = [];
+
+        foreach (self::list($data, $field, $file) as $item) {
+            if (! is_array($item)) {
+                throw new InvalidArgumentException("Every item in [$field] of [$file] must be an object.");
+            }
+
+            $itemKey = self::string($item, 'key', $file);
+
+            if (preg_match('/^'.preg_quote($module, '/').'\.[a-z0-9_.]{2,60}$/', $itemKey) !== 1) {
+                throw new InvalidArgumentException("[$itemKey] in [$file] must start with \"$module.\".");
+            }
+
+            if (isset($items[$itemKey])) {
+                throw new InvalidArgumentException("[$itemKey] is listed twice in [$file].");
+            }
+
+            $items[$itemKey] = self::string($item, 'label', $file);
+        }
+
+        return $items;
     }
 
     /**

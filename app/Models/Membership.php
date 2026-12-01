@@ -9,9 +9,11 @@ use App\Models\Concerns\HasPublicId;
 use App\Tenancy\SchoolBuilder;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property Carbon|null $last_used_at
  * @property-read School|null $school
+ * @property-read Collection<int, MembershipRole> $roleAssignments
  */
 #[UseEloquentBuilder(SchoolBuilder::class)]
 class Membership extends Model
@@ -42,6 +45,14 @@ class Membership extends Model
     protected function casts(): array
     {
         return ['last_used_at' => 'datetime'];
+    }
+
+    /**
+     * @return HasMany<MembershipRole, $this>
+     */
+    public function roleAssignments(): HasMany
+    {
+        return $this->hasMany(MembershipRole::class);
     }
 
     /**
