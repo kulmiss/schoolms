@@ -81,10 +81,11 @@ final class DemoSchoolBuilder
         private readonly Enrollments $enrollments,
         private readonly Generator $generator,
         private readonly DemoAttendance $attendance,
+        private readonly DemoExams $exams,
     ) {}
 
     /**
-     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}}
+     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int}}
      */
     public function build(User $owner, DemoProfile $profile): array
     {
@@ -115,11 +116,12 @@ final class DemoSchoolBuilder
         $students = $this->activity->quietly(fn (): int => $this->students($classes, $ladder, $previous, $current, $profile));
 
         $attendance = $this->activity->quietly(fn (): array => $this->attendance->fill($profile, $previous, $current));
+        $exams = $this->activity->quietly(fn (): array => $this->exams->fill($previous, $current));
 
         // Last year is read-only now, as a school would have it.
         $previous->update(['archived_at' => Carbon::parse($profile->previous[2])->addDays(14)]);
 
-        return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance];
+        return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance, 'exams' => $exams];
     }
 
     /**

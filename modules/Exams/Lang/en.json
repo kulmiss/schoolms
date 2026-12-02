@@ -1,0 +1,5 @@
+{
+    "permissions.exams_view": "See exams and grading",
+    "permissions.exams_manage": "Set up exams and grading",
+    "recycle.types.exam": "Exams"
+}

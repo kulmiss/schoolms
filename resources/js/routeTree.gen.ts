@@ -34,6 +34,7 @@ import { Route as AuthenticatedActivityIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedAttendanceIndexRouteImport } from './routes/_authenticated/attendance/index'
 import { Route as AuthenticatedBranchesIndexRouteImport } from './routes/_authenticated/branches/index'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar/index'
+import { Route as AuthenticatedExamsIndexRouteImport } from './routes/_authenticated/exams/index'
 import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
@@ -185,6 +186,11 @@ const AuthenticatedCalendarIndexRoute =
     path: '/calendar/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedExamsIndexRoute = AuthenticatedExamsIndexRouteImport.update({
+  id: '/exams/',
+  path: '/exams/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedImportIndexRoute =
   AuthenticatedImportIndexRouteImport.update({
     id: '/import/',
@@ -331,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/attendance/': typeof AuthenticatedAttendanceIndexRoute
   '/branches/': typeof AuthenticatedBranchesIndexRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/exams/': typeof AuthenticatedExamsIndexRoute
   '/import/': typeof AuthenticatedImportIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -375,6 +382,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AuthenticatedAttendanceIndexRoute
   '/branches': typeof AuthenticatedBranchesIndexRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
+  '/exams': typeof AuthenticatedExamsIndexRoute
   '/import': typeof AuthenticatedImportIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
@@ -423,6 +431,7 @@ export interface FileRoutesById {
   '/_authenticated/attendance/': typeof AuthenticatedAttendanceIndexRoute
   '/_authenticated/branches/': typeof AuthenticatedBranchesIndexRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/_authenticated/exams/': typeof AuthenticatedExamsIndexRoute
   '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -471,6 +480,7 @@ export interface FileRouteTypes {
     | '/attendance/'
     | '/branches/'
     | '/calendar/'
+    | '/exams/'
     | '/import/'
     | '/members/'
     | '/recycle-bin/'
@@ -515,6 +525,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/branches'
     | '/calendar'
+    | '/exams'
     | '/import'
     | '/members'
     | '/recycle-bin'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/_authenticated/attendance/'
     | '/_authenticated/branches/'
     | '/_authenticated/calendar/'
+    | '/_authenticated/exams/'
     | '/_authenticated/import/'
     | '/_authenticated/members/'
     | '/_authenticated/recycle-bin/'
@@ -767,6 +779,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/exams/': {
+      id: '/_authenticated/exams/'
+      path: '/exams'
+      fullPath: '/exams/'
+      preLoaderRoute: typeof AuthenticatedExamsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/import/': {
       id: '/_authenticated/import/'
       path: '/import'
@@ -945,6 +964,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAttendanceIndexRoute: typeof AuthenticatedAttendanceIndexRoute
   AuthenticatedBranchesIndexRoute: typeof AuthenticatedBranchesIndexRoute
   AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
+  AuthenticatedExamsIndexRoute: typeof AuthenticatedExamsIndexRoute
   AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
@@ -967,6 +987,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAttendanceIndexRoute: AuthenticatedAttendanceIndexRoute,
   AuthenticatedBranchesIndexRoute: AuthenticatedBranchesIndexRoute,
   AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
+  AuthenticatedExamsIndexRoute: AuthenticatedExamsIndexRoute,
   AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,

@@ -20,6 +20,8 @@ use Modules\Attendance\Models\AttendanceAlert;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\StaffAttendance;
 use Modules\Calendar\SchoolCalendar;
+use Modules\Exams\ExamPlanner;
+use Modules\Exams\Models\Exam;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
@@ -93,6 +95,14 @@ final class DemoSeederTest extends TestCase
                 }
                 $this->assertGreaterThan(0, StaffAttendance::query()->count());
                 $this->assertGreaterThan(0, AttendanceAlert::query()->whereNull('sent_at')->count());
+
+                // Exams in every term of both years; for each class a term's exams add up to 100%.
+                $this->assertGreaterThan(0, Exam::query()->where('status', 'closed')->count(), "$school->code past exams");
+                foreach (Term::query()->get() as $term) {
+                    foreach (app(ExamPlanner::class)->weights($term) as $w) {
+                        $this->assertSame(10000, $w['weight_bp'], "$school->code {$w['class']->name} {$term->name}");
+                    }
+                }
 
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");

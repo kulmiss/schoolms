@@ -1,0 +1,28 @@
+{
+    "key": "exams",
+    "name": "Exams",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": ["academic", "students"],
+    "provider": "Modules\\Exams\\Providers\\ExamsServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "exams.view", "label": "permissions.exams_view" },
+        { "key": "exams.manage", "label": "permissions.exams_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["exams.view", "exams.manage"],
+        "vice_principal": ["exams.view", "exams.manage"],
+        "registrar": ["exams.view"],
+        "teacher": ["exams.view"]
+    },
+    "settings": {
+        "exams.pass_mark": { "default": 50, "rules": ["numeric", "min:0", "max:100", "decimal:0,2"] },
+        "exams.max_failed_subjects": { "default": null, "rules": ["nullable", "integer", "min:0", "max:30"] },
+        "exams.show_rank": { "default": true, "rules": ["boolean"] }
+    },
+    "menu": [
+        { "key": "exams", "label": "exams.menu", "path": "/exams", "icon": "graduation", "permission": "exams.view", "group": "teaching" }
+    ]
+}

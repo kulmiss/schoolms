@@ -1,0 +1,109 @@
+{
+  "exams": {
+    "menu": "Exams",
+    "title": "Exams",
+    "description": "Plan the exams of each term, and how marks become grades.",
+    "tabs": {
+      "exams": "Exams",
+      "grading": "Grading",
+      "setup": "Setup"
+    },
+    "year": "School year",
+    "term": "Term",
+    "chooseTerm": "Choose a term",
+    "noYears": "Add a school year first (Classes & years).",
+    "noTerms": "This year has no terms yet. Add them in Classes & years.",
+    "needType": "Add an exam type first (Setup tab), for example “CAT” or “End of term”.",
+    "add": "Add exam",
+    "edit": "Change {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteHelp": "It goes to the recycle bin for 30 days. You can bring it back from there.",
+    "deleted": "Exam deleted.",
+    "saved": "Saved.",
+    "empty": "No exams in this term yet.",
+    "name": "Name",
+    "type": "Type",
+    "weight": "Weight in the term (%)",
+    "weightOfTerm": "{{weight}}% of the term result",
+    "classes": "Classes",
+    "from": "First day",
+    "to": "Last day",
+    "formHelp": "Each mark becomes a % of its maximum. The term result adds up the exams by their weight.",
+    "subjects": "Subjects",
+    "subjectsHelp": "Every subject of each class is in the exam, out of 100. Change the maximum or remove a subject that is not tested.",
+    "subjectsCount_one": "{{count}} subject",
+    "subjectsCount_other": "{{count}} subjects",
+    "noSubjects": "No subjects. Give the class its subjects in Classes & years.",
+    "maxFor": "Maximum marks for {{name}}",
+    "outOf": "out of {{max}}",
+    "removeSubject": "Remove {{name}} from this exam",
+    "wordsOnly": "Words only (no marks)",
+    "status": {
+      "draft": "Draft",
+      "open": "Marks entry open",
+      "closed": "Closed",
+      "published": "Published"
+    },
+    "weights": {
+      "title": "Weights in this term",
+      "help": "For each class, the exams of a term must add up to 100%.",
+      "notFull": "{{weight}}%: the exams of this class do not add up to 100% yet."
+    },
+    "grading": {
+      "help": "A scale turns a % into a grade. “Words only” scales are for young classes: the teacher picks a word, with no marks, totals or ranks.",
+      "add": "Add scale",
+      "edit": "Change {{name}}",
+      "delete": "Delete {{name}}",
+      "formHelp": "List the grades from best to lowest. One grade must start at 0%.",
+      "name": "Name",
+      "kind": "Kind of scale",
+      "kinds": {
+        "marks": "Marks",
+        "words": "Words only"
+      },
+      "kindHelp": {
+        "marks": "Marks: grades by %",
+        "words": "Words only: the teacher picks a grade"
+      },
+      "grade": "Grade",
+      "from": "From %",
+      "remark": "Remark",
+      "pass": "Pass",
+      "yes": "Yes",
+      "no": "No",
+      "addGrade": "Add grade",
+      "removeGrade": "Remove grade {{name}}",
+      "classesTitle": "Scale of each class",
+      "scaleFor": "Scale for {{name}}"
+    },
+    "types": {
+      "title": "Exam types",
+      "help": "The kinds of exams your school gives, for example CAT, Mid-term and End of term.",
+      "empty": "No exam types yet.",
+      "name": "Name",
+      "namePlaceholder": "End of term",
+      "code": "Short code",
+      "add": "Add type",
+      "edit": "Change {{name}}",
+      "delete": "Delete {{name}}"
+    },
+    "termWeights": {
+      "title": "Terms in the year result",
+      "help": "The year result is the average of the terms. Terms count equally unless you set other weights here.",
+      "total": "Total: {{total}}% (must be 100%)",
+      "equal": "Count terms equally"
+    },
+    "rules": {
+      "title": "Pass rules",
+      "passMark": "Pass mark (%)",
+      "maxFailed": "Most failed subjects allowed to move up",
+      "maxFailedHelp": "Empty = no limit. Used at year end to suggest who moves up.",
+      "showRank": "Show class position to parents and students"
+    }
+  },
+  "recycle": {
+    "types": {
+      "exam": "Exams"
+    }
+  }
+}
