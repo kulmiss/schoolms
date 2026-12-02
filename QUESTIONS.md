@@ -7,9 +7,7 @@ Q1 A · Q2 C · Q3 A · Q4 A · Q5 A · Q6 A · Q7 B · Q8 A · Q9 B · Q10 A ·
 Q13 A (extra 500-student packs) · Q14 A (USD) · Q15 name = "SchoolMS" · Q16 A (Clarity) · Q17 A (plans OK). See D19–D23.
 
 ## Open
-- Q27 A student misses an exam: A) "absent" counts as 0, "excused" is left out (rec, built) · B) both left out · C) both count as 0
-- Q28 PDF tool mPDF is GPL-2.0 (free, used only on our server): A) keep mPDF (rec, built) · B) pay for a commercial PDF tool
-- Q29 A QR code on certificates and letters to check they are real: A) no QR; the office checks the number in "Given" (rec, built: no child data on a public page) · B) QR to a public page showing only the number, title, date and whether it is valid · C) B plus the student's name
+None.
 
 ## Small technical choices (Claude decided)
 - Docs live in `docs/plan/`, design files in `docs/design/`.
@@ -18,6 +16,8 @@ Q13 A (extra 500-student packs) · Q14 A (USD) · Q15 name = "SchoolMS" · Q16 A
 - Browser tests read the demo data through the app's own API (with the page's sign-in) to pick a class and a school day.
 
 ## Answered
+- Q38 owner/principal only, Q39 A, Q40 A, Q41 A, Q42 both add up — see D102–D106.
+- Q27 A, Q28 A, Q29 A — see D99–D101. D98 approved by the owner.
 - Q30 A, Q31 owner approves, Q32 A, Q33 A, Q34 A, Q35 A, Q36 A, Q37 A — see D91–D97.
 - Q22: A — see D78.
 - Exams (Phase 4): weights kept in hundredths of a percent (`weight_bp`, 100% = 10000) so they add up exactly. Built-in scales "Standard (A–E)" and "Words (KG)" are made the first time they are needed; KG classes use words by default.

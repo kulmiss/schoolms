@@ -3,5 +3,7 @@
     "permissions.fees_manage": "Set up fees and change what students owe",
     "recycle.types.fee_type": "Fee types",
     "permissions.fees_collect": "Take payments and print receipts",
-    "permissions.fees_void": "Void receipts (with a reason)"
+    "permissions.fees_void": "Void receipts (with a reason)",
+    "permissions.fees_discount": "Give discounts and scholarships",
+    "permissions.fees_sibling_rule": "Set the sibling discount (owner only)"
 }

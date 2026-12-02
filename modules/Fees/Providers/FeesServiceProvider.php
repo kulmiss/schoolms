@@ -8,10 +8,14 @@ use App\Modules\ModuleServiceProvider;
 use App\Money\MoneyInUse;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use Illuminate\Console\Scheduling\Schedule;
 use Modules\Fees\Charges;
+use Modules\Fees\Console\AddLateFees;
+use Modules\Fees\DiscountEngine;
 use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Models\FeeType;
 use Modules\Students\Models\Enrollment;
+use Modules\Students\Models\Student;
 
 /** Loads the Fees module: migrations, texts, routes, and its plug-ins into the core. */
 final class FeesServiceProvider extends ModuleServiceProvider
@@ -32,6 +36,11 @@ final class FeesServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'fees');
+        $this->commands([AddLateFees::class]);
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            // Hourly: every school passes midnight in its own time zone.
+            $schedule->command('fees:late-fees')->hourly()->withoutOverlapping()->onOneServer();
+        });
 
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'fee_type', model: FeeType::class, label: 'recycle.types.fee_type', managePermission: 'fees.manage'));
@@ -39,6 +48,13 @@ final class FeesServiceProvider extends ModuleServiceProvider
         // A student placed in a class gets the fees of its plan (only instalments not yet due, D94).
         Enrollment::created(function (Enrollment $enrollment): void {
             app(Charges::class)->forEnrollment($enrollment);
+        });
+
+        // Brothers and sisters change places when a child leaves, joins a family or gets a birth date (D104).
+        Student::updated(function (Student $student): void {
+            if ($student->wasChanged(['status', 'family_id', 'date_of_birth'])) {
+                app(DiscountEngine::class)->familyChanged($student, $student->getOriginal('family_id'));
+            }
         });
     }
 }

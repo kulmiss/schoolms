@@ -54,6 +54,7 @@ export interface Charge {
   overdue: boolean
   cancelled: { at: string; reason: string | null } | null
   by_hand: boolean
+  late_fee: boolean
 }
 
 export type PayMethod = 'cash' | 'bank' | 'mobile'
@@ -68,7 +69,29 @@ export interface PaymentRow {
   voided: { at: string; reason: string | null } | null
 }
 
+export interface DiscountRow {
+  id: string
+  name: string
+  kind: 'percent' | 'fixed'
+  /** "12.5" (percent) or an amount */
+  value: string
+  types: { id: string; name: string }[]
+  year: string | null
+  reason: string
+  ended: { at: string; reason: string | null } | null
+}
+
+export interface FeeRules {
+  sibling: { second: string; third: string; fourth: string; types: string[] }
+  late_fee: {
+    kind: 'off' | 'fixed' | 'percent'
+    value: string | null
+    grace_days: number
+  }
+}
+
 export interface Account {
+  discounts: DiscountRow[]
   currency: string
   /** Today in the school's time zone. */
   today: string
@@ -141,6 +164,34 @@ export const feesApi = {
     post<PaymentRow>(`/fees/payments/${id}/void`, { reason }),
   receiptPath: (id: string, paper: 'A4' | 'Letter' | 'R80') =>
     `/fees/payments/${id}/receipt?paper=${paper}`,
+  rules: () => get<FeeRules>('/fees/rules'),
+  siblingRule: (body: {
+    second: string
+    third: string
+    fourth: string
+    types: string[]
+  }) => put<FeeRules>('/fees/rules/sibling', body),
+  lateFeeRule: (body: {
+    kind: FeeRules['late_fee']['kind']
+    value: string | null
+    grace_days: number
+  }) => put<FeeRules>('/fees/rules/late-fee', body),
+  applyLateFees: () => post<{ added: number }>('/fees/late-fees/apply'),
+  giveDiscount: (
+    student: string,
+    body: {
+      year: string
+      name: string
+      kind: 'percent' | 'fixed'
+      value: string
+      types: string[]
+      reason: string
+    }
+  ) => post<DiscountRow>(`/fees/students/${student}/discounts`, body),
+  endDiscount: (id: string, reason: string) =>
+    post<DiscountRow>(`/fees/discounts/${id}/end`, { reason }),
+  waive: (id: string, reason: string) =>
+    post(`/fees/charges/${id}/waive`, { reason }),
   cancelCharge: (id: string, reason: string) =>
     post<Account>(`/fees/charges/${id}/cancel`, { reason }),
 }

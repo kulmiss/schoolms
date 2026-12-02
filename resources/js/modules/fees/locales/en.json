@@ -85,7 +85,11 @@
       "cancelFor": "Cancel charge: {{what}}",
       "cancelHelp": "The amount is taken back. It stays in the list as cancelled.",
       "reason": "Reason",
-      "done": "Saved."
+      "done": "Saved.",
+      "lateFee": "late fee",
+      "waive": "Waive",
+      "waiveFor": "Waive the late fee: {{what}}",
+      "waiveHelp": "The late fee is taken back and never added again for this fee."
     },
     "pay": {
       "take": "Take payment",
@@ -119,6 +123,55 @@
       "voidFor": "Void receipt {{number}}",
       "voidHelp": "The receipt stays, marked VOID, and the money goes back on what it paid. Its number is never used again.",
       "voided": "Receipt voided."
+    },
+    "discounts": {
+      "title": "Discounts and scholarships",
+      "none": "None.",
+      "give": "Give a discount",
+      "giveTo": "Discount for {{name}}",
+      "name": "Name",
+      "namePlaceholder": "e.g. Bursary, Staff child",
+      "kind": "Kind",
+      "percent": "Percentage",
+      "fixed": "Fixed amount",
+      "percentValue": "Percent",
+      "amountValue": "Amount",
+      "types": "Fee types it is for",
+      "help": "It also covers fees of these types added later this year. It lowers only what is still owed.",
+      "needPercent": "Use a percentage like 12.5 (at most 100).",
+      "needTypes": "Choose the fee types it is for.",
+      "needName": "Give it a name.",
+      "needReason": "Give a reason.",
+      "given": "Discount given.",
+      "end": "End",
+      "endFor": "End the discount {{name}}",
+      "endHelp": "From now on it no longer applies; what it took off unpaid fees is owed again. Payments stay as they are.",
+      "ended": "Discount ended.",
+      "endedBadge": "ended"
+    },
+    "rules": {
+      "sibling": "Sibling discount",
+      "siblingHelp": "The oldest child of a family pays full. Brothers and sisters studying this year get these percentages.",
+      "second": "2nd child %",
+      "third": "3rd child %",
+      "fourth": "4th and more %",
+      "saveSibling": "Save sibling discount",
+      "ownerOnly": "Only the owner can change this.",
+      "late": "Late fees",
+      "lateHelp": "Added once to a part of a fee plan that is still unpaid some days after its due date.",
+      "lateKind": "Late fee",
+      "lateKinds": {
+        "off": "Off",
+        "fixed": "Fixed amount",
+        "percent": "% of the part"
+      },
+      "grace": "Days after due date",
+      "needDays": "Use 0 to 365 days.",
+      "saveLate": "Save late fees",
+      "lateNow": "Add late fees now",
+      "lateAdded_one": "{{count}} late fee added.",
+      "lateAdded_other": "{{count}} late fees added.",
+      "saved": "Saved."
     }
   },
   "activity": {
@@ -129,7 +182,8 @@
         "cancelled": "Cancelled a charge: {{label}}"
       },
       "fees": {
-        "plan_saved": "Saved a fee plan: {{label}}"
+        "plan_saved": "Saved a fee plan: {{label}}",
+        "late_fees_added": "Added late fees"
       },
       "fee_type": {
         "created": "Added a fee type: {{label}}",
@@ -140,6 +194,11 @@
       "payment": {
         "received": "Received a payment: {{label}}",
         "voided": "Voided a receipt: {{label}}"
+      },
+      "discount": {
+        "given": "Gave a discount: {{label}}",
+        "ended": "Ended a discount: {{label}}",
+        "sibling_rule": "Changed the sibling discount"
       }
     },
     "things": {
@@ -154,7 +213,10 @@
       "total": "Total",
       "charged": "New amounts for students",
       "receipt": "Receipt",
-      "method": "Paid by"
+      "method": "Paid by",
+      "second": "2nd child %",
+      "third": "3rd child %",
+      "fourth": "4th and more %"
     }
   }
 }

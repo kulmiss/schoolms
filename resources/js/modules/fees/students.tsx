@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
 import { formatMoney, parseMoney } from '@/lib/money'
-import { useCan } from '@/lib/session'
+import { moduleOn, useCan, useMe } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SchoolDateField } from '@/components/school-date-field'
 import { type Account, type Charge, feesApi } from './api'
+import { DiscountsList } from './discounts'
 import { PaymentsList, TakePayment } from './payments'
 
 const failed = (e: unknown, fallback: string) =>
@@ -104,6 +105,12 @@ export function StudentsTab() {
 function AccountView({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
   const can = useCan()
+  const me = useMe()
+  const discountsOn = moduleOn(me, 'fees.discounts')
+  const setup = useQuery({
+    queryKey: ['fees', 'setup', 'current'],
+    queryFn: () => feesApi.setup(),
+  }).data
   const manage = can('fees.manage')
   const dates = useDates()
   const client = useQueryClient()
@@ -116,6 +123,7 @@ function AccountView({ id }: { id: string }) {
   const [paying, setPaying] = useState(false)
   const [moving, setMoving] = useState<Charge | null>(null)
   const [cancelling, setCancelling] = useState<Charge | null>(null)
+  const [waiving, setWaiving] = useState<Charge | null>(null)
   const data = account.data
   if (!data) return null
 
@@ -196,6 +204,11 @@ function AccountView({ id }: { id: string }) {
                           {t('fees.account.moved')}
                         </Badge>
                       )}
+                      {c.late_fee && (
+                        <Badge variant='outline'>
+                          {t('fees.account.lateFee')}
+                        </Badge>
+                      )}
                       {c.by_hand && (
                         <Badge variant='outline'>
                           {t('fees.account.byHand')}
@@ -237,16 +250,29 @@ function AccountView({ id }: { id: string }) {
                           >
                             {t('fees.account.move')}
                           </Button>
-                          <Button
-                            size='sm'
-                            variant='ghost'
-                            aria-label={t('fees.account.cancelFor', {
-                              what: c.description,
-                            })}
-                            onClick={() => setCancelling(c)}
-                          >
-                            {t('fees.account.cancel')}
-                          </Button>
+                          {c.late_fee && discountsOn ? (
+                            <Button
+                              size='sm'
+                              variant='ghost'
+                              aria-label={t('fees.account.waiveFor', {
+                                what: c.description,
+                              })}
+                              onClick={() => setWaiving(c)}
+                            >
+                              {t('fees.account.waive')}
+                            </Button>
+                          ) : (
+                            <Button
+                              size='sm'
+                              variant='ghost'
+                              aria-label={t('fees.account.cancelFor', {
+                                what: c.description,
+                              })}
+                              onClick={() => setCancelling(c)}
+                            >
+                              {t('fees.account.cancel')}
+                            </Button>
+                          )}
                         </>
                       )}
                     </TableCell>
@@ -267,6 +293,16 @@ function AccountView({ id }: { id: string }) {
           </Button>
         )}
       </div>
+      {discountsOn && (
+        <DiscountsList
+          account={data}
+          setup={setup}
+          onChanged={() => {
+            void client.invalidateQueries({ queryKey: key })
+            void client.invalidateQueries({ queryKey: ['fees', 'search'] })
+          }}
+        />
+      )}
       <PaymentsList
         account={data}
         onChanged={() => {
@@ -304,6 +340,17 @@ function AccountView({ id }: { id: string }) {
           charge={cancelling}
           onClose={() => setCancelling(null)}
           onDone={done}
+        />
+      )}
+      {waiving && (
+        <WaiveLateFee
+          charge={waiving}
+          onClose={() => setWaiving(null)}
+          onDone={() => {
+            void client.invalidateQueries({ queryKey: key })
+            void client.invalidateQueries({ queryKey: ['fees', 'search'] })
+            toast.success(t('fees.account.done'))
+          }}
         />
       )}
     </section>
@@ -560,6 +607,56 @@ function CancelCharge({
         <Label htmlFor='cancel-reason'>{t('fees.account.reason')}</Label>
         <Input
           id='cancel-reason'
+          value={reason}
+          maxLength={255}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </div>
+    </ConfirmDialog>
+  )
+}
+
+function WaiveLateFee({
+  charge,
+  onClose,
+  onDone,
+}: {
+  charge: Charge
+  onClose: () => void
+  onDone: () => void
+}) {
+  const { t } = useTranslation()
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function confirm() {
+    setBusy(true)
+    try {
+      await feesApi.waive(charge.id, reason.trim())
+      onDone()
+      onClose()
+    } catch (e) {
+      failed(e, t('app.error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('fees.account.waiveFor', { what: charge.description })}
+      desc={t('fees.account.waiveHelp')}
+      confirmText={t('fees.account.waive')}
+      isLoading={busy}
+      disabled={reason.trim() === ''}
+      handleConfirm={() => void confirm()}
+    >
+      <div className='grid gap-1'>
+        <Label htmlFor='waive-reason'>{t('fees.account.reason')}</Label>
+        <Input
+          id='waive-reason'
           value={reason}
           maxLength={255}
           onChange={(e) => setReason(e.target.value)}

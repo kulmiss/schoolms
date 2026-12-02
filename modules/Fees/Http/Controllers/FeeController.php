@@ -18,6 +18,7 @@ use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Fees\Charges;
 use Modules\Fees\FeePlans;
+use Modules\Fees\Models\Discount;
 use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Models\Payment;
@@ -179,6 +180,8 @@ final class FeeController extends Controller
                 'overdue' => $money((int) $open->filter(fn (StudentCharge $c): bool => $c->due_on->toDateString() < $today)
                     ->sum(fn (StudentCharge $c): int => $c->balance())),
             ],
+            'discounts' => Discount::query()->where('student_id', $student->id)->orderByDesc('id')->get()
+                ->map(fn (Discount $d): array => app(DiscountController::class)->present($d))->values()->all(),
             'payments' => Payment::query()->where('student_id', $student->id)->orderByDesc('paid_on')->orderByDesc('id')->get()
                 ->map(fn (Payment $p): array => ['id' => $p->ulid, 'receipt_no' => $p->receipt_no, 'amount' => $money($p->amount), 'method' => $p->method,
                     'reference' => $p->reference, 'paid_on' => $p->paid_on->toDateString(),
@@ -189,7 +192,8 @@ final class FeeController extends Controller
                 'due_on' => $c->due_on->toDateString(), 'moved' => ! $c->due_on->equalTo($c->original_due_on),
                 'overdue' => $c->cancelled_at === null && $c->balance() > 0 && $c->due_on->toDateString() < $today,
                 'cancelled' => $c->cancelled_at === null ? null : ['at' => $c->cancelled_at->toIso8601String(), 'reason' => $c->cancel_reason],
-                'by_hand' => $c->fee_instalment_id === null,
+                'by_hand' => $c->fee_instalment_id === null && $c->late_for_charge_id === null,
+                'late_fee' => $c->late_for_charge_id !== null,
             ])->values()->all(),
         ]);
     }

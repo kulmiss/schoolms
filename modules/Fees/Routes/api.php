@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Fees\Http\Controllers\DiscountController;
 use Modules\Fees\Http\Controllers\FeeController;
 use Modules\Fees\Http\Controllers\PaymentController;
 
@@ -27,5 +28,21 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::post('/students/{student}/charges', [FeeController::class, 'addCharge'])->name('charges.store');
         Route::patch('/charges/{charge}', [FeeController::class, 'moveCharge'])->name('charges.move');
         Route::post('/charges/{charge}/cancel', [FeeController::class, 'cancelCharge'])->name('charges.cancel');
+    });
+
+    // Discounts, scholarships, sibling rule, late fees: Basic and Pro plans (feature "fees.discounts").
+    Route::middleware('feature:fees.discounts')->group(function (): void {
+        Route::get('/rules', [DiscountController::class, 'rules'])->middleware('can:fees.view')->name('rules');
+        Route::middleware('can:fees.discount')->group(function (): void {
+            Route::post('/students/{student}/discounts', [DiscountController::class, 'store'])->name('discounts.store');
+            Route::post('/discounts/{discount}/end', [DiscountController::class, 'end'])->name('discounts.end');
+        });
+        // Only the owner sets the sibling rule (D93): no role gets this right by default, and the owner is checked inside too.
+        Route::put('/rules/sibling', [DiscountController::class, 'siblingRule'])->middleware('can:fees.sibling_rule')->name('rules.sibling');
+        Route::middleware('can:fees.manage')->group(function (): void {
+            Route::put('/rules/late-fee', [DiscountController::class, 'lateFeeRule'])->name('rules.late-fee');
+            Route::post('/late-fees/apply', [DiscountController::class, 'applyLateFees'])->name('late-fees.apply');
+            Route::post('/charges/{charge}/waive', [DiscountController::class, 'waive'])->name('charges.waive');
+        });
     });
 });

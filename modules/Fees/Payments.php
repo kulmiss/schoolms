@@ -34,6 +34,7 @@ final class Payments
         private readonly Sequences $sequences,
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
+        private readonly DiscountEngine $discounts,
     ) {}
 
     /**
@@ -80,9 +81,17 @@ final class Payments
                 throw ValidationException::withMessages(['reason' => __('This receipt is void already.')]);
             }
 
+            $years = [];
+
             foreach (PaymentAllocation::query()->where('payment_id', $fresh->id)->get() as $part) {
                 $charge = StudentCharge::query()->whereKey($part->student_charge_id)->lockForUpdate()->firstOrFail();
                 $charge->update(['paid' => $charge->paid - $part->amount]);
+                $years[$charge->academic_year_id] = true;
+            }
+
+            // More is unpaid again: a discount that was cut short may now apply in full.
+            foreach (array_keys($years) as $yearId) {
+                $this->discounts->recalculate([$fresh->student_id], $yearId);
             }
 
             $fresh->update(['voided_at' => now(), 'voided_by' => $by, 'void_reason' => $reason]);

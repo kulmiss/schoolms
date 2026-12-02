@@ -10,10 +10,12 @@ use App\Models\School;
 use App\Money\Money;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
+use Modules\Fees\Models\ChargeDiscount;
 use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Models\StudentCharge;
@@ -34,6 +36,7 @@ final class Charges
         private readonly Features $features,
         private readonly CurrentSchool $context,
         private readonly ActivityLog $activity,
+        private readonly DiscountEngine $discounts,
     ) {}
 
     /** Brings the charges of a year (or one class) up to date. Returns how many were added. */
@@ -127,6 +130,11 @@ final class Charges
                 StudentCharge::query()->insert($insert);
             }
 
+            // New fees get their discounts (sibling rule, scholarships) at once.
+            if ($rows !== []) {
+                $this->discounts->recalculate(array_values(array_unique(array_column($rows, 'student_id'))), $year->id);
+            }
+
             $added += count($rows);
         }
 
@@ -140,6 +148,7 @@ final class Charges
         $this->checkAmount($amount);
         $charge = StudentCharge::query()->create(['student_id' => $student->id, 'academic_year_id' => $year->id, 'fee_type_id' => $type->id,
             'description' => $description, 'amount' => $amount, 'due_on' => $dueOn, 'original_due_on' => $dueOn, 'created_by' => $by]);
+        $this->discounts->recalculate([$student->id], $year->id);
         $this->log('charge.added', $student, ['what' => ['new' => $description], 'amount' => ['new' => $this->show($amount)], 'due_on' => ['new' => $dueOn]]);
 
         return $charge;
@@ -159,11 +168,16 @@ final class Charges
     {
         $this->open($charge);
 
-        if ($charge->paid > 0 || $charge->discount > 0) {
-            throw ValidationException::withMessages(['reason' => __('Part of this is paid or discounted. Undo that first.')]);
+        if ($charge->paid > 0) {
+            throw ValidationException::withMessages(['reason' => __('Part of this is paid. Void that receipt first.')]);
         }
 
-        $charge->update(['cancelled_at' => now(), 'cancelled_by' => $by, 'cancel_reason' => $reason]);
+        DB::transaction(function () use ($charge, $by, $reason): void {
+            ChargeDiscount::query()->where('student_charge_id', $charge->id)->delete();
+            $charge->update(['cancelled_at' => now(), 'cancelled_by' => $by, 'cancel_reason' => $reason, 'discount' => 0]);
+            // A fixed discount may now go to another fee of the student.
+            $this->discounts->recalculate([$charge->student_id], $charge->academic_year_id);
+        });
         $this->log('charge.cancelled', $charge->student, ['what' => ['new' => $charge->description], 'amount' => ['old' => $this->show($charge->amount)],
             'reason' => ['new' => $reason]]);
     }

@@ -1,7 +1,7 @@
 {
     "key": "fees",
     "name": "Fees",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "core": false,
     "depends_on": [
         "academic",
@@ -13,7 +13,15 @@
         "basic",
         "pro"
     ],
-    "features": [],
+    "features": [
+        {
+            "key": "discounts",
+            "default_plans": [
+                "basic",
+                "pro"
+            ]
+        }
+    ],
     "permissions": [
         {
             "key": "fees.view",
@@ -30,13 +38,22 @@
         {
             "key": "fees.void",
             "label": "permissions.fees_void"
+        },
+        {
+            "key": "fees.discount",
+            "label": "permissions.fees_discount"
+        },
+        {
+            "key": "fees.sibling_rule",
+            "label": "permissions.fees_sibling_rule"
         }
     ],
     "role_defaults": {
         "principal": [
             "fees.view",
             "fees.manage",
-            "fees.void"
+            "fees.void",
+            "fees.discount"
         ],
         "vice_principal": [
             "fees.view"
@@ -57,5 +74,30 @@
             "permission": "fees.view",
             "group": "money"
         }
-    ]
+    ],
+    "settings": {
+        "fees.late_fee_kind": {
+            "default": "off",
+            "rules": [
+                "string",
+                "in:off,fixed,percent"
+            ]
+        },
+        "fees.late_fee_value": {
+            "default": 0,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:999999999999"
+            ]
+        },
+        "fees.late_fee_grace_days": {
+            "default": 7,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:365"
+            ]
+        }
+    }
 }

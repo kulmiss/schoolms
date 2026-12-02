@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
 import { formatMoney, parseMoney } from '@/lib/money'
-import { useCan } from '@/lib/session'
+import { moduleOn, useCan, useMe } from '@/lib/session'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SchoolDateField } from '@/components/school-date-field'
 import { type FeeSetup, type FeeType, feesApi, type Instalment } from './api'
+import { RulesSection } from './discounts'
 
 const failed = (e: unknown, fallback: string) =>
   toast.error(e instanceof ApiError ? e.message : fallback)
@@ -42,6 +43,7 @@ const failed = (e: unknown, fallback: string) =>
 export function SetupTab() {
   const { t, i18n } = useTranslation()
   const can = useCan()
+  const me = useMe()
   const manage = can('fees.manage')
   const client = useQueryClient()
   const [yearId, setYearId] = useState<string | undefined>(undefined)
@@ -184,6 +186,7 @@ export function SetupTab() {
           </div>
         )}
       </section>
+      {moduleOn(me, 'fees.discounts') && <RulesSection setup={data} />}
       {editing && (
         <PlanDialog
           setup={data}

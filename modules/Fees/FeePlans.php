@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
+use Modules\Fees\Models\ChargeDiscount;
 use Modules\Fees\Models\FeeInstalment;
 use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
@@ -31,6 +32,7 @@ final class FeePlans
     public function __construct(
         private readonly Charges $charges,
         private readonly ActivityLog $activity,
+        private readonly DiscountEngine $discounts,
     ) {}
 
     /**
@@ -83,6 +85,9 @@ final class FeePlans
             }
 
             $added = $instalments === [] ? 0 : $this->charges->chargeYear($year, $class->id);
+            // Amounts may have changed: work out the discounts again for everyone with this fee type this year.
+            $this->discounts->recalculate(StudentCharge::query()->where('academic_year_id', $year->id)->where('fee_type_id', $type->id)
+                ->distinct()->pluck('student_id')->all(), $year->id);
             $total = array_sum(array_column($instalments, 'amount'));
             $this->activity->record('fees.plan_saved', ['type' => 'fee_plan', 'id' => $instalments === [] ? null : $structure->ulid,
                 'label' => $class->name.' · '.$type->name.' · '.$year->name],
@@ -94,14 +99,15 @@ final class FeePlans
 
     /**
      * @param  array{id: string|null, name: string, amount: int, due_on: string}  $line
-     * @return int students whose charge keeps the old amount (something was paid or discounted)
+     * @return int students whose charge keeps the old amount (something was paid)
      */
     private function change(FeeInstalment $instalment, FeeType $type, array $line, int $sort): int
     {
         $oldDue = $instalment->due_on->toDateString();
         $instalment->update(['name' => $line['name'], 'amount' => $line['amount'], 'due_on' => $line['due_on'], 'sort' => $sort]);
         $open = StudentCharge::query()->where('fee_instalment_id', $instalment->id)->whereNull('cancelled_at');
-        $untouched = (clone $open)->where('paid', 0)->where('discount', 0);
+        // Nothing paid yet: the new amount is used (discounts are worked out again afterwards).
+        $untouched = (clone $open)->where('paid', 0);
 
         (clone $untouched)->update(['amount' => $line['amount'], 'description' => mb_substr($type->name.' · '.$line['name'], 0, 120)]);
         // A date moved for one student stays as the office set it.
@@ -117,12 +123,13 @@ final class FeePlans
     {
         $open = StudentCharge::query()->where('fee_instalment_id', $instalment->id)->whereNull('cancelled_at');
 
-        if ((clone $open)->where(fn ($q) => $q->where('paid', '>', 0)->orWhere('discount', '>', 0))->exists()) {
+        if ((clone $open)->where('paid', '>', 0)->exists()) {
             throw ValidationException::withMessages(['instalments' => __('Some students already paid part of ":name". Undo those payments first.', [
                 'name' => $instalment->name])]);
         }
 
-        (clone $open)->update(['cancelled_at' => now(), 'cancel_reason' => __('Removed from the fee plan')]);
+        ChargeDiscount::query()->whereIn('student_charge_id', (clone $open)->select('id'))->delete();
+        (clone $open)->update(['cancelled_at' => now(), 'cancel_reason' => __('Removed from the fee plan'), 'discount' => 0]);
         $instalment->delete();
     }
 

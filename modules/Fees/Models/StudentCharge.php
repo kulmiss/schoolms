@@ -26,6 +26,7 @@ use Modules\Students\Models\Student;
  * @property int $academic_year_id
  * @property int $fee_type_id
  * @property int|null $fee_instalment_id
+ * @property int|null $late_for_charge_id the charge this late fee was added for
  * @property string $description
  * @property int $amount minor units
  * @property int $paid minor units
@@ -46,7 +47,7 @@ class StudentCharge extends Model
     /** @use HasFactory<StudentChargeFactory> */
     use BelongsToSchool, HasFactory, HasPublicId;
 
-    protected $fillable = ['school_id', 'student_id', 'academic_year_id', 'fee_type_id', 'fee_instalment_id', 'description', 'amount',
+    protected $fillable = ['school_id', 'student_id', 'academic_year_id', 'fee_type_id', 'fee_instalment_id', 'late_for_charge_id', 'description', 'amount',
         'paid', 'discount', 'due_on', 'original_due_on', 'created_by', 'cancelled_at', 'cancelled_by', 'cancel_reason'];
 
     protected function casts(): array
