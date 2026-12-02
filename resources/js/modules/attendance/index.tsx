@@ -6,6 +6,7 @@ import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
 import { AttendanceMarks } from './marks'
+import { OutboxNotice } from './outbox-notice'
 import { TakeAttendance } from './take'
 
 export function AttendancePage() {
@@ -21,6 +22,7 @@ export function AttendancePage() {
           title={t('attendance.title')}
           description={t('attendance.description')}
         />
+        <OutboxNotice />
         {canManage ? (
           <Tabs defaultValue='take' className='gap-4'>
             <TabsList>

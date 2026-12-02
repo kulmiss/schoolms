@@ -35,6 +35,7 @@ use Modules\Attendance\Database\Factories\AttendanceSessionFactory;
  * @property int|null $taken_by
  * @property int|null $updated_by
  * @property string|null $client_uuid
+ * @property int $version
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Section|null $section
@@ -48,11 +49,11 @@ class AttendanceSession extends Model
     /** @use HasFactory<AttendanceSessionFactory> */
     use BelongsToSchool, HasFactory, HasPublicId, RecordsActivity;
 
-    protected $fillable = ['school_id', 'academic_year_id', 'section_id', 'on_date', 'slot', 'timetable_entry_id', 'subject_id', 'taken_by', 'updated_by', 'client_uuid'];
+    protected $fillable = ['school_id', 'academic_year_id', 'section_id', 'on_date', 'slot', 'timetable_entry_id', 'subject_id', 'taken_by', 'updated_by', 'client_uuid', 'version'];
 
     protected function casts(): array
     {
-        return ['on_date' => DateOnly::class, 'slot' => 'integer', 'taken_by' => 'integer', 'updated_by' => 'integer', 'timetable_entry_id' => 'integer'];
+        return ['on_date' => DateOnly::class, 'slot' => 'integer', 'taken_by' => 'integer', 'updated_by' => 'integer', 'timetable_entry_id' => 'integer', 'version' => 'integer'];
     }
 
     public function activityLabel(): ?string
@@ -67,7 +68,7 @@ class AttendanceSession extends Model
      */
     protected function activityIgnored(): array
     {
-        return ['academic_year_id', 'timetable_entry_id', 'taken_by', 'updated_by', 'client_uuid', 'slot'];
+        return ['academic_year_id', 'timetable_entry_id', 'taken_by', 'updated_by', 'client_uuid', 'slot', 'version'];
     }
 
     /**

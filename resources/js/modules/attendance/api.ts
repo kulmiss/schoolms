@@ -35,7 +35,14 @@ export interface Sheet {
     starts_at: string | null
     ends_at: string | null
   } | null
-  taken: { at: string; changed_at: string; counts: Record<Kind, number> } | null
+  taken: {
+    version: number
+    at: string
+    changed_at: string
+    counts: Record<Kind, number>
+  } | null
+  /** Shown from the copy on this phone (no internet). */
+  offline?: boolean
   statuses: Status[]
   students: SheetStudent[]
 }
@@ -66,8 +73,13 @@ export const attendanceApi = {
       data: { id: string; label: string }[]
     }>('/attendance/sections'),
   sheet: (q: SheetQuery) => get<Sheet>(`/attendance/sheet?${query(q)}`),
-  save: (q: SheetQuery, marks: Mark[], clientId: string) =>
-    put<Sheet>('/attendance/sheet', { ...q, marks, client_id: clientId }),
+  save: (q: SheetQuery, marks: Mark[], clientId: string, baseVersion: number) =>
+    put<Sheet>('/attendance/sheet', {
+      ...q,
+      marks,
+      client_id: clientId,
+      base_version: baseVersion,
+    }),
   statuses: () =>
     get<{ mode: 'daily' | 'period'; data: Status[] }>('/attendance/statuses'),
   addStatus: (body: Omit<Status, 'id' | 'key' | 'is_active'>) =>

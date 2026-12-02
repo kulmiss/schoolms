@@ -102,6 +102,19 @@
         "holiday": "Holiday: {{name}}. Enjoy the day.",
         "no_year": "Today is not in a school year."
       }
+    },
+    "offline": {
+      "kept": "No internet. Saved on this phone; it will be sent when you are online.",
+      "copy": "No internet: this is the list saved on this phone.",
+      "waiting": "Saved on this phone at {{time}}. It will be sent when you are online.",
+      "refused": "The school did not take the copy saved on this phone: {{reason}}",
+      "discard": "Remove the phone's copy",
+      "count_one": "{{count}} list is waiting to be sent.",
+      "count_other": "{{count}} lists are waiting to be sent.",
+      "failed_one": "{{count}} list was not taken by the school. Open it to see why.",
+      "failed_other": "{{count}} lists were not taken by the school. Open them to see why.",
+      "sendNow": "Send now",
+      "noCopy": "No internet, and this page has no copy on this phone yet. Open it once while online."
     }
   },
   "activity": {

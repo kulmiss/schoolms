@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCheck, StickyNote } from 'lucide-react'
+import { CheckCheck, StickyNote, WifiOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ApiError, get } from '@/lib/api'
-import { moduleOn, useMe } from '@/lib/session'
+import { ApiError, get, NetworkError } from '@/lib/api'
+import { withDeviceCopy } from '@/lib/offline-copy'
+import { moduleOn, personalKey, useMe } from '@/lib/session'
+import type { Me } from '@/lib/types'
 import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -22,10 +24,19 @@ import { SchoolDateField } from '@/components/school-date-field'
 import {
   attendanceApi,
   type Kind,
+  type Mark,
   type Sheet,
   type SheetQuery,
   STATUS_COLORS,
 } from './api'
+import {
+  discard,
+  keepForLater,
+  outboxKey,
+  type PendingSave,
+  pendingFor,
+  pendingSaves,
+} from './outbox'
 
 interface DayLesson {
   id: string
@@ -43,9 +54,16 @@ export function TakeAttendance({
   initial?: { section?: string; date?: string; lesson?: string }
 }) {
   const { t } = useTranslation()
+  const me = useMe()
+  // Copies on this phone belong to one person in one school.
+  const scope = me ? personalKey(me, '') : ''
   const sections = useQuery({
-    queryKey: ['attendance', 'sections'],
-    queryFn: attendanceApi.sections,
+    // Reads the phone's copy when offline, so it must run without internet too.
+    networkMode: 'always',
+    queryKey: ['attendance', 'sections', scope],
+    queryFn: () =>
+      withDeviceCopy(`${scope}attendance.sections`, attendanceApi.sections),
+    enabled: scope !== '',
   })
   const [section, setSection] = useState(initial.section ?? '')
   const [date, setDate] = useState(initial.date ?? '')
@@ -56,7 +74,14 @@ export function TakeAttendance({
   const chosenDate = date || data?.today || ''
   const perLesson = data?.mode === 'period'
 
-  if (!data) return null
+  if (sections.error instanceof NetworkError) {
+    return (
+      <Alert>
+        <AlertDescription>{t('attendance.offline.noCopy')}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (!data || !me) return null
   if (data.data.length === 0) {
     return <p className='text-muted-foreground'>{t('attendance.noClasses')}</p>
   }
@@ -98,6 +123,8 @@ export function TakeAttendance({
         </div>
         {perLesson && (
           <LessonPicker
+            me={me}
+            scope={scope}
             section={chosenSection}
             date={chosenDate}
             value={lesson}
@@ -108,6 +135,7 @@ export function TakeAttendance({
       {chosenSection && chosenDate && (!perLesson || lesson) && (
         <SheetView
           key={`${chosenSection}|${chosenDate}|${lesson}`}
+          scope={scope}
           query={{
             section: chosenSection,
             date: chosenDate,
@@ -120,23 +148,30 @@ export function TakeAttendance({
 }
 
 function LessonPicker({
+  me,
+  scope,
   section,
   date,
   value,
   onChange,
 }: {
+  me: Me
+  scope: string
   section: string
   date: string
   value: string
   onChange: (v: string) => void
 }) {
   const { t } = useTranslation()
-  const me = useMe()
   const lessons = useQuery({
-    queryKey: ['timetable', 'day', section, date],
+    // Reads the phone's copy when offline, so it must run without internet too.
+    networkMode: 'always',
+    queryKey: ['timetable', 'day', section, date, scope],
     queryFn: () =>
-      get<{ closed: string | null; lessons: DayLesson[] }>(
-        `/timetable/day?section=${section}&date=${date}`
+      withDeviceCopy(`${scope}attendance.lessons.${section}.${date}`, () =>
+        get<{ closed: string | null; lessons: DayLesson[] }>(
+          `/timetable/day?section=${section}&date=${date}`
+        )
       ),
     enabled: section !== '' && date !== '' && moduleOn(me, 'timetable'),
   })
@@ -171,52 +206,75 @@ function LessonPicker({
   )
 }
 
-function startingMarks(sheet: Sheet): Marks {
+/** Marks to start with: a save waiting on this phone, else the saved marks, else present. */
+function startingMarks(sheet: Sheet, pending: PendingSave | undefined): Marks {
   const present = sheet.statuses.find((s) => s.key === 'present')?.id ?? ''
+  const waiting = new Map(pending?.marks.map((m) => [m.student, m]))
   return Object.fromEntries(
-    sheet.students.map((s) => [
-      s.id,
-      { status: s.mark?.status ?? present, note: s.mark?.note ?? '' },
-    ])
+    sheet.students.map((s) => {
+      const mark = waiting.get(s.id) ?? s.mark
+      return [s.id, { status: mark?.status ?? present, note: mark?.note ?? '' }]
+    })
   )
 }
 
-function SheetView({ query }: { query: SheetQuery }) {
-  const queryKey = ['attendance', 'sheet', query] as const
+function SheetView({ scope, query }: { scope: string; query: SheetQuery }) {
+  const queryKey = ['attendance', 'sheet', query, scope] as const
   const sheet = useQuery({
+    // Reads the phone's copy when offline, so it must run without internet too.
+    networkMode: 'always',
     queryKey,
-    queryFn: () => attendanceApi.sheet(query),
+    queryFn: () =>
+      withDeviceCopy(
+        `${scope}attendance.sheet.${query.section}.${query.date}.${query.lesson ?? ''}`,
+        () => attendanceApi.sheet(query)
+      ),
+  })
+  const outbox = useQuery({
+    // Reads the phone's copy when offline, so it must run without internet too.
+    networkMode: 'always',
+    queryKey: [...outboxKey, scope],
+    queryFn: () => pendingSaves(scope),
   })
 
-  if (!sheet.data) return null
-  // A new editor (with fresh marks) each time the saved list changes.
+  if (!sheet.data || !outbox.data) return null
+  const pending = pendingFor(outbox.data, query)
+  // A new editor (fresh marks) each time the saved list or the waiting save changes.
   return (
     <SheetEditor
-      key={sheet.data.taken?.changed_at ?? 'new'}
+      key={`${sheet.data.taken?.changed_at ?? 'new'}|${pending?.id ?? ''}|${pending?.error ?? ''}`}
+      scope={scope}
       query={query}
       queryKey={queryKey}
       data={sheet.data}
+      pending={pending}
     />
   )
 }
 
 function SheetEditor({
+  scope,
   query,
   queryKey,
   data,
+  pending,
 }: {
+  scope: string
   query: SheetQuery
   queryKey: readonly unknown[]
   data: Sheet
+  pending: PendingSave | undefined
 }) {
   const { t } = useTranslation()
   const dates = useDates()
   const client = useQueryClient()
-  const [marks, setMarks] = useState<Marks>(() => startingMarks(data))
+  // A save the school refused is shown with its reason; the list starts from the school's marks.
+  const waiting = pending && pending.error === null ? pending : undefined
+  const [marks, setMarks] = useState<Marks>(() => startingMarks(data, waiting))
   const [notes, setNotes] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   // One id per save: sending the same save again (bad network) saves it once.
-  const clientId = useRef<string>(crypto.randomUUID())
+  const clientId = useRef<string>(waiting?.id ?? crypto.randomUUID())
 
   const kinds = useMemo(() => {
     const byId = new Map(data.statuses.map((s) => [s.id, s.counts_as]))
@@ -249,6 +307,8 @@ function SheetEditor({
 
   const editable = data.locked === null
   const present = data.statuses.find((s) => s.key === 'present')
+  // The version the teacher opened; a waiting save keeps the version it was made on.
+  const baseVersion = waiting?.base_version ?? data.taken?.version ?? 0
 
   /** Changes one student's mark or note; any change makes a new save id. */
   function change(student: string, patch: Partial<Marks[string]>) {
@@ -269,21 +329,42 @@ function SheetEditor({
   }
 
   async function save() {
+    const list: Mark[] = Object.entries(marks).map(([student, m]) => ({
+      student,
+      status: m.status,
+      note: m.note.trim() === '' ? null : m.note,
+    }))
     setBusy(true)
     try {
       const saved = await attendanceApi.save(
         query,
-        Object.entries(marks).map(([student, m]) => ({
-          student,
-          status: m.status,
-          note: m.note.trim() === '' ? null : m.note,
-        })),
-        clientId.current
+        list,
+        clientId.current,
+        baseVersion
       )
-      client.setQueryData(queryKey, saved)
+      // Sent: an older copy waiting on this phone is no longer needed.
+      if (pending) await discard(scope, pending.id)
+      client.setQueryData(queryKey, { ...saved, offline: false })
+      await client.invalidateQueries({ queryKey: outboxKey })
       toast.success(t('attendance.saved'))
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : t('app.error'))
+      if (e instanceof NetworkError) {
+        await keepForLater(scope, {
+          id: clientId.current,
+          query,
+          label: data.lesson?.subject
+            ? `${data.section.label} · ${data.lesson.subject}`
+            : data.section.label,
+          marks: list,
+          base_version: baseVersion,
+          saved_at: new Date().toISOString(),
+          error: null,
+        })
+        await client.invalidateQueries({ queryKey: outboxKey })
+        toast.info(t('attendance.offline.kept'))
+      } else {
+        toast.error(e instanceof ApiError ? e.message : t('app.error'))
+      }
     } finally {
       setBusy(false)
     }
@@ -291,6 +372,37 @@ function SheetEditor({
 
   return (
     <div className='grid gap-3'>
+      {data.offline && (
+        <Alert>
+          <WifiOff />
+          <AlertDescription>{t('attendance.offline.copy')}</AlertDescription>
+        </Alert>
+      )}
+      {pending && (
+        <Alert variant={pending.error ? 'destructive' : 'default'}>
+          <AlertDescription className='grid gap-2'>
+            {pending.error
+              ? t('attendance.offline.refused', { reason: pending.error })
+              : t('attendance.offline.waiting', {
+                  time: dates.dateTime(pending.saved_at),
+                })}
+            {pending.error && (
+              <Button
+                variant='outline'
+                size='sm'
+                className='w-fit'
+                onClick={() =>
+                  void discard(scope, pending.id).then(() =>
+                    client.invalidateQueries({ queryKey: ['attendance'] })
+                  )
+                }
+              >
+                {t('attendance.offline.discard')}
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
       {data.locked && (
         <Alert>
           <AlertDescription>

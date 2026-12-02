@@ -18,6 +18,13 @@ export class ApiError extends Error {
   }
 }
 
+/** The server could not be reached (no internet, or the server is down). */
+export class NetworkError extends Error {
+  constructor() {
+    super('No connection')
+  }
+}
+
 type Listener = (error: ApiError) => void
 
 let schoolId: string | null = null
@@ -55,7 +62,9 @@ export async function api<T>(
   body?: unknown
 ): Promise<T> {
   if (method !== 'GET') {
-    await ensureCsrf()
+    await ensureCsrf().catch(() => {
+      throw new NetworkError()
+    })
   }
 
   const headers: Record<string, string> = {
@@ -71,12 +80,18 @@ export async function api<T>(
   if (body !== undefined && !isForm)
     headers['Content-Type'] = 'application/json'
 
-  const response = await fetch(`/api/v1${path}`, {
-    method,
-    headers,
-    credentials: 'same-origin',
-    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
-  })
+  let response: Response
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body:
+        body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+    })
+  } catch {
+    throw new NetworkError()
+  }
 
   const data: unknown =
     response.status === 204 ? null : await response.json().catch(() => null)

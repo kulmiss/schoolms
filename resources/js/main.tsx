@@ -15,6 +15,9 @@ import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
 import { routeTree } from './routeTree.gen'
 
+// Each module may have a boot.ts (for example to register offline sending); loaded once at start.
+import.meta.glob('./modules/*/boot.ts', { eager: true })
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

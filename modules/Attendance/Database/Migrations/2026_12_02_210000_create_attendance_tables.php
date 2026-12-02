@@ -45,6 +45,8 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('memberships')->nullOnDelete();
             // Set by the phone that saved it offline, so sending it twice saves it once.
             $table->uuid('client_uuid')->nullable();
+            // +1 on every save: a phone that saves an older copy is told, never overwrites silently.
+            $table->unsignedInteger('version')->default(1);
             $table->timestamps();
 
             $table->unique(['school_id', 'section_id', 'on_date', 'slot'], 'att_sessions_slot_unique');

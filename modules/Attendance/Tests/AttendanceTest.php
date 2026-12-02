@@ -291,6 +291,37 @@ final class AttendanceTest extends TestCase
         $this->save(self::YESTERDAY, ['Amina' => 'present', 'Brian' => 'present'], ['client_id' => $id])->assertJsonValidationErrors('client_id');
     }
 
+    public function test_a_save_made_on_an_older_copy_is_refused(): void
+    {
+        $marks = ['Amina' => 'present', 'Brian' => 'present', 'Chebet' => 'present'];
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->save(self::TODAY, $marks, ['base_version' => 0])->assertOk()->assertJsonPath('taken.version', 1);
+
+        // The registrar fixes Brian; the teacher's phone still has version 1.
+        $this->switchTo($this->withRole($this->school, DefaultRoles::REGISTRAR))->fromApp();
+        $this->save(self::TODAY, ['Brian' => 'late'] + $marks, ['base_version' => 1])->assertOk()->assertJsonPath('taken.version', 2);
+
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->save(self::TODAY, ['Amina' => 'absent'] + $marks, ['base_version' => 1])->assertStatus(409)
+            ->assertJsonPath('message', 'Someone changed this list after you opened it. Reload the page to see it.');
+        // "Not taken yet" on the phone, but someone took it meanwhile.
+        $this->save(self::TODAY, $marks, ['base_version' => 0])->assertStatus(409);
+
+        $this->sheet(self::TODAY)->assertJsonPath('taken.version', 2)->assertJsonPath('taken.counts.late', 1)->assertJsonPath('taken.counts.absent', 0);
+    }
+
+    public function test_saving_the_same_marks_again_changes_nothing(): void
+    {
+        $marks = ['Amina' => 'present', 'Brian' => 'absent', 'Chebet' => 'present'];
+        $this->save(self::TODAY, $marks)->assertOk();
+        $this->save(self::TODAY, $marks)->assertOk()->assertJsonPath('taken.version', 1);
+
+        $this->inSchool($this->school, function (): void {
+            $this->assertSame(0, ActivityEntry::query()->where('action', 'attendance.changed')->count());
+            $this->assertSame(1, AttendanceAlert::query()->count());
+        });
+    }
+
     public function test_per_lesson_attendance_follows_the_timetable_and_cover_teachers(): void
     {
         $subject = (string) $this->postJson('/api/v1/academic/subjects', ['name' => 'Mathematics', 'code' => 'MATH'])->assertCreated()->json('id');

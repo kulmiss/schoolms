@@ -58,6 +58,8 @@ final class SheetController extends Controller
         [$section, $date, $entry] = $this->target($request, $user);
         $data = $request->validate([
             'client_id' => ['nullable', 'uuid'],
+            // The version the person opened (0 = not taken yet); an older copy is refused.
+            'base_version' => ['nullable', 'integer', 'min:0'],
             'marks' => ['present', 'array', 'max:200'],
             'marks.*.student' => ['required', 'string', 'distinct'],
             'marks.*.status' => ['required', 'string'],
@@ -70,7 +72,8 @@ final class SheetController extends Controller
             $marks[(string) $mark['student']] = ['status' => (string) $mark['status'], 'note' => isset($mark['note']) ? (string) $mark['note'] : null];
         }
 
-        $this->book->save($user, $section, $date, $entry, $marks, isset($data['client_id']) ? (string) $data['client_id'] : null);
+        $this->book->save($user, $section, $date, $entry, $marks, isset($data['client_id']) ? (string) $data['client_id'] : null,
+            isset($data['base_version']) ? (int) $data['base_version'] : null);
 
         return response()->json($this->present($this->book->sheet($user, $section, $date, $entry)));
     }
@@ -126,6 +129,7 @@ final class SheetController extends Controller
                 'ends_at' => $sheet->entry->period?->ends_at,
             ],
             'taken' => $session === null ? null : [
+                'version' => $session->version,
                 'at' => $session->created_at->toIso8601String(),
                 'changed_at' => $session->updated_at->toIso8601String(),
                 'counts' => $this->book->counts($session),

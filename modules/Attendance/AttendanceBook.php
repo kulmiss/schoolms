@@ -108,11 +108,13 @@ final class AttendanceBook
 
     /**
      * Saves the marks of every student on the list. Sending the same offline save twice
-     * (same client id) saves it once.
+     * (same client id) saves it once. With $baseVersion (the version the person opened;
+     * 0 = it was not taken yet) a save made on an older copy is refused, never silently
+     * written over someone else's change.
      *
      * @param  array<string, array{status: string, note?: string|null}>  $marks  student id => mark
      */
-    public function save(User $user, Section $section, string $date, ?TimetableEntry $entry, array $marks, ?string $clientUuid): AttendanceSession
+    public function save(User $user, Section $section, string $date, ?TimetableEntry $entry, array $marks, ?string $clientUuid, ?int $baseVersion = null): AttendanceSession
     {
         if ($clientUuid !== null) {
             $replay = AttendanceSession::query()->where('client_uuid', $clientUuid)->first();
@@ -156,10 +158,14 @@ final class AttendanceBook
         $membership = $this->access->membership($user);
 
         try {
-            return DB::transaction(function () use ($section, $date, $entry, $marks, $clientUuid, $students, $statuses, $year, $membership): AttendanceSession {
+            return DB::transaction(function () use ($section, $date, $entry, $marks, $clientUuid, $baseVersion, $students, $statuses, $year, $membership): AttendanceSession {
                 $session = AttendanceSession::query()->where('section_id', $section->id)->where('on_date', $date)
                     ->where('slot', $this->slot($entry))->lockForUpdate()->first();
                 $isNew = $session === null;
+
+                if (! $isNew && $baseVersion !== null && $baseVersion !== $session->version) {
+                    throw new ConflictHttpException((string) __('Someone changed this list after you opened it. Reload the page to see it.'));
+                }
 
                 $session = $this->activity->quietly(fn (): AttendanceSession => $session ?? AttendanceSession::query()->create([
                     'academic_year_id' => $year->id,
@@ -174,6 +180,7 @@ final class AttendanceBook
 
                 $old = AttendanceRecord::query()->where('attendance_session_id', $session->id)->get()->keyBy('student_id');
                 $changed = 0;
+                $touched = false;
 
                 foreach ($marks as $studentUlid => $mark) {
                     /** @var Student $student */
@@ -184,11 +191,13 @@ final class AttendanceBook
                     $record = $old->get($student->id);
 
                     if ($record === null) {
+                        $touched = true;
                         $record = AttendanceRecord::query()->create([
                             'attendance_session_id' => $session->id, 'student_id' => $student->id,
                             'status_id' => $status->id, 'on_date' => $date, 'note' => $note,
                         ]);
                     } elseif ($record->status_id !== $status->id || $record->note !== $note) {
+                        $touched = true;
                         $changed += $record->status_id !== $status->id ? 1 : 0;
                         $record->update(['status_id' => $status->id, 'note' => $note]);
                     }
@@ -197,12 +206,15 @@ final class AttendanceBook
                 }
 
                 // Students no longer on the list (they left the class) lose their mark for this day.
-                AttendanceRecord::query()->where('attendance_session_id', $session->id)
-                    ->whereNotIn('student_id', $students->pluck('id'))->delete();
+                $touched = AttendanceRecord::query()->where('attendance_session_id', $session->id)
+                    ->whereNotIn('student_id', $students->pluck('id'))->delete() > 0 || $touched;
+
+                if (! $isNew && ! $touched) {
+                    return $session;
+                }
 
                 if (! $isNew) {
-                    $this->activity->quietly(fn () => $session->update(['updated_by' => $membership?->id]));
-                    $session->touch();
+                    $this->activity->quietly(fn () => $session->update(['updated_by' => $membership?->id, 'version' => $session->version + 1]));
                 }
 
                 $counts = $this->counts($session);

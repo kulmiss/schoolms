@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { get } from '@/lib/api'
+import { get, NetworkError } from '@/lib/api'
+import { withDeviceCopy } from '@/lib/offline-copy'
+import { personalKey, useMe } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -12,6 +14,7 @@ import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
 import { type Kind } from './api'
+import { OutboxNotice } from './outbox-notice'
 
 interface Taken {
   done: boolean
@@ -42,9 +45,17 @@ interface Today {
 export function TodayPage() {
   const { t } = useTranslation()
   const dates = useDates()
+  const me = useMe()
+  const scope = me ? personalKey(me, '') : ''
   const today = useQuery({
-    queryKey: ['attendance', 'today'],
-    queryFn: () => get<Today>('/attendance/today'),
+    // Reads the phone's copy when offline, so it must run without internet too.
+    networkMode: 'always',
+    queryKey: ['attendance', 'today', scope],
+    queryFn: () =>
+      withDeviceCopy(`${scope}attendance.today`, () =>
+        get<Today>('/attendance/today')
+      ),
+    enabled: scope !== '',
   })
   const data = today.data
 
@@ -56,6 +67,14 @@ export function TodayPage() {
           title={t('attendance.today.title')}
           description={data ? dates.day(data.date) : undefined}
         />
+        <OutboxNotice />
+        {today.error instanceof NetworkError && (
+          <Alert>
+            <AlertDescription>
+              {t('attendance.offline.noCopy')}
+            </AlertDescription>
+          </Alert>
+        )}
         {data?.closed && (
           <Alert>
             <AlertDescription>

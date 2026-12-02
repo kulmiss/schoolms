@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
+import { useBackgroundSync } from '@/lib/background-sync'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { type Area, AreaProvider } from '@/context/area-provider'
@@ -20,6 +21,8 @@ export function AuthenticatedLayout({
   area = 'school',
 }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  // Sends work saved on this device while offline (modules register it in boot.ts).
+  useBackgroundSync()
   return (
     <AreaProvider area={area}>
       <SearchProvider>
