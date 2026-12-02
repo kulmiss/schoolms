@@ -3,7 +3,10 @@
     "menu": "Attendance",
     "title": "Attendance",
     "description": "Take attendance for a class, or for a lesson.",
-    "tabs": { "take": "Take attendance", "marks": "Marks and settings" },
+    "tabs": {
+      "take": "Take attendance",
+      "marks": "Marks and settings"
+    },
     "class": "Class",
     "date": "Day",
     "lesson": "Lesson",
@@ -74,6 +77,31 @@
         "gray": "Grey",
         "purple": "Purple"
       }
+    },
+    "today": {
+      "menu": "Today",
+      "title": "Today",
+      "greeting": "{{date}}",
+      "attendanceTitle": "Attendance to take",
+      "lessonsTitle": "My lessons",
+      "nothing": "Nothing to do today.",
+      "noLessons": "No lessons today.",
+      "take": "Take attendance",
+      "change": "See or change",
+      "done": "Done",
+      "todo": "To do",
+      "counts": "{{present}} present · {{absent}} absent · {{late}} late",
+      "state": {
+        "covering": "You cover this lesson",
+        "covered": "Covered by {{name}}",
+        "coveredNobody": "Someone else covers it",
+        "cancelled": "Does not take place"
+      },
+      "closed": {
+        "weekend": "The school is closed today (weekend).",
+        "holiday": "Holiday: {{name}}. Enjoy the day.",
+        "no_year": "Today is not in a school year."
+      }
     }
   },
   "activity": {
@@ -83,6 +111,8 @@
         "changed": "Changed attendance: {{label}}"
       }
     },
-    "things": { "attendance_status": "attendance mark" }
+    "things": {
+      "attendance_status": "attendance mark"
+    }
   }
 }

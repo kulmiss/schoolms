@@ -1,3 +1,4 @@
+import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useCan } from '@/lib/session'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -10,6 +11,7 @@ import { TakeAttendance } from './take'
 export function AttendancePage() {
   const { t } = useTranslation()
   const canManage = useCan()('attendance.manage')
+  const initial = useSearch({ from: '/_authenticated/attendance/' })
 
   return (
     <>
@@ -30,14 +32,14 @@ export function AttendancePage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value='take'>
-              <TakeAttendance />
+              <TakeAttendance initial={initial} />
             </TabsContent>
             <TabsContent value='marks'>
               <AttendanceMarks />
             </TabsContent>
           </Tabs>
         ) : (
-          <TakeAttendance />
+          <TakeAttendance initial={initial} />
         )}
       </Main>
     </>

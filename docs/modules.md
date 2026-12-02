@@ -53,7 +53,7 @@ Names: `LessonPlans` → key `lesson_plans`, address `/lesson-plans`, table `les
 | `menu` | Menu items: `label` (screen text key), `path`, `icon`, `permission`, `group`. |
 
 Icons: `book`, `box`, `calendar`, `check`, `clock`, `import`, `graduation`, `id`, `layers`,
-`qr`, `settings`, `users`, `family` (unknown names show a box).
+`qr`, `settings`, `today`, `users`, `family` (unknown names show a box).
 Menu groups: `general`, `people`, `teaching`, `school`.
 
 ## Switching ON and OFF

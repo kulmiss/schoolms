@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Attendance\Http\Controllers\SheetController;
 use Modules\Attendance\Http\Controllers\StatusController;
+use Modules\Attendance\Http\Controllers\TodayController;
 
 Route::prefix('attendance')->name('attendance.')->group(function (): void {
     Route::middleware('can:attendance.view')->group(function (): void {
@@ -14,6 +15,8 @@ Route::prefix('attendance')->name('attendance.')->group(function (): void {
         Route::put('/sheet', [SheetController::class, 'update'])->middleware('throttle:60,1')->name('sheet.update');
         Route::get('/statuses', [StatusController::class, 'index'])->name('statuses.index');
     });
+
+    Route::get('/today', TodayController::class)->middleware('can:attendance.take')->name('today');
 
     Route::middleware('can:attendance.manage')->group(function (): void {
         Route::post('/statuses', [StatusController::class, 'store'])->name('statuses.store');

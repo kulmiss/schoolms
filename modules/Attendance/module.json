@@ -25,6 +25,7 @@
         "attendance.mode": { "default": "daily", "rules": ["string", "in:daily,period"] }
     },
     "menu": [
+        { "key": "today", "label": "attendance.today.menu", "path": "/today", "icon": "today", "permission": "attendance.take", "group": "general" },
         { "key": "attendance", "label": "attendance.menu", "path": "/attendance", "icon": "check", "permission": "attendance.view", "group": "teaching" }
     ]
 }

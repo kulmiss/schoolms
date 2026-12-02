@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError, get } from '@/lib/api'
 import { moduleOn, useMe } from '@/lib/session'
+import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -35,15 +36,20 @@ interface DayLesson {
 type Marks = Record<string, { status: string; note: string }>
 
 /** Pick a class, a day (and a lesson), then tap each student's mark and save. */
-export function TakeAttendance() {
+export function TakeAttendance({
+  initial = {},
+}: {
+  /** Class, day and lesson to open with (from the Today screen). */
+  initial?: { section?: string; date?: string; lesson?: string }
+}) {
   const { t } = useTranslation()
   const sections = useQuery({
     queryKey: ['attendance', 'sections'],
     queryFn: attendanceApi.sections,
   })
-  const [section, setSection] = useState('')
-  const [date, setDate] = useState('')
-  const [lesson, setLesson] = useState('')
+  const [section, setSection] = useState(initial.section ?? '')
+  const [date, setDate] = useState(initial.date ?? '')
+  const [lesson, setLesson] = useState(initial.lesson ?? '')
 
   const data = sections.data
   const chosenSection = section || data?.data[0]?.id || ''
@@ -203,7 +209,8 @@ function SheetEditor({
   queryKey: readonly unknown[]
   data: Sheet
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const dates = useDates()
   const client = useQueryClient()
   const [marks, setMarks] = useState<Marks>(() => startingMarks(data))
   const [notes, setNotes] = useState<Record<string, boolean>>({})
@@ -295,13 +302,7 @@ function SheetEditor({
         <p className='text-sm text-muted-foreground' aria-live='polite'>
           {data.taken
             ? t('attendance.takenAt', {
-                time: new Date(data.taken.changed_at).toLocaleTimeString(
-                  i18n.language,
-                  {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  }
-                ),
+                time: dates.dateTime(data.taken.changed_at),
               })
             : t('attendance.notSaved')}{' '}
           {t('attendance.counts', kinds)}

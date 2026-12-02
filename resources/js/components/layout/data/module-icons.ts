@@ -10,6 +10,7 @@ import {
   Layers,
   QrCode,
   Settings,
+  Sun,
   Users,
   UsersRound,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ const ICONS: Record<string, React.ElementType> = {
   layers: Layers,
   qr: QrCode,
   settings: Settings,
+  today: Sun,
   users: Users,
   family: UsersRound,
 }
