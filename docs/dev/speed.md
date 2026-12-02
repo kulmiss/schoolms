@@ -30,18 +30,18 @@ MariaDB 11, PHP 8.3, PHP's own small web server, `APP_DEBUG=false`, no caches.
 Measured **right after the bulk insert**, before the database refreshed its table statistics
 (the worst case, like a school just after a big import).
 
-| Screen                               | Middle | Slowest |
-| ------------------------------------ | -----: | ------: |
-| Sign-in check                        |  28 ms |   38 ms |
-| Classes to take                      |  45 ms |   46 ms |
-| Open a class list (40 students)      |  31 ms |   37 ms |
-| Save a class list (40 marks)         | 135 ms |  171 ms |
-| Teacher: Today page                  |  40 ms |   45 ms |
-| Class month report                   |  78 ms |   82 ms |
-| Student year report                  |  30 ms |   39 ms |
-| Whole school, one day (250 classes)  |  37 ms |   48 ms |
-| Students list, first page            |  37 ms |   39 ms |
-| Students search by name              |  35 ms |   36 ms |
+| Screen                              | Middle | Slowest |
+| ----------------------------------- | -----: | ------: |
+| Sign-in check                       |  28 ms |   38 ms |
+| Classes to take                     |  45 ms |   46 ms |
+| Open a class list (40 students)     |  31 ms |   37 ms |
+| Save a class list (40 marks)        | 135 ms |  171 ms |
+| Teacher: Today page                 |  40 ms |   45 ms |
+| Class month report                  |  78 ms |   82 ms |
+| Student year report                 |  30 ms |   39 ms |
+| Whole school, one day (250 classes) |  37 ms |   48 ms |
+| Students list, first page           |  37 ms |   39 ms |
+| Students search by name             |  35 ms |   36 ms |
 
 ## What we learned
 
