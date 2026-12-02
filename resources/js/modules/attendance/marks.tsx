@@ -80,7 +80,7 @@ export function AttendanceMarks() {
             value={statuses.data.mode}
             onValueChange={(v) =>
               void attendanceApi
-                .setMode(v as 'daily' | 'period')
+                .updateSettings({ mode: v as 'daily' | 'period' })
                 .then(refresh)
                 .then(() => toast.success(t('attendance.mode.saved')))
                 .catch(failed)
@@ -106,6 +106,17 @@ export function AttendanceMarks() {
           )}
         </CardContent>
       </Card>
+
+      {(moduleOn(me, 'attendance.qr') || moduleOn(me, 'attendance.staff')) && (
+        <GateSettings
+          key={`${statuses.data.settings.late_after}|${statuses.data.settings.staff_self}`}
+          lateAfter={statuses.data.settings.late_after}
+          staffSelf={statuses.data.settings.staff_self}
+          showLate={moduleOn(me, 'attendance.qr')}
+          showStaff={moduleOn(me, 'attendance.staff')}
+          onSaved={refresh}
+        />
+      )}
 
       <Card>
         <CardHeader>
@@ -252,5 +263,99 @@ export function AttendanceMarks() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function GateSettings({
+  lateAfter,
+  staffSelf,
+  showLate,
+  showStaff,
+  onSaved,
+}: {
+  lateAfter: string | null
+  staffSelf: boolean
+  showLate: boolean
+  showStaff: boolean
+  onSaved: () => Promise<unknown>
+}) {
+  const { t } = useTranslation()
+  const [late, setLate] = useState(lateAfter ?? '')
+  const [self, setSelf] = useState(staffSelf)
+  const [error, setError] = useState<string | null>(null)
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+    try {
+      await attendanceApi.updateSettings({
+        ...(showLate ? { late_after: late === '' ? null : late } : {}),
+        ...(showStaff ? { staff_self: self } : {}),
+      })
+      await onSaved()
+      toast.success(t('attendance.settingsCard.saved'))
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? (err.firstError('late_after') ?? err.message)
+          : t('app.error')
+      )
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t('attendance.settingsCard.title')}</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form
+          onSubmit={(e) => void save(e)}
+          noValidate
+          className='grid max-w-md gap-4'
+        >
+          {showLate && (
+            <div className='grid gap-1'>
+              <Label htmlFor='late-after'>
+                {t('attendance.settingsCard.lateAfter')}
+              </Label>
+              <Input
+                id='late-after'
+                type='time'
+                value={late}
+                onChange={(e) => setLate(e.target.value)}
+                className='w-40'
+              />
+              <p className='text-xs text-muted-foreground'>
+                {t('attendance.settingsCard.lateHelp')}
+              </p>
+            </div>
+          )}
+          {showStaff && (
+            <div className='flex items-start gap-3'>
+              <Switch
+                id='staff-self'
+                checked={self}
+                onCheckedChange={setSelf}
+              />
+              <div className='grid gap-1'>
+                <Label htmlFor='staff-self'>
+                  {t('attendance.settingsCard.staffSelf')}
+                </Label>
+                <p className='text-xs text-muted-foreground'>
+                  {t('attendance.settingsCard.staffSelfHelp')}
+                </p>
+              </div>
+            </div>
+          )}
+          {error && <p className='text-sm text-destructive'>{error}</p>}
+          <Button type='submit' className='w-fit'>
+            {t('attendance.settingsCard.save')}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

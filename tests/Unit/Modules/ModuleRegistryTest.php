@@ -142,4 +142,16 @@ final class ModuleRegistryTest extends TestCase
         $this->expectExceptionMessage('needs a default and a list of rules');
         new ModuleRegistry([$this->folder(['A' => $this->module('aa', ['settings' => ['aa.mode' => ['rules' => ['string']]]])])]);
     }
+
+    public function test_a_menu_item_may_only_need_a_feature_of_its_own_module(): void
+    {
+        $menu = fn (string $feature): array => ['features' => [['key' => 'qr', 'default_plans' => []]], 'menu' => [
+            ['key' => 'scan', 'label' => 'x', 'path' => '/scan', 'icon' => 'qr', 'feature' => $feature],
+        ]];
+
+        $this->assertSame('qr', (new ModuleRegistry([$this->folder(['A' => $this->module('aa', $menu('qr'))])]))->get('aa')->menu[0]['feature']);
+
+        $this->expectExceptionMessage('needs feature [gps]');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', $menu('gps'))])]);
+    }
 }

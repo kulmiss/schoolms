@@ -53,7 +53,9 @@ final class MePayload
             }
 
             foreach ($module->menu as $item) {
-                if ($item['permission'] === null || $access->can($user, $item['permission'])) {
+                $featureOff = $item['feature'] !== null && ! $features->enabled($module->featureKey($item['feature']), $school);
+
+                if (! $featureOff && ($item['permission'] === null || $access->can($user, $item['permission']))) {
                     $menu[] = [
                         'key' => $item['key'],
                         'module' => $module->key,

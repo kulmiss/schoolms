@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Attendance\Http\Controllers;
 
+use App\Features\Features;
 use App\Http\Controllers\Controller;
 use App\Models\StoredFile;
 use App\Models\User;
+use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Academic\Models\Section;
 use Modules\Attendance\AttendanceBook;
 use Modules\Attendance\AttendanceSheet;
+use Modules\Attendance\Cards;
+use Modules\Attendance\Models\AttendanceCard;
 use Modules\Attendance\Models\AttendanceStatus;
 use Modules\Attendance\Statuses;
 use Modules\Calendar\SchoolCalendar;
@@ -27,6 +31,9 @@ final class SheetController extends Controller
         private readonly AttendanceBook $book,
         private readonly SchoolCalendar $calendar,
         private readonly Statuses $statuses,
+        private readonly Cards $cards,
+        private readonly CurrentSchool $context,
+        private readonly Features $features,
     ) {}
 
     /** The sections this person may see, for the class picker. */
@@ -112,6 +119,11 @@ final class SheetController extends Controller
         $session = $sheet->session;
         $photos = StoredFile::query()->whereIn('id', $sheet->students->pluck('photo_file_id')->filter())->pluck('ulid', 'id');
         $statusIds = AttendanceStatus::query()->pluck('ulid', 'id');
+        // Card codes let a teacher's phone scan students, also offline (QR is Basic and Pro).
+        $school = $this->context->get();
+        $codes = $sheet->closed === null && $sheet->locked === null && $school !== null && $this->features->enabled('attendance.qr', $school)
+            ? $this->cards->codesFor('student', array_values(array_map(intval(...), $sheet->students->pluck('id')->all())))
+            : collect();
 
         return [
             'mode' => $sheet->mode,
@@ -128,14 +140,15 @@ final class SheetController extends Controller
                 'starts_at' => $sheet->entry->period?->starts_at,
                 'ends_at' => $sheet->entry->period?->ends_at,
             ],
-            'taken' => $session === null ? null : [
+            // A list with only gate scans (version 0) is not taken yet: the scanned marks show below.
+            'taken' => $session === null || $session->version === 0 ? null : [
                 'version' => $session->version,
                 'at' => $session->created_at->toIso8601String(),
                 'changed_at' => $session->updated_at->toIso8601String(),
                 'counts' => $this->book->counts($session),
             ],
             'statuses' => $this->statuses->all()->where('is_active', true)->values()->map(fn (AttendanceStatus $s): array => StatusController::present($s))->all(),
-            'students' => $sheet->students->map(function (Student $student) use ($sheet, $photos, $statusIds): array {
+            'students' => $sheet->students->map(function (Student $student) use ($sheet, $photos, $statusIds, $codes): array {
                 $record = $sheet->records->get($student->id);
 
                 return [
@@ -144,6 +157,7 @@ final class SheetController extends Controller
                     'number' => $student->student_no,
                     'photo' => $student->photo_file_id === null ? null : $photos->get($student->photo_file_id),
                     'mark' => $record === null ? null : ['status' => $statusIds->get($record->status_id), 'note' => $record->note],
+                    'qr' => $codes->has($student->id) ? AttendanceCard::PREFIX.$codes->get($student->id) : null,
                 ];
             })->values()->all(),
         ];

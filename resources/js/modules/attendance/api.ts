@@ -18,6 +18,8 @@ export interface SheetStudent {
   number: string | null
   photo: string | null
   mark: { status: string; note: string | null } | null
+  /** The student's card (QR text), for scanning in class; null without QR. */
+  qr: string | null
 }
 
 export interface Sheet {
@@ -81,14 +83,84 @@ export const attendanceApi = {
       base_version: baseVersion,
     }),
   statuses: () =>
-    get<{ mode: 'daily' | 'period'; data: Status[] }>('/attendance/statuses'),
+    get<{
+      mode: 'daily' | 'period'
+      settings: AttendanceSettings
+      data: Status[]
+    }>('/attendance/statuses'),
   addStatus: (body: Omit<Status, 'id' | 'key' | 'is_active'>) =>
     post<Status>('/attendance/statuses', body),
   updateStatus: (id: string, body: Partial<Omit<Status, 'id' | 'key'>>) =>
     patch<Status>(`/attendance/statuses/${id}`, body),
   deleteStatus: (id: string) => del(`/attendance/statuses/${id}`),
-  setMode: (mode: 'daily' | 'period') =>
-    put<{ mode: string }>('/attendance/mode', { mode }),
+  updateSettings: (body: Partial<AttendanceSettings>) =>
+    put<AttendanceSettings>('/attendance/settings', body),
+  studentCards: (section: string) =>
+    get<{ section: { id: string; label: string }; data: Card[] }>(
+      `/attendance/cards?section=${section}`
+    ),
+  staffCards: () => get<{ data: Card[] }>('/attendance/cards/staff'),
+  renewCard: (type: 'student' | 'staff', id: string) =>
+    post<{ qr: string }>('/attendance/cards/renew', { type, id }),
+  scan: (code: string, scannedAt: string) =>
+    post<ScanResult>('/attendance/scan', { code, scanned_at: scannedAt }),
+  myCheckIn: () =>
+    get<{ self_allowed: boolean; today: CheckIn | null }>(
+      '/attendance/staff/me'
+    ),
+  checkIn: (action: 'in' | 'out') =>
+    post<{ result: string; today: CheckIn | null }>('/attendance/staff/me', {
+      action,
+    }),
+  staffDay: (date?: string) =>
+    get<{ date: string; open: boolean; data: StaffDayRow[] }>(
+      `/attendance/staff${date ? `?date=${date}` : ''}`
+    ),
+}
+
+export interface AttendanceSettings {
+  mode: 'daily' | 'period'
+  late_after: string | null
+  staff_self: boolean
+}
+
+export interface Card {
+  id: string
+  name: string | null
+  number?: string | null
+  qr: string
+}
+
+export interface ScanResult {
+  kind: 'student' | 'staff'
+  name: string | null
+  label: string | null
+  result:
+    | 'present'
+    | 'late'
+    | 'absent'
+    | 'excused'
+    | 'already'
+    | 'in'
+    | 'out'
+    | 'already_in'
+    | 'already_out'
+  status: string | null
+  time: string
+}
+
+export interface CheckIn {
+  in: string
+  out: string | null
+  method: string
+}
+
+export interface StaffDayRow {
+  id: string
+  name: string | null
+  in: string | null
+  out: string | null
+  method: string | null
 }
 
 /** Button colours of a mark (selected), readable in light and dark mode. */

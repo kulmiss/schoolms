@@ -53,6 +53,7 @@ import { Route as AuthenticatedTimetableIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedTodayIndexRouteImport } from './routes/_authenticated/today/index'
 import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/index'
 import { Route as AdminSchoolsIdRouteImport } from './routes/admin/schools/$id'
+import { Route as AuthenticatedAttendanceKioskIndexRouteImport } from './routes/_authenticated/attendance/kiosk/index'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -290,6 +291,12 @@ const AdminSchoolsIdRoute = AdminSchoolsIdRouteImport.update({
   path: '/schools/$id',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AuthenticatedAttendanceKioskIndexRoute =
+  AuthenticatedAttendanceKioskIndexRouteImport.update({
+    id: '/attendance/kiosk/',
+    path: '/attendance/kiosk/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
+  '/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesByTo {
   '/choose-school': typeof authChooseSchoolRoute
@@ -378,6 +386,7 @@ export interface FileRoutesByTo {
   '/timetable': typeof AuthenticatedTimetableIndexRoute
   '/today': typeof AuthenticatedTodayIndexRoute
   '/admin/schools': typeof AdminSchoolsIndexRoute
+  '/attendance/kiosk': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -425,6 +434,7 @@ export interface FileRoutesById {
   '/_authenticated/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/_authenticated/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
+  '/_authenticated/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -472,6 +482,7 @@ export interface FileRouteTypes {
     | '/timetable/'
     | '/today/'
     | '/admin/schools/'
+    | '/attendance/kiosk/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/choose-school'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/today'
     | '/admin/schools'
+    | '/attendance/kiosk'
   id:
     | '__root__'
     | '/_authenticated'
@@ -561,6 +573,7 @@ export interface FileRouteTypes {
     | '/_authenticated/timetable/'
     | '/_authenticated/today/'
     | '/admin/schools/'
+    | '/_authenticated/attendance/kiosk/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -887,6 +900,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSchoolsIdRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/_authenticated/attendance/kiosk/': {
+      id: '/_authenticated/attendance/kiosk/'
+      path: '/attendance/kiosk'
+      fullPath: '/attendance/kiosk/'
+      preLoaderRoute: typeof AuthenticatedAttendanceKioskIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -934,6 +954,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudentsIndexRoute: typeof AuthenticatedStudentsIndexRoute
   AuthenticatedTimetableIndexRoute: typeof AuthenticatedTimetableIndexRoute
   AuthenticatedTodayIndexRoute: typeof AuthenticatedTodayIndexRoute
+  AuthenticatedAttendanceKioskIndexRoute: typeof AuthenticatedAttendanceKioskIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -955,6 +976,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudentsIndexRoute: AuthenticatedStudentsIndexRoute,
   AuthenticatedTimetableIndexRoute: AuthenticatedTimetableIndexRoute,
   AuthenticatedTodayIndexRoute: AuthenticatedTodayIndexRoute,
+  AuthenticatedAttendanceKioskIndexRoute:
+    AuthenticatedAttendanceKioskIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

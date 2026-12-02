@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { get, NetworkError } from '@/lib/api'
 import { withDeviceCopy } from '@/lib/offline-copy'
-import { personalKey, useMe } from '@/lib/session'
+import { canDo, moduleOn, personalKey, useMe } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -15,6 +15,7 @@ import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
 import { type Kind } from './api'
 import { OutboxNotice } from './outbox-notice'
+import { MyCheckIn } from './staff'
 
 interface Taken {
   done: boolean
@@ -68,6 +69,8 @@ export function TodayPage() {
           description={data ? dates.day(data.date) : undefined}
         />
         <OutboxNotice />
+        {moduleOn(me, 'attendance.staff') &&
+          canDo(me, 'attendance.checkin') && <MyCheckIn />}
         {today.error instanceof NetworkError && (
           <Alert>
             <AlertDescription>

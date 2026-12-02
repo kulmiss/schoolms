@@ -143,7 +143,7 @@ final class TodayController extends Controller
      */
     private function taken(Collection $sessions, int $sectionId, int $slot): array
     {
-        $session = $sessions->first(fn (AttendanceSession $s): bool => $s->section_id === $sectionId && $s->slot === $slot);
+        $session = $sessions->first(fn (AttendanceSession $s): bool => $s->section_id === $sectionId && $s->slot === $slot && $s->version > 0);
 
         return ['done' => $session !== null, 'counts' => $session === null ? null : $this->book->counts($session)];
     }

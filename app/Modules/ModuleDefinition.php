@@ -18,7 +18,7 @@ final readonly class ModuleDefinition
      * @param  list<string>  $dependsOn
      * @param  list<string>  $defaultPlans
      * @param  array<string, list<string>>  $features  feature key => default plans
-     * @param  list<array{key: string, label: string, path: string, icon: string, permission: string|null, group: string}>  $menu
+     * @param  list<array{key: string, label: string, path: string, icon: string, permission: string|null, group: string, feature: string|null}>  $menu  feature: shown only while that feature of the module is ON
      * @param  array<string, string>  $permissions  permission key => label
      * @param  array<string, string>  $fields  protected field key => label
      * @param  bool  $core  core modules are always on (their features can still be switched)
@@ -87,7 +87,14 @@ final readonly class ModuleDefinition
                 'icon' => self::string($item, 'icon', $file),
                 'permission' => isset($item['permission']) ? self::string($item, 'permission', $file) : null,
                 'group' => isset($item['group']) ? self::string($item, 'group', $file) : 'school',
+                'feature' => isset($item['feature']) ? self::string($item, 'feature', $file) : null,
             ];
+
+            $feature = $menu[array_key_last($menu)]['feature'];
+
+            if ($feature !== null && ! isset($features[$feature])) {
+                throw new InvalidArgumentException("Menu item [{$item['key']}] in [$file] needs feature [$feature], which this module does not have.");
+            }
         }
 
         $permissions = self::labelled($data, 'permissions', $key, $file);

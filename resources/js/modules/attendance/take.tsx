@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCheck, StickyNote, WifiOff } from 'lucide-react'
+import { CheckCheck, QrCode, StickyNote, WifiOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError, get, NetworkError } from '@/lib/api'
@@ -11,6 +11,14 @@ import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -37,6 +45,7 @@ import {
   pendingFor,
   pendingSaves,
 } from './outbox'
+import { QrScanner } from './qr-scanner'
 
 interface DayLesson {
   id: string
@@ -273,6 +282,7 @@ function SheetEditor({
   const [marks, setMarks] = useState<Marks>(() => startingMarks(data, waiting))
   const [notes, setNotes] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
+  const [scanning, setScanning] = useState(false)
   // One id per save: sending the same save again (bad network) saves it once.
   const clientId = useRef<string>(waiting?.id ?? crypto.randomUUID())
 
@@ -420,14 +430,26 @@ function SheetEditor({
           {t('attendance.counts', kinds)}
         </p>
         {editable && present && (
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => allPresent(present.id)}
-          >
-            <CheckCheck />
-            {t('attendance.allPresent')}
-          </Button>
+          <div className='flex flex-wrap gap-2'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={() => allPresent(present.id)}
+            >
+              <CheckCheck />
+              {t('attendance.allPresent')}
+            </Button>
+            {data.students.some((st) => st.qr) && (
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => setScanning(true)}
+              >
+                <QrCode />
+                {t('attendance.scan.button')}
+              </Button>
+            )}
+          </div>
         )}
       </div>
       <ul className='divide-y rounded-md border'>
@@ -513,6 +535,34 @@ function SheetEditor({
           </Button>
         </div>
       )}
+      <Dialog open={scanning} onOpenChange={setScanning}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('attendance.scan.title')}</DialogTitle>
+            <DialogDescription>{t('attendance.scan.help')}</DialogDescription>
+          </DialogHeader>
+          {scanning && present && (
+            <QrScanner
+              onCode={(code) => {
+                const student = data.students.find((st) => st.qr === code)
+                if (!student) {
+                  toast.error(t('attendance.scan.notInClass'))
+                  return
+                }
+                change(student.id, { status: present.id })
+                toast.success(
+                  t('attendance.scan.marked', { name: student.name })
+                )
+              }}
+            />
+          )}
+          <DialogFooter>
+            <Button onClick={() => setScanning(false)}>
+              {t('attendance.scan.done')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

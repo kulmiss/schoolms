@@ -162,6 +162,8 @@ final class AttendanceBook
                 $session = AttendanceSession::query()->where('section_id', $section->id)->where('on_date', $date)
                     ->where('slot', $this->slot($entry))->lockForUpdate()->first();
                 $isNew = $session === null;
+                // A list made by gate scans only is "taken" the first time the teacher saves it.
+                $firstSave = $isNew || $session->version === 0;
 
                 if (! $isNew && $baseVersion !== null && $baseVersion !== $session->version) {
                     throw new ConflictHttpException((string) __('Someone changed this list after you opened it. Reload the page to see it.'));
@@ -209,17 +211,18 @@ final class AttendanceBook
                 $touched = AttendanceRecord::query()->where('attendance_session_id', $session->id)
                     ->whereNotIn('student_id', $students->pluck('id'))->delete() > 0 || $touched;
 
-                if (! $isNew && ! $touched) {
+                if (! $firstSave && ! $touched) {
                     return $session;
                 }
 
                 if (! $isNew) {
-                    $this->activity->quietly(fn () => $session->update(['updated_by' => $membership?->id, 'version' => $session->version + 1]));
+                    $this->activity->quietly(fn () => $session->update(['updated_by' => $membership?->id, 'version' => $session->version + 1]
+                        + ($session->version === 0 ? ['taken_by' => $membership?->id] : [])));
                 }
 
                 $counts = $this->counts($session);
-                $this->activity->record($isNew ? 'attendance.taken' : 'attendance.changed', ['type' => 'attendance', 'id' => $session->ulid, 'label' => $session->activityLabel()],
-                    $isNew ? array_map(fn (int $n): array => ['new' => $n], $counts) : ['marks_changed' => ['new' => $changed]]);
+                $this->activity->record($firstSave ? 'attendance.taken' : 'attendance.changed', ['type' => 'attendance', 'id' => $session->ulid, 'label' => $session->activityLabel()],
+                    $firstSave ? array_map(fn (int $n): array => ['new' => $n], $counts) : ['marks_changed' => ['new' => $changed]]);
 
                 return $session;
             });

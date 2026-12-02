@@ -32,6 +32,7 @@ final class StatusController extends Controller
     {
         return response()->json([
             'mode' => $this->settings->get('attendance.mode'),
+            'settings' => $this->currentSettings(),
             'data' => $this->statuses->all()->map(fn (AttendanceStatus $s): array => self::present($s))->values()->all(),
         ]);
     }
@@ -73,18 +74,41 @@ final class StatusController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function mode(Request $request): JsonResponse
+    /** Attendance mode, the time after which a gate scan is "late", and staff self check-in. */
+    public function settings(Request $request): JsonResponse
     {
-        $mode = (string) $request->validate(['mode' => ['required', 'string', 'in:daily,period']])['mode'];
+        $data = $request->validate([
+            'mode' => ['sometimes', 'string', 'in:daily,period'],
+            'late_after' => ['sometimes', 'nullable', 'date_format:H:i'],
+            'staff_self' => ['sometimes', 'boolean'],
+        ]);
         $school = $this->context->get();
 
-        if ($mode === 'period' && ($school === null || ! $this->features->enabled('timetable', $school))) {
+        if (($data['mode'] ?? null) === 'period' && ($school === null || ! $this->features->enabled('timetable', $school))) {
             throw ValidationException::withMessages(['mode' => __('Attendance per lesson needs the timetable. Turn the timetable on first.')]);
         }
 
-        $this->settings->update(['attendance.mode' => $mode]);
+        $values = [];
 
-        return response()->json(['mode' => $mode]);
+        foreach ($data as $key => $value) {
+            $values["attendance.$key"] = $value;
+        }
+
+        $this->settings->update($values);
+
+        return response()->json($this->currentSettings());
+    }
+
+    /**
+     * @return array{mode: mixed, late_after: mixed, staff_self: bool}
+     */
+    private function currentSettings(): array
+    {
+        return [
+            'mode' => $this->settings->get('attendance.mode'),
+            'late_after' => $this->settings->get('attendance.late_after'),
+            'staff_self' => $this->settings->bool('attendance.staff_self'),
+        ];
     }
 
     /**

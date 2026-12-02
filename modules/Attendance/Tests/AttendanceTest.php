@@ -335,7 +335,7 @@ final class AttendanceTest extends TestCase
         $first = $lesson($p1, $this->otherTeacher);
         $second = $lesson($p2, $this->otherTeacher);
 
-        $this->putJson('/api/v1/attendance/mode', ['mode' => 'period'])->assertOk();
+        $this->putJson('/api/v1/attendance/settings', ['mode' => 'period'])->assertOk();
         $this->sheet(self::TODAY)->assertJsonPath('closed', 'wrong_mode');
         $this->sheet(self::TODAY, $first)->assertJsonPath('closed', null)->assertJsonPath('lesson.subject', 'Mathematics');
         $this->sheet(self::YESTERDAY, $first)->assertJsonPath('closed', 'wrong_lesson'); // Monday: not this lesson's day
@@ -369,11 +369,11 @@ final class AttendanceTest extends TestCase
     public function test_per_lesson_needs_the_timetable(): void
     {
         app(Features::class)->set(SwitchScope::SchoolPreference, $this->school->id, 'timetable', false);
-        $this->putJson('/api/v1/attendance/mode', ['mode' => 'period'])->assertJsonValidationErrors('mode');
+        $this->putJson('/api/v1/attendance/settings', ['mode' => 'period'])->assertJsonValidationErrors('mode');
 
         // Chosen while the timetable was on, then the timetable is turned off: back to daily.
         app(Features::class)->set(SwitchScope::SchoolPreference, $this->school->id, 'timetable', true);
-        $this->putJson('/api/v1/attendance/mode', ['mode' => 'period'])->assertOk();
+        $this->putJson('/api/v1/attendance/settings', ['mode' => 'period'])->assertOk();
         app(Features::class)->set(SwitchScope::SchoolPreference, $this->school->id, 'timetable', false);
         $this->sheet(self::TODAY)->assertJsonPath('mode', 'daily')->assertJsonPath('closed', null);
     }

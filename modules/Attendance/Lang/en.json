@@ -5,5 +5,6 @@
     "Present": "Present",
     "Absent": "Absent",
     "Late": "Late",
-    "Excused": "Excused"
+    "Excused": "Excused",
+    "permissions.attendance_checkin": "Check in and out (staff attendance)"
 }

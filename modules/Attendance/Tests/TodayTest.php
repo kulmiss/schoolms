@@ -112,7 +112,7 @@ final class TodayTest extends TestCase
         // Halima's own 09:20 lesson does not take place, so she is free to cover Peter's.
         $this->putJson('/api/v1/timetable/substitutions', ['lesson' => $cancelled, 'date' => self::TODAY, 'substitute' => null])->assertSuccessful();
         $this->putJson('/api/v1/timetable/substitutions', ['lesson' => $petersLesson, 'date' => self::TODAY, 'substitute' => $this->membership($this->halima)])->assertSuccessful();
-        $this->putJson('/api/v1/attendance/mode', ['mode' => 'period'])->assertOk();
+        $this->putJson('/api/v1/attendance/settings', ['mode' => 'period'])->assertOk();
 
         $this->switchTo($this->halima)->fromApp();
         $lessons = $this->getJson('/api/v1/attendance/today')->assertOk()->assertJsonPath('classes', [])->json('lessons');

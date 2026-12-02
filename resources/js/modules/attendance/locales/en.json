@@ -5,7 +5,9 @@
     "description": "Take attendance for a class, or for a lesson.",
     "tabs": {
       "take": "Take attendance",
-      "marks": "Marks and settings"
+      "marks": "Marks and settings",
+      "cards": "QR cards",
+      "staff": "Staff"
     },
     "class": "Class",
     "date": "Day",
@@ -115,6 +117,80 @@
       "failed_other": "{{count}} lists were not taken by the school. Open them to see why.",
       "sendNow": "Send now",
       "noCopy": "No internet, and this page has no copy on this phone yet. Open it once while online."
+    },
+    "scan": {
+      "button": "Scan cards",
+      "title": "Scan student cards",
+      "help": "Hold each card in front of the camera. Scanned students are marked present. Save when done.",
+      "camera": "Camera",
+      "noCamera": "This device has no camera the app can use.",
+      "cameraBlocked": "The camera is blocked. Allow the camera for this site, then try again.",
+      "marked": "{{name}}: present",
+      "notInClass": "This card is not for a student in this list.",
+      "done": "Done"
+    },
+    "kiosk": {
+      "menu": "Gate kiosk",
+      "title": "Gate kiosk",
+      "help": "Leave this page open at the gate. Students and staff show their card to the camera.",
+      "typed": "Card code (for a card reader)",
+      "typedHelp": "A USB card reader types here by itself.",
+      "result": {
+        "present": "Present",
+        "late": "Late",
+        "excused": "Present",
+        "absent": "Present",
+        "already": "Already here today ({{status}})",
+        "in": "Checked in",
+        "out": "Checked out",
+        "already_in": "Already checked in",
+        "already_out": "Already checked out"
+      },
+      "waiting_one": "{{count}} scan is waiting to be sent.",
+      "waiting_other": "{{count}} scans are waiting to be sent.",
+      "keptOffline": "No internet: scan kept on this device.",
+      "ready": "Ready to scan"
+    },
+    "cards": {
+      "class": "Class",
+      "print": "Print",
+      "renew": "New code for {{name}}",
+      "renewed": "New code made. The old card no longer works.",
+      "help": "Print these cards for the gate and for teachers. The code has no personal data. If a card is lost, make a new code.",
+      "students": "Students",
+      "staff": "Staff"
+    },
+    "settingsCard": {
+      "title": "Gate and staff",
+      "lateAfter": "Late after (gate scans)",
+      "lateHelp": "A student scanned after this time is marked late. Empty = never late.",
+      "staffSelf": "Staff may check in from their own phone",
+      "staffSelfHelp": "Off = staff check in with their card at the gate only.",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "checkin": {
+      "title": "My check-in",
+      "in": "Check in",
+      "out": "Check out",
+      "inAt": "In at {{time}}",
+      "outAt": "Out at {{time}}",
+      "notYet": "Not checked in today.",
+      "gateOnly": "Your school checks staff in at the gate with your card."
+    },
+    "staffDay": {
+      "title": "Staff today",
+      "name": "Name",
+      "in": "In",
+      "out": "Out",
+      "how": "How",
+      "notSeen": "Not seen",
+      "closed": "The school is closed on this day.",
+      "method": {
+        "self": "Own phone",
+        "gate": "Gate",
+        "office": "Office"
+      }
     }
   },
   "activity": {

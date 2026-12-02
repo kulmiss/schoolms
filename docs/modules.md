@@ -50,7 +50,7 @@ Names: `LessonPlans` → key `lesson_plans`, address `/lesson-plans`, table `les
 | `fields` | Protected fields (hidden / view / edit per role), e.g. `students.medical`. |
 | `role_defaults` | Prebuilt role → rights it gets. Given **once** per school; the school may change them later. |
 | `field_defaults` | Prebuilt role → field → `hidden`, `view` or `edit`. |
-| `menu` | Menu items: `label` (screen text key), `path`, `icon`, `permission`, `group`. |
+| `menu` | Menu items: `label` (screen text key), `path`, `icon`, `permission`, `group`, and optional `feature` (shown only while that feature is ON). |
 
 Icons: `book`, `box`, `calendar`, `check`, `clock`, `import`, `graduation`, `id`, `layers`,
 `qr`, `settings`, `today`, `users`, `family` (unknown names show a box).
