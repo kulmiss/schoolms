@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { ArrowLeft, MoreHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError, del, post, put } from '@/lib/api'
-import { useCan } from '@/lib/session'
+import { studentTabsFor } from '@/lib/extensions'
+import { useCan, useMe } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -69,6 +70,7 @@ function Profile({ student }: { student: Student }) {
   const { t } = useTranslation()
   const { day } = useDates()
   const canManage = useCan()('students.manage')
+  const extraTabs = studentTabsFor(useMe())
   const client = useQueryClient()
   const navigate = useNavigate()
   const today = useToday()
@@ -175,6 +177,11 @@ function Profile({ student }: { student: Student }) {
               {t('students.tabs.documents')}
             </TabsTrigger>
           )}
+          {extraTabs.map((tab) => (
+            <TabsTrigger key={tab.key} value={tab.key}>
+              {t(tab.label)}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         <TabsContent value='details' className='flex flex-col gap-4'>
@@ -303,6 +310,19 @@ function Profile({ student }: { student: Student }) {
         <TabsContent value='family'>
           <Family student={student} canManage={canManage} onChanged={refresh} />
         </TabsContent>
+
+        {/* Tabs other modules add (for example attendance). */}
+        {extraTabs.map((tab) => (
+          <TabsContent key={tab.key} value={tab.key}>
+            <Suspense
+              fallback={
+                <p className='text-muted-foreground'>{t('app.loading')}</p>
+              }
+            >
+              <tab.component id={student.id} />
+            </Suspense>
+          </TabsContent>
+        ))}
       </Tabs>
 
       <EntityDialog

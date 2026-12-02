@@ -112,10 +112,80 @@ export const attendanceApi = {
     post<{ result: string; today: CheckIn | null }>('/attendance/staff/me', {
       action,
     }),
+  month: (section: string, from: string, to: string) =>
+    get<MonthReport>(
+      `/attendance/month?section=${section}&from=${from}&to=${to}`
+    ),
+  monthCsvPath: (section: string, from: string, to: string) =>
+    `/attendance/month.csv?section=${section}&from=${from}&to=${to}`,
+  student: (id: string, year?: string) =>
+    get<StudentReport>(
+      `/attendance/students/${id}${year ? `?year=${year}` : ''}`
+    ),
+  day: (date?: string) =>
+    get<{
+      date: string
+      mode: 'daily' | 'period'
+      open: boolean
+      data: DayRow[]
+    }>(`/attendance/day${date ? `?date=${date}` : ''}`),
   staffDay: (date?: string) =>
     get<{ date: string; open: boolean; data: StaffDayRow[] }>(
       `/attendance/staff${date ? `?date=${date}` : ''}`
     ),
+}
+
+export interface Totals {
+  present: number
+  absent: number
+  late: number
+  excused: number
+  days: number
+  /** % of counted days present or late (excused days are not counted); null = no days. */
+  rate: number | null
+}
+
+export type Cell = { kind: Kind; code: string; color: string } | 'out' | null
+
+export interface MonthReport {
+  section: { id: string; label: string }
+  from: string
+  to: string
+  days: string[]
+  students: {
+    id: string
+    name: string
+    number: string | null
+    cells: Record<string, Cell>
+    totals: Totals
+  }[]
+  day_totals: Record<string, Record<Kind, number>>
+}
+
+export interface StudentReport {
+  years: { id: string; name: string }[]
+  report: {
+    year: { id: string; name: string }
+    totals: Totals
+    terms: { name: string; totals: Totals }[]
+    days: {
+      date: string
+      kind: Kind
+      name: string
+      code: string
+      color: string
+      note: string | null
+    }[]
+  } | null
+}
+
+export interface DayRow {
+  section: { id: string; label: string }
+  class_teacher: string | null
+  open: boolean
+  taken: boolean | null
+  counts: Record<Kind, number> | null
+  lessons: { planned: number; taken: number } | null
 }
 
 export interface AttendanceSettings {

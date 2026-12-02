@@ -49,7 +49,8 @@ type Editing =
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
   const school = useSchoolFormat()
-  const { day: formatDay } = useDates()
+  const dates = useDates()
+  const formatDay = dates.day
   const can = useCan()
   const canManage = can('calendar.manage')
   const client = useQueryClient()
@@ -86,16 +87,7 @@ export function CalendarPage() {
   const covers = (x: { starts_on: string; ends_on: string }, iso: string) =>
     x.starts_on <= iso && x.ends_on >= iso
 
-  const monthNames =
-    school.calendar === 'ethiopian'
-      ? (t('ethiopian.months', { returnObjects: true }) as string[])
-      : Array.from({ length: 12 }, (_, i) =>
-          new Intl.DateTimeFormat(i18n.language, {
-            month: 'long',
-            timeZone: 'UTC',
-          }).format(new Date(Date.UTC(2026, i, 15)))
-        )
-  const title = `${monthNames[month.month - 1] ?? ''} ${month.year}${school.calendar === 'ethiopian' ? ` ${t('dates.ec')}` : ''}`
+  const title = dates.month(month)
   const weekdays = Array.from({ length: 7 }, (_, i) => {
     const wd = (school.week_start + i) % 7
     // 4 Jan 2026 was a Sunday.

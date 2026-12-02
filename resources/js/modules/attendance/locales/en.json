@@ -7,7 +7,8 @@
       "take": "Take attendance",
       "marks": "Marks and settings",
       "cards": "QR cards",
-      "staff": "Staff"
+      "staff": "Staff",
+      "reports": "Reports"
     },
     "class": "Class",
     "date": "Day",
@@ -191,6 +192,31 @@
         "gate": "Gate",
         "office": "Office"
       }
+    },
+    "student": {
+      "tab": "Attendance"
+    },
+    "report": {
+      "monthTitle": "Class month",
+      "dayTitle": "The school today",
+      "year": "School year",
+      "student": "Student",
+      "previous": "Previous month",
+      "next": "Next month",
+      "csv": "Download (Excel)",
+      "noSchoolDays": "No school days in this month yet.",
+      "notInClass": "Not in this class",
+      "notTaken": "Not taken",
+      "rate": "{{rate}}% attendance",
+      "noDays": "No days yet",
+      "rateHelp": "Attendance % = present and late days out of all present, late and absent days. Excused days do not count against the student.",
+      "missed": "Days not present",
+      "noneMissed": "Present every day.",
+      "nothing": "No attendance yet.",
+      "classTeacher": "Class teacher",
+      "state": "Attendance",
+      "closedBranch": "Closed (holiday)",
+      "lessons": "{{taken}} of {{planned}} lessons taken"
     }
   },
   "activity": {

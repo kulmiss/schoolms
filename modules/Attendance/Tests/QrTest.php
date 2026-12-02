@@ -107,6 +107,9 @@ final class QrTest extends TestCase
         $this->assertSame([$statuses['present'], $statuses['late']], array_column(array_column($sheet->json('students'), 'mark'), 'status'));
         $this->assertSame([$cards['Amina'], $cards['Brian']], array_column($sheet->json('students'), 'qr'));
         $this->getJson('/api/v1/attendance/today')->assertJsonPath('classes.0.taken.done', false);
+        // Scans alone are not a taken list: reports do not count them yet.
+        $this->getJson("/api/v1/attendance/month?section=$this->section&from=".self::TODAY.'&to='.self::TODAY)
+            ->assertJsonPath('students.0.cells.'.self::TODAY, null)->assertJsonPath('students.0.totals.days', 0);
 
         $this->putJson('/api/v1/attendance/sheet', ['section' => $this->section, 'date' => self::TODAY, 'base_version' => 0, 'marks' => [
             ['student' => $this->students['Amina'], 'status' => $statuses['present']],

@@ -8,6 +8,7 @@ import { PageTitle } from '@/components/layout/page-title'
 import { AttendanceCards } from './cards'
 import { AttendanceMarks } from './marks'
 import { OutboxNotice } from './outbox-notice'
+import { AttendanceReports } from './reports'
 import { StaffDay } from './staff'
 import { TakeAttendance } from './take'
 
@@ -28,46 +29,50 @@ export function AttendancePage() {
           description={t('attendance.description')}
         />
         <OutboxNotice />
-        {canManage ? (
-          <Tabs defaultValue='take' className='gap-4'>
-            <TabsList className='max-w-full justify-start overflow-x-auto'>
-              <TabsTrigger value='take'>
-                {t('attendance.tabs.take')}
-              </TabsTrigger>
+        <Tabs defaultValue='take' className='gap-4'>
+          <TabsList className='max-w-full justify-start overflow-x-auto'>
+            <TabsTrigger value='take'>{t('attendance.tabs.take')}</TabsTrigger>
+            <TabsTrigger value='reports'>
+              {t('attendance.tabs.reports')}
+            </TabsTrigger>
+            {canManage && (
               <TabsTrigger value='marks'>
                 {t('attendance.tabs.marks')}
               </TabsTrigger>
-              {qr && (
-                <TabsTrigger value='cards'>
-                  {t('attendance.tabs.cards')}
-                </TabsTrigger>
-              )}
-              {staff && (
-                <TabsTrigger value='staff'>
-                  {t('attendance.tabs.staff')}
-                </TabsTrigger>
-              )}
-            </TabsList>
-            <TabsContent value='take'>
-              <TakeAttendance initial={initial} />
-            </TabsContent>
+            )}
+            {qr && (
+              <TabsTrigger value='cards'>
+                {t('attendance.tabs.cards')}
+              </TabsTrigger>
+            )}
+            {staff && (
+              <TabsTrigger value='staff'>
+                {t('attendance.tabs.staff')}
+              </TabsTrigger>
+            )}
+          </TabsList>
+          <TabsContent value='take'>
+            <TakeAttendance initial={initial} />
+          </TabsContent>
+          <TabsContent value='reports'>
+            <AttendanceReports />
+          </TabsContent>
+          {canManage && (
             <TabsContent value='marks'>
               <AttendanceMarks />
             </TabsContent>
-            {qr && (
-              <TabsContent value='cards'>
-                <AttendanceCards />
-              </TabsContent>
-            )}
-            {staff && (
-              <TabsContent value='staff'>
-                <StaffDay />
-              </TabsContent>
-            )}
-          </Tabs>
-        ) : (
-          <TakeAttendance initial={initial} />
-        )}
+          )}
+          {qr && (
+            <TabsContent value='cards'>
+              <AttendanceCards />
+            </TabsContent>
+          )}
+          {staff && (
+            <TabsContent value='staff'>
+              <StaffDay />
+            </TabsContent>
+          )}
+        </Tabs>
       </Main>
     </>
   )
