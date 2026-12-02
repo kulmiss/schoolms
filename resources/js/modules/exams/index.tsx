@@ -13,6 +13,7 @@ import { ChangesTab } from './changes'
 import { ExamsList } from './exams-list'
 import { Grading } from './grading'
 import { MarksTab } from './marks'
+import { PromotionTab } from './promotion'
 import { ReportCardsTab } from './report-cards'
 import { ResultsTab } from './results'
 import { ExamSetup } from './setup'
@@ -67,6 +68,11 @@ export function ExamsPage() {
               <TabsTrigger value='grading'>
                 {t('exams.tabs.grading')}
               </TabsTrigger>
+              {can('exams.promote') && (
+                <TabsTrigger value='promotion'>
+                  {t('exams.tabs.promotion')}
+                </TabsTrigger>
+              )}
               <TabsTrigger value='setup'>{t('exams.tabs.setup')}</TabsTrigger>
             </TabsList>
             {enter && (
@@ -91,6 +97,11 @@ export function ExamsPage() {
             <TabsContent value='grading'>
               <Grading setup={setup.data} />
             </TabsContent>
+            {can('exams.promote') && (
+              <TabsContent value='promotion'>
+                <PromotionTab setup={setup.data} />
+              </TabsContent>
+            )}
             <TabsContent value='setup'>
               <ExamSetup setup={setup.data} />
             </TabsContent>

@@ -207,3 +207,27 @@ test('the school logo and colour are set in School settings', async ({
   await fitsScreen(page)
   expect(consoleErrors).toEqual([])
 })
+
+test('move up: the office sees the rules', async ({ page, consoleErrors }) => {
+  await signIn(page, 'demo.owner')
+  await go(page, '/exams')
+  await page.getByRole('tab', { name: 'Move up' }).click()
+  await expect(page.getByText(/Rules: average at least 50%/)).toBeVisible()
+  await expect(
+    page.getByRole('checkbox', { name: 'Mathematics' })
+  ).toBeVisible()
+  // The demo has no next year yet: the office is told to add it first.
+  await expect(
+    page.getByText('Add the next school year first (Classes & years).')
+  ).toBeVisible()
+  await fitsScreen(page)
+  expect(consoleErrors).toEqual([])
+})
+
+test('move up: teachers have no tab', async ({ page, consoleErrors }) => {
+  await signIn(page, 'demo.teacher1')
+  await go(page, '/exams')
+  await expect(page.getByRole('tab', { name: 'Enter marks' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Move up' })).toHaveCount(0)
+  expect(consoleErrors).toEqual([])
+})

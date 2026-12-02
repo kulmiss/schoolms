@@ -3,5 +3,6 @@
     "permissions.exams_manage": "Set up exams and grading",
     "recycle.types.exam": "Exams",
     "permissions.exams_enter": "Enter marks for the subjects they teach",
-    "permissions.exams_publish": "Publish results and approve mark changes"
+    "permissions.exams_publish": "Publish results and approve mark changes",
+    "permissions.exams_promote": "Move students up to the next year"
 }

@@ -48,6 +48,59 @@ export interface PassRules {
   show_rank: boolean
   report_template: 'classic' | 'modern' | 'compact'
   paper: 'A4' | 'Letter'
+  /** Subjects a student must pass to move up. */
+  must_pass: string[]
+}
+
+export type PromotionDecision = 'promote' | 'repeat' | 'finish' | 'leave'
+
+export interface PromotionItem {
+  id: string
+  student: {
+    id: string | null
+    name: string
+    student_no: string | null
+    status: string | null
+  }
+  from_section: { id: string | null; label: string }
+  average: number | null
+  failed: number
+  reason: string | null
+  suggestion: Exclude<PromotionDecision, 'leave'>
+  decision: PromotionDecision
+  to_section: { id: string; label: string } | null
+  defaults: { promote: string | null; repeat: string | null }
+}
+
+export interface Promotion {
+  from: { id: string; name: string; archived: boolean; current: boolean }
+  years: { id: string; name: string; current: boolean }[]
+  sections: {
+    id: string
+    label: string
+    class: string | null
+    capacity: number | null
+  }[]
+  subjects: { id: string; name: string }[]
+  rules: { pass_mark: number; max_failed: number | null; must_pass: string[] }
+  unpublished_exams: number
+  run: {
+    id: string
+    status: 'draft' | 'done'
+    to: { id: string; name: string; current: boolean; archived: boolean } | null
+    done_at: string | null
+    items: PromotionItem[]
+    fill: {
+      section: string
+      label: string
+      planned: number
+      capacity: number | null
+    }[]
+  } | null
+  counts?: Record<
+    'promoted' | 'repeating' | 'finished' | 'left' | 'skipped',
+    number
+  >
 }
 
 export interface ReportCardList {
@@ -351,6 +404,21 @@ export const examsApi = {
   ) => patch(`/exams/report-cards/${id}`, body),
   cardPdfPath: (p: CardPeriod, card?: string) =>
     `/exams/report-cards/pdf?${cardQuery(card ? ({ ...p, card } as CardPeriod) : p)}`,
+  promotion: (from: string) => get<Promotion>(`/exams/promotion?from=${from}`),
+  startPromotion: (from: string, to: string) =>
+    post<Promotion>('/exams/promotion', { from, to }),
+  decidePromotion: (
+    run: string,
+    items: string[],
+    decision: PromotionDecision,
+    section: string | null
+  ) =>
+    patch<Promotion>(`/exams/promotion/${run}`, { items, decision, section }),
+  applyPromotion: (run: string) =>
+    post<Promotion>(`/exams/promotion/${run}/apply`),
+  dropPromotion: (run: string) => del(`/exams/promotion/${run}`),
+  makeCurrent: (year: string) => post(`/academic/years/${year}/current`),
+  archiveYear: (year: string) => post(`/academic/years/${year}/archive`),
   results: (section: string, by: { term: string } | { exam: string }) =>
     get<Results>(
       `/exams/results?section=${section}&${'term' in by ? `term=${by.term}` : `exam=${by.exam}`}`

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Exams\Http\Controllers\ChangeRequestController;
 use Modules\Exams\Http\Controllers\ExamController;
 use Modules\Exams\Http\Controllers\MarkController;
+use Modules\Exams\Http\Controllers\PromotionController;
 use Modules\Exams\Http\Controllers\ReportCardController;
 use Modules\Exams\Http\Controllers\SetupController;
 
@@ -39,6 +40,15 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
         Route::post('/change-requests/{change}/refuse', [ChangeRequestController::class, 'refuse'])->name('changes.refuse');
         Route::post('/{exam}/publish', [ExamController::class, 'publish'])->name('publish');
         Route::get('/{exam}/missing', [ExamController::class, 'missing'])->name('missing');
+    });
+
+    // The whole-school check is inside (a branch-only right is not enough).
+    Route::middleware('can:exams.promote')->group(function (): void {
+        Route::get('/promotion', [PromotionController::class, 'show'])->name('promotion.show');
+        Route::post('/promotion', [PromotionController::class, 'store'])->name('promotion.store');
+        Route::patch('/promotion/{run}', [PromotionController::class, 'decide'])->name('promotion.decide');
+        Route::post('/promotion/{run}/apply', [PromotionController::class, 'apply'])->name('promotion.apply');
+        Route::delete('/promotion/{run}', [PromotionController::class, 'destroy'])->name('promotion.destroy');
     });
 
     Route::middleware('can:exams.manage')->group(function (): void {

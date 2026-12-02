@@ -16,6 +16,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Academic\Models\Section;
+use Modules\Academic\Models\Subject;
 use Modules\Academic\Models\Term;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Grading;
@@ -85,11 +86,17 @@ final class SetupController extends Controller
             'show_rank' => ['sometimes', 'boolean'],
             'report_template' => ['sometimes', 'string', Rule::in(ReportCardController::TEMPLATES)],
             'paper' => ['sometimes', 'string', Rule::in(['A4', 'Letter'])],
+            'must_pass' => ['sometimes', 'array', 'max:30'],
+            'must_pass.*' => ['string', 'distinct', Rule::exists('subjects', 'ulid')->where('school_id', $this->schoolId())->whereNull('deleted_at')],
         ]);
         $values = [];
 
         foreach ($data as $key => $value) {
-            $values["exams.$key"] = $key === 'pass_mark' ? round((float) $value, 2) : $value;
+            $values["exams.$key"] = match ($key) {
+                'pass_mark' => round((float) $value, 2),
+                'must_pass' => array_values($value),
+                default => $value,
+            };
         }
 
         $this->settings->update($values);
@@ -264,6 +271,9 @@ final class SetupController extends Controller
     private function currentSettings(): array
     {
         $max = $this->settings->get('exams.max_failed_subjects');
+        $must = $this->settings->get('exams.must_pass');
+        // Only subjects that still exist (a deleted subject simply stops counting).
+        $mustPass = is_array($must) ? Subject::query()->whereIn('ulid', $must)->orderBy('name')->pluck('ulid')->all() : [];
 
         return [
             'pass_mark' => (float) $this->settings->get('exams.pass_mark'),
@@ -271,6 +281,7 @@ final class SetupController extends Controller
             'show_rank' => $this->settings->bool('exams.show_rank'),
             'report_template' => (string) $this->settings->get('exams.report_template'),
             'paper' => (string) $this->settings->get('exams.paper'),
+            'must_pass' => $mustPass,
         ];
     }
 

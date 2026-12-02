@@ -23,3 +23,6 @@ None.
 - Marks (Phase 4 step 2): a mark sheet = one subject of one exam for one section, saved whole with a version (offline-safe, like attendance). Every applied save id is kept, so a re-sent save is never an error.
 - Results are worked out from the marks each time (never stored), so they can never be out of date. Positions: equal averages share a place (1, 2, 2, 4).
 - Teachers enter the subjects they are assigned (teacher scopes); the exams office enters all, also after an exam is closed. Demo: exams stay open for 30 days after they end.
+- Promotion ladder (Phase 4 step 5): KG → primary → secondary are one ladder; each centre level (tuition, language, computer, skills) is its own ladder. Order: level, then the class's sort number, then the name read naturally ("Grade 2" before "Grade 10"). The new section is the one with the same name in the next class, else its first section.
+- "Must pass" subjects are a school setting (`exams.must_pass`); a deleted subject simply stops counting.
+- Promotion suggestions use all marks of the year, also from exams not yet published; the screen warns how many exams are not published.

@@ -10,7 +10,8 @@
       "grading": "Grading",
       "setup": "Setup",
       "changes": "Mark changes",
-      "cards": "Report cards"
+      "cards": "Report cards",
+      "promotion": "Move up"
     },
     "year": "School year",
     "term": "Term",
@@ -239,6 +240,52 @@
         "reopen": "Cards open for changes.",
         "publish": "Cards published."
       }
+    },
+    "promotion": {
+      "help": "At the end of the year: 1. Prepare the list (a suggestion for every student from the year results). 2. Check it and change what you need. 3. Save: everyone goes to the new year. 4. Make the new year current.",
+      "from": "Move students from",
+      "to": "Into the year",
+      "rules": "Rules: average at least {{pass}}% and failed subjects at most {{max}}. You can change these in Setup.",
+      "anyFailed": "any number",
+      "mustPass": "Subjects a student must pass to move up",
+      "unpublished_one": "{{count}} exam of this year is not published yet. Its marks may still change.",
+      "unpublished_other": "{{count}} exams of this year are not published yet. Their marks may still change.",
+      "noNextYear": "Add the next school year first (Classes & years).",
+      "start": "Prepare the list",
+      "find": "Find a student",
+      "forPicked_one": "{{count}} picked:",
+      "forPicked_other": "{{count}} picked:",
+      "pickAll": "Pick everyone in this list",
+      "student": "Student",
+      "average": "Year average",
+      "failed": "Failed",
+      "suggestion": "Suggested",
+      "decisionLabel": "Decision",
+      "decisionFor": "Decision for {{name}}",
+      "sectionFor": "New section for {{name}}",
+      "newSection": "New section",
+      "chooseSection": "Choose a section",
+      "changed": "changed",
+      "noNextClass": "This is the last class. Choose \"Finish school\" or pick a section by hand.",
+      "decision": {
+        "promote": "Move up",
+        "repeat": "Repeat",
+        "finish": "Finish school",
+        "leave": "Leaves"
+      },
+      "fill": "New sections (students / room)",
+      "tooFull": "Some sections have too many students. Move some students or raise the room size first.",
+      "save": "Save and move everyone",
+      "saveHelp": "Into {{to}}: {{promote}} move up, {{repeat}} repeat, {{finish}} finish school (become alumni), {{leave}} leave. This cannot be undone in one click.",
+      "saved": "Done. The students are in the new year.",
+      "again": "Start again",
+      "againHelp": "Throw this list away, with all your changes? You can prepare a new one (for example after fixing marks).",
+      "done": "The students of {{from}} were moved to {{to}}.",
+      "next": "Next steps:",
+      "makeCurrent": "Make {{year}} the current year",
+      "madeCurrent": "{{year}} is now the current year.",
+      "archive": "Archive {{year}} (read-only)",
+      "archived": "{{year}} is archived."
     }
   },
   "recycle": {
@@ -253,15 +300,25 @@
         "change_approved": "Approved a mark change: {{label}}",
         "big_change": "Approved a BIG mark change: {{label}}",
         "change_refused": "Refused a mark change: {{label}}"
+      },
+      "promotion": {
+        "started": "Prepared the move-up list: {{label}}",
+        "done": "Moved students up: {{label}}"
       }
     },
     "things": {
       "mark_sheet": "mark sheet",
-      "mark_change": "mark change"
+      "mark_change": "mark change",
+      "promotion": "move-up list"
     },
     "fields": {
       "mark": "Mark",
-      "reason": "Reason"
+      "reason": "Reason",
+      "promoted": "Moved up",
+      "repeating": "Repeating",
+      "finished": "Finished school",
+      "left": "Left",
+      "skipped": "Skipped"
     }
   }
 }
