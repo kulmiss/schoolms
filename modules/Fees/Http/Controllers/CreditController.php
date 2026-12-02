@@ -47,7 +47,7 @@ final class CreditController extends Controller
         $refunds = Refund::query()->whereIn('status', ['waiting', 'approved'])->whereIn('student_id', $visible)->orderBy('id')->get();
         $students = $names([...$advances->pluck('student_id')->all(), ...$refunds->pluck('student_id')->all()]);
         $who = fn (int $id): array => ['id' => $students->get($id)?->ulid, 'name' => $students->get($id)?->fullName() ?? '',
-            'number' => $students->get($id)?->student_no ?? ''];
+            'number' => $students->get($id)->student_no ?? ''];
 
         return response()->json([
             'today' => now($this->school()->timezone)->toDateString(),
