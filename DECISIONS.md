@@ -75,3 +75,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D69 | 2026-12-02 | Demo data = 3 schools (Sunrise: KG–secondary, 2 branches, Kenya; Hope Primary: Ethiopian calendar; Bright Future Skills Centre: Sat–Thu, afternoons) with 1,555 students, built by `Database\Seeders\Demo\DemoSchoolBuilder` from a fixed seed, so every run gives the same names | Brief §4; browser tests can rely on names | Claude |
 | D70 | 2026-12-02 | Name searches split the typed text into words; every word must start a name part (`App\Search\NameSearch`). Numbers and phones match the whole text | "Amina Yusuf" found nobody before | Claude |
 | D71 | 2026-12-02 | Browser tests run on 6 setups: Chrome desktop, Chrome phone (dark), Samsung-size phone, Firefox desktop (dark), WebKit tablet, WebKit phone. The 2-step sign-in test runs on Chrome only (it waits 30 s for each new code) | Brief §6, kept fast | Claude |
+| D72 | 2026-12-02 | Demo students show coloured initials, no generated avatar files (Q18: A) | Owner's answer | Kulmiss |
+| D73 | 2026-12-02 | Absent/late parent alerts are recorded in Phase 3 and sent in Phase 6 with notifications (Q19: A) | Owner's answer; same as D60 | Kulmiss |
+| D74 | 2026-12-02 | The teacher may change attendance until midnight (school time) of that day; after that only people with "manage attendance". Every change is logged (Q20: A) | Owner's answer | Kulmiss |
+| D75 | 2026-12-02 | QR scanning on one page: a teacher's phone in class, or a device left at the gate in kiosk mode (Q21: A) | Owner's answer | Kulmiss |

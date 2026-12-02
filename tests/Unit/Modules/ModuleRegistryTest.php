@@ -117,4 +117,29 @@ final class ModuleRegistryTest extends TestCase
         $this->expectExceptionMessage('Invalid JSON');
         new ModuleRegistry([$this->folder(['A' => '{not json'])]);
     }
+
+    public function test_modules_declare_their_own_school_settings(): void
+    {
+        $registry = new ModuleRegistry([$this->folder([
+            'A' => $this->module('aa', ['settings' => ['aa.mode' => ['default' => 'daily', 'rules' => ['string', 'in:daily,period']]]]),
+            'B' => $this->module('bb', ['settings' => ['bb.limit' => ['default' => null, 'rules' => ['nullable', 'integer']]]]),
+        ])]);
+
+        $this->assertSame([
+            'aa.mode' => ['default' => 'daily', 'rules' => ['string', 'in:daily,period']],
+            'bb.limit' => ['default' => null, 'rules' => ['nullable', 'integer']],
+        ], $registry->settings());
+    }
+
+    public function test_a_setting_must_belong_to_its_module(): void
+    {
+        $this->expectExceptionMessage('must start with "aa."');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', ['settings' => ['students.mode' => ['default' => 1, 'rules' => ['integer']]]])])]);
+    }
+
+    public function test_a_setting_needs_a_default_and_rules(): void
+    {
+        $this->expectExceptionMessage('needs a default and a list of rules');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', ['settings' => ['aa.mode' => ['rules' => ['string']]]])])]);
+    }
 }

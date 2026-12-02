@@ -1,0 +1,90 @@
+import { get, patch, post, put, del } from '@/lib/api'
+
+export type Kind = 'present' | 'absent' | 'late' | 'excused'
+
+export interface Status {
+  id: string
+  key: Kind | null
+  name: string
+  code: string
+  color: string
+  counts_as: Kind
+  is_active: boolean
+}
+
+export interface SheetStudent {
+  id: string
+  name: string
+  number: string | null
+  photo: string | null
+  mark: { status: string; note: string | null } | null
+}
+
+export interface Sheet {
+  mode: 'daily' | 'period'
+  date: string
+  today: string
+  closed: string | null
+  holiday: string | null
+  locked: string | null
+  section: { id: string; label: string }
+  lesson: {
+    id: string
+    subject: string | null
+    period: string | null
+    starts_at: string | null
+    ends_at: string | null
+  } | null
+  taken: { at: string; changed_at: string; counts: Record<Kind, number> } | null
+  statuses: Status[]
+  students: SheetStudent[]
+}
+
+export interface SheetQuery {
+  section: string
+  date: string
+  lesson?: string
+}
+
+export interface Mark {
+  student: string
+  status: string
+  note?: string | null
+}
+
+function query(q: SheetQuery): string {
+  const params = new URLSearchParams({ section: q.section, date: q.date })
+  if (q.lesson) params.set('lesson', q.lesson)
+  return params.toString()
+}
+
+export const attendanceApi = {
+  sections: () =>
+    get<{
+      mode: 'daily' | 'period'
+      today: string
+      data: { id: string; label: string }[]
+    }>('/attendance/sections'),
+  sheet: (q: SheetQuery) => get<Sheet>(`/attendance/sheet?${query(q)}`),
+  save: (q: SheetQuery, marks: Mark[], clientId: string) =>
+    put<Sheet>('/attendance/sheet', { ...q, marks, client_id: clientId }),
+  statuses: () =>
+    get<{ mode: 'daily' | 'period'; data: Status[] }>('/attendance/statuses'),
+  addStatus: (body: Omit<Status, 'id' | 'key' | 'is_active'>) =>
+    post<Status>('/attendance/statuses', body),
+  updateStatus: (id: string, body: Partial<Omit<Status, 'id' | 'key'>>) =>
+    patch<Status>(`/attendance/statuses/${id}`, body),
+  deleteStatus: (id: string) => del(`/attendance/statuses/${id}`),
+  setMode: (mode: 'daily' | 'period') =>
+    put<{ mode: string }>('/attendance/mode', { mode }),
+}
+
+/** Button colours of a mark (selected), readable in light and dark mode. */
+export const STATUS_COLORS: Record<string, string> = {
+  green: 'bg-emerald-600 text-white hover:bg-emerald-600/90',
+  red: 'bg-red-600 text-white hover:bg-red-600/90',
+  amber: 'bg-amber-400 text-black hover:bg-amber-400/90',
+  blue: 'bg-blue-600 text-white hover:bg-blue-600/90',
+  gray: 'bg-slate-600 text-white hover:bg-slate-600/90',
+  purple: 'bg-violet-600 text-white hover:bg-violet-600/90',
+}

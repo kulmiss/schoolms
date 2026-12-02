@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Attendance\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\StoredFile;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Academic\Models\Section;
+use Modules\Attendance\AttendanceBook;
+use Modules\Attendance\AttendanceSheet;
+use Modules\Attendance\Models\AttendanceStatus;
+use Modules\Attendance\Statuses;
+use Modules\Calendar\SchoolCalendar;
+use Modules\Students\Models\Student;
+use Modules\Timetable\Models\TimetableEntry;
+
+/**
+ * The attendance list of a section on a day (or in one lesson): read it and save it.
+ */
+final class SheetController extends Controller
+{
+    public function __construct(
+        private readonly AttendanceBook $book,
+        private readonly SchoolCalendar $calendar,
+        private readonly Statuses $statuses,
+    ) {}
+
+    /** The sections this person may see, for the class picker. */
+    public function sections(Request $request): JsonResponse
+    {
+        $user = $this->currentUser($request);
+
+        return response()->json([
+            'mode' => $this->book->mode(),
+            'today' => $this->calendar->today(),
+            'data' => Section::query()->with('schoolClass')->get()
+                ->filter(fn (Section $s): bool => $this->book->canSee($user, $s))
+                ->sortBy(fn (Section $s): string => sprintf('%08d %s', $s->schoolClass->sort ?? 0, $s->label()))
+                ->map(fn (Section $s): array => ['id' => $s->ulid, 'label' => $s->label()])->values()->all(),
+        ]);
+    }
+
+    public function show(Request $request): JsonResponse
+    {
+        $user = $this->currentUser($request);
+        [$section, $date, $entry] = $this->target($request, $user);
+
+        return response()->json($this->present($this->book->sheet($user, $section, $date, $entry)));
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $user = $this->currentUser($request);
+        [$section, $date, $entry] = $this->target($request, $user);
+        $data = $request->validate([
+            'client_id' => ['nullable', 'uuid'],
+            'marks' => ['present', 'array', 'max:200'],
+            'marks.*.student' => ['required', 'string', 'distinct'],
+            'marks.*.status' => ['required', 'string'],
+            'marks.*.note' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $marks = [];
+
+        foreach ((array) $data['marks'] as $mark) {
+            $marks[(string) $mark['student']] = ['status' => (string) $mark['status'], 'note' => isset($mark['note']) ? (string) $mark['note'] : null];
+        }
+
+        $this->book->save($user, $section, $date, $entry, $marks, isset($data['client_id']) ? (string) $data['client_id'] : null);
+
+        return response()->json($this->present($this->book->sheet($user, $section, $date, $entry)));
+    }
+
+    /**
+     * @return array{0: Section, 1: string, 2: TimetableEntry|null}
+     */
+    private function target(Request $request, User $user): array
+    {
+        $data = $request->validate([
+            'section' => ['required', 'string'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'lesson' => ['nullable', 'string'],
+        ]);
+
+        $date = (string) $data['date'];
+        $section = Section::query()->with('schoolClass')->where('ulid', $data['section'])->first() ?? abort(404);
+        $entry = null;
+
+        if (isset($data['lesson']) && $data['lesson'] !== '') {
+            $entry = TimetableEntry::query()->with(['subject', 'period'])->where('ulid', $data['lesson'])->first() ?? abort(404);
+        }
+
+        if (! ($entry === null ? $this->book->canSee($user, $section) : $this->book->canSeeLesson($user, $section, $entry, $date))) {
+            abort(404);
+        }
+
+        return [$section, $date, $entry];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(AttendanceSheet $sheet): array
+    {
+        $session = $sheet->session;
+        $photos = StoredFile::query()->whereIn('id', $sheet->students->pluck('photo_file_id')->filter())->pluck('ulid', 'id');
+        $statusIds = AttendanceStatus::query()->pluck('ulid', 'id');
+
+        return [
+            'mode' => $sheet->mode,
+            'date' => $sheet->date,
+            'today' => $this->calendar->today(),
+            'closed' => $sheet->closed,
+            'holiday' => $sheet->closed === 'holiday' ? $this->calendar->holidayOn($sheet->date, $sheet->section->branch_id)?->name : null,
+            'locked' => $sheet->locked,
+            'section' => ['id' => $sheet->section->ulid, 'label' => $sheet->section->label()],
+            'lesson' => $sheet->entry === null ? null : [
+                'id' => $sheet->entry->ulid,
+                'subject' => $sheet->entry->subject?->name,
+                'period' => $sheet->entry->period?->name,
+                'starts_at' => $sheet->entry->period?->starts_at,
+                'ends_at' => $sheet->entry->period?->ends_at,
+            ],
+            'taken' => $session === null ? null : [
+                'at' => $session->created_at->toIso8601String(),
+                'changed_at' => $session->updated_at->toIso8601String(),
+                'counts' => $this->book->counts($session),
+            ],
+            'statuses' => $this->statuses->all()->where('is_active', true)->values()->map(fn (AttendanceStatus $s): array => StatusController::present($s))->all(),
+            'students' => $sheet->students->map(function (Student $student) use ($sheet, $photos, $statusIds): array {
+                $record = $sheet->records->get($student->id);
+
+                return [
+                    'id' => $student->ulid,
+                    'name' => $student->fullName(),
+                    'number' => $student->student_no,
+                    'photo' => $student->photo_file_id === null ? null : $photos->get($student->photo_file_id),
+                    'mark' => $record === null ? null : ['status' => $statusIds->get($record->status_id), 'note' => $record->note],
+                ];
+            })->values()->all(),
+        ];
+    }
+}

@@ -52,8 +52,8 @@ Names: `LessonPlans` → key `lesson_plans`, address `/lesson-plans`, table `les
 | `field_defaults` | Prebuilt role → field → `hidden`, `view` or `edit`. |
 | `menu` | Menu items: `label` (screen text key), `path`, `icon`, `permission`, `group`. |
 
-Icons: `book`, `box`, `calendar`, `clock`, `import`, `graduation`, `id`, `layers`,
-`settings`, `users`, `family` (unknown names show a box).
+Icons: `book`, `box`, `calendar`, `check`, `clock`, `import`, `graduation`, `id`, `layers`,
+`qr`, `settings`, `users`, `family` (unknown names show a box).
 Menu groups: `general`, `people`, `teaching`, `school`.
 
 ## Switching ON and OFF
@@ -77,7 +77,8 @@ middleware) **and** on the screen (`moduleOn(me, '<module>.<feature>')`).
    If you give teachers, parents or students a right, also give it to `registrar`,
    `principal` and `vice_principal` (`RoleDefaultsChainTest`).
 4. **Texts in the module's own files** (`Lang/en.json`, `locales/en.json`).
-   Very simple English. A module may not reuse another text group (the app refuses it).
+   Very simple English. A module may add new texts anywhere (also in shared groups such as
+   `activity.actions`), but never change one that exists (the app refuses it).
 5. **Activity log:** models use `RecordsActivity`. Big batch jobs: `ActivityLog::quietly()`
    and one summary entry.
 6. **Recycle bin:** deletable records use `Recyclable` and register a `RecycleType`

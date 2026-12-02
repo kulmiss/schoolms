@@ -8,6 +8,7 @@ use App\Access\DefaultRoles;
 use App\Models\Branch;
 use App\Models\School;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Calendar\SchoolCalendar;
 use Tests\TestCase;
@@ -100,6 +101,17 @@ final class CalendarTest extends TestCase
             $this->assertSame(['2026-12-21', '2026-12-22', '2026-12-23'], $calendar->openDaysBetween('2026-12-21', '2026-12-27'));
             $this->assertSame(['2026-12-21', '2026-12-23'], $calendar->openDaysBetween('2026-12-21', '2026-12-27', $north->id));
         });
+    }
+
+    public function test_today_is_the_date_where_the_school_is(): void
+    {
+        // 22:30 UTC on 1 Dec is already 2 Dec in Addis Ababa (UTC+3) and still 1 Dec in Lima (UTC-5).
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 22:30:00', 'UTC'));
+        $addis = $this->makeSchool(['timezone' => 'Africa/Addis_Ababa']);
+        $lima = $this->makeSchool(['timezone' => 'America/Lima']);
+
+        $this->assertSame('2026-12-02', $this->inSchool($addis, fn (): string => app(SchoolCalendar::class)->today()));
+        $this->assertSame('2026-12-01', $this->inSchool($lima, fn (): string => app(SchoolCalendar::class)->today()));
     }
 
     public function test_deleted_holidays_go_to_the_bin_and_stop_closing_the_school(): void

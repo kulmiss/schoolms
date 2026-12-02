@@ -24,6 +24,7 @@ final readonly class ModuleDefinition
      * @param  bool  $core  core modules are always on (their features can still be switched)
      * @param  array<string, list<string>>  $roleDefaults  prebuilt role key => this module's permissions it gets
      * @param  array<string, array<string, string>>  $fieldDefaults  prebuilt role key => field => hidden|view|edit
+     * @param  array<string, array{default: mixed, rules: list<string>}>  $settings  school setting key => default + validation rules
      */
     public function __construct(
         public string $key,
@@ -40,6 +41,7 @@ final readonly class ModuleDefinition
         public bool $core = false,
         public array $roleDefaults = [],
         public array $fieldDefaults = [],
+        public array $settings = [],
     ) {}
 
     public static function fromFile(string $file): self
@@ -124,6 +126,22 @@ final readonly class ModuleDefinition
             }
         }
 
+        $settings = [];
+
+        foreach (self::map($data, 'settings', $file) as $settingKey => $setting) {
+            $settingKey = (string) $settingKey;
+
+            if (preg_match('/^'.preg_quote($key, '/').'\.[a-z0-9_.]{2,60}$/', $settingKey) !== 1 || str_ends_with($settingKey, '.')) {
+                throw new InvalidArgumentException("Setting [$settingKey] in [$file] must start with \"$key.\".");
+            }
+
+            if (! is_array($setting) || ! array_key_exists('default', $setting) || ! is_array($setting['rules'] ?? null) || $setting['rules'] === []) {
+                throw new InvalidArgumentException("Setting [$settingKey] in [$file] needs a default and a list of rules.");
+            }
+
+            $settings[$settingKey] = ['default' => $setting['default'], 'rules' => self::strings($setting['rules'], $file)];
+        }
+
         $core = $data['core'] ?? false;
 
         if (! is_bool($core)) {
@@ -151,6 +169,7 @@ final readonly class ModuleDefinition
             core: $core,
             roleDefaults: $roleDefaults,
             fieldDefaults: $fieldDefaults,
+            settings: $settings,
         );
     }
 

@@ -70,7 +70,7 @@ final class TranslationsTest extends TestCase
 
         // Modules may bring their own screen texts (resources/js/modules/<key>/locales/en.json).
         foreach (glob(resource_path('js/modules/*/locales/en.json')) ?: [] as $file) {
-            $texts += (array) json_decode((string) file_get_contents($file), true);
+            $texts = array_replace_recursive($texts, (array) json_decode((string) file_get_contents($file), true));
         }
 
         foreach (app(ModuleRegistry::class)->all() as $module) {

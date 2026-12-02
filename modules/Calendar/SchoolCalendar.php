@@ -16,6 +16,14 @@ final class SchoolCalendar
 {
     public function __construct(private readonly CurrentSchool $context) {}
 
+    /** Today's date where the school is ("YYYY-MM-DD"), not where the server is. */
+    public function today(): string
+    {
+        $school = $this->context->get();
+
+        return CarbonImmutable::now($school === null ? 'UTC' : $school->timezone)->toDateString();
+    }
+
     public function isWeekend(string $isoDay): bool
     {
         $school = $this->context->get();

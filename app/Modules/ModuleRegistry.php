@@ -66,6 +66,22 @@ final class ModuleRegistry
     }
 
     /**
+     * School settings declared by all modules (key => default + rules).
+     *
+     * @return array<string, array{default: mixed, rules: list<string>}>
+     */
+    public function settings(): array
+    {
+        $all = [];
+
+        foreach ($this->modules as $module) {
+            $all += $module->settings;
+        }
+
+        return $all;
+    }
+
+    /**
      * @param  list<string>  $trail
      */
     private function assertNoLoop(string $key, array $trail): void

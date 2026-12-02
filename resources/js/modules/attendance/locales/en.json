@@ -1,0 +1,88 @@
+{
+  "attendance": {
+    "menu": "Attendance",
+    "title": "Attendance",
+    "description": "Take attendance for a class, or for a lesson.",
+    "tabs": { "take": "Take attendance", "marks": "Marks and settings" },
+    "class": "Class",
+    "date": "Day",
+    "lesson": "Lesson",
+    "chooseClass": "Choose a class",
+    "chooseLesson": "Choose a lesson",
+    "noClasses": "You have no classes to take attendance for.",
+    "noLessons": "This class has no lessons on this day.",
+    "noStudents": "No students are in this class on this day.",
+    "allPresent": "Mark everyone present",
+    "save": "Save attendance",
+    "saved": "Attendance saved.",
+    "notSaved": "Not saved yet. Everyone starts as present: tap the others.",
+    "takenAt": "Saved {{time}}.",
+    "note": "Note",
+    "noteFor": "Note for {{name}}",
+    "markFor": "Mark for {{name}}",
+    "counts": "{{present}} present · {{absent}} absent · {{late}} late · {{excused}} excused",
+    "closed": {
+      "no_year": "This day is not in a school year.",
+      "future": "This day has not come yet.",
+      "weekend": "The school is closed on this day (weekend).",
+      "holiday": "Holiday: {{name}}. No attendance.",
+      "wrong_mode": "Choose a lesson.",
+      "wrong_lesson": "This lesson is not on this day.",
+      "cancelled": "This lesson does not take place today."
+    },
+    "locked": {
+      "archived": "This school year is archived. You can look, not change.",
+      "not_yours": "You can look at this list. Only its teacher or the office can change it.",
+      "only_today": "Only the office can change attendance after the day."
+    },
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused"
+    },
+    "kinds": {
+      "present": "Counts as present",
+      "absent": "Counts as absent",
+      "late": "Counts as late",
+      "excused": "Counts as excused"
+    },
+    "mode": {
+      "title": "How attendance is taken",
+      "daily": "Once a day, by the class teacher",
+      "period": "In every lesson, by its teacher",
+      "needsTimetable": "Per lesson needs the timetable module.",
+      "saved": "Saved."
+    },
+    "marks": {
+      "title": "Marks",
+      "help": "Present, absent, late and excused are always there. Add your own, for example “Sick”, and say what it counts as.",
+      "name": "Name",
+      "code": "Letter",
+      "color": "Colour",
+      "countsAs": "Counts as",
+      "add": "Add mark",
+      "active": "In use",
+      "builtIn": "Built in",
+      "delete": "Delete {{name}}",
+      "deleted": "Mark deleted.",
+      "colors": {
+        "green": "Green",
+        "red": "Red",
+        "amber": "Amber",
+        "blue": "Blue",
+        "gray": "Grey",
+        "purple": "Purple"
+      }
+    }
+  },
+  "activity": {
+    "actions": {
+      "attendance": {
+        "taken": "Took attendance: {{label}}",
+        "changed": "Changed attendance: {{label}}"
+      }
+    },
+    "things": { "attendance_status": "attendance mark" }
+  }
+}

@@ -1,0 +1,30 @@
+{
+    "key": "attendance",
+    "name": "Attendance",
+    "version": "1.0.0",
+    "core": true,
+    "depends_on": ["students", "academic", "calendar"],
+    "provider": "Modules\\Attendance\\Providers\\AttendanceServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [
+        { "key": "qr", "default_plans": ["basic", "pro"] },
+        { "key": "staff", "default_plans": ["basic", "pro"] }
+    ],
+    "permissions": [
+        { "key": "attendance.take", "label": "permissions.attendance_take" },
+        { "key": "attendance.view", "label": "permissions.attendance_view" },
+        { "key": "attendance.manage", "label": "permissions.attendance_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["attendance.take", "attendance.view", "attendance.manage"],
+        "vice_principal": ["attendance.take", "attendance.view", "attendance.manage"],
+        "registrar": ["attendance.take", "attendance.view", "attendance.manage"],
+        "teacher": ["attendance.take", "attendance.view"]
+    },
+    "settings": {
+        "attendance.mode": { "default": "daily", "rules": ["string", "in:daily,period"] }
+    },
+    "menu": [
+        { "key": "attendance", "label": "attendance.menu", "path": "/attendance", "icon": "check", "permission": "attendance.view", "group": "teaching" }
+    ]
+}

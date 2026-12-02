@@ -6,9 +6,7 @@ describe('module texts', () => {
   it('adds a module text group next to the core texts', () => {
     const all = withModuleTexts(
       { app: { name: 'SchoolMS' } },
-      {
-        'library/locales/en.json': { library: { title: 'Library' } },
-      }
+      { 'library/locales/en.json': { library: { title: 'Library' } } }
     )
     expect(all).toEqual({
       app: { name: 'SchoolMS' },
@@ -16,10 +14,40 @@ describe('module texts', () => {
     })
   })
 
-  it('refuses a module that takes a group already used', () => {
+  it('adds new lines inside a shared group without changing the old ones', () => {
+    const core = { activity: { actions: { branch: { created: 'Added' } } } }
+    const all = withModuleTexts(core, {
+      'library/locales/en.json': {
+        activity: { actions: { library: { lent: 'Lent {{label}}' } } },
+      },
+    })
+    expect(all).toEqual({
+      activity: {
+        actions: {
+          branch: { created: 'Added' },
+          library: { lent: 'Lent {{label}}' },
+        },
+      },
+    })
+    // The core texts object is not changed.
+    expect(core).toEqual({
+      activity: { actions: { branch: { created: 'Added' } } },
+    })
+  })
+
+  it('refuses a module that changes a text that exists', () => {
     expect(() =>
-      withModuleTexts({ app: {} }, { 'x/locales/en.json': { app: {} } })
-    ).toThrow('x/locales/en.json: the text group "app" is already used.')
+      withModuleTexts(
+        { app: { name: 'SchoolMS' } },
+        { 'x/locales/en.json': { app: { name: 'Other' } } }
+      )
+    ).toThrow('x/locales/en.json: the text "app.name" exists already.')
+    expect(() =>
+      withModuleTexts(
+        { app: { name: 'SchoolMS' } },
+        { 'x/locales/en.json': { app: 'Other' } }
+      )
+    ).toThrow('x/locales/en.json: the text "app" exists already.')
   })
 
   it('works with the modules that are installed now', () => {
