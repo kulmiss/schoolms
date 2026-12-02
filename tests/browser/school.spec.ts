@@ -40,6 +40,9 @@ test('the activity log is complete and the recycle bin restores', async ({
 }) => {
   await signIn(page, 'demo.owner')
   await go(page, '/activity')
+  // Only role changes: other tests add many newer lines to the shared demo log.
+  await page.getByRole('combobox', { name: 'Show' }).click()
+  await page.getByRole('option', { name: 'Roles', exact: true }).click()
   await expect(
     page.getByText('Moved role “Old exam team” to the recycle bin').first()
   ).toBeVisible()
