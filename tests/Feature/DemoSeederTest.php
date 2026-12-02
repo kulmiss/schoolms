@@ -22,6 +22,10 @@ use Modules\Attendance\Models\StaffAttendance;
 use Modules\Calendar\SchoolCalendar;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Models\Exam;
+use Modules\Exams\Models\ExamClass;
+use Modules\Exams\Models\ExamSubject;
+use Modules\Exams\Models\Mark;
+use Modules\Exams\Results;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
@@ -103,6 +107,14 @@ final class DemoSeederTest extends TestCase
                         $this->assertSame(10000, $w['weight_bp'], "$school->code {$w['class']->name} {$term->name}");
                     }
                 }
+
+                // Marks for every past exam; results can be worked out and ranked.
+                $this->assertGreaterThan($active * 20, Mark::query()->count(), "$school->code marks");
+                $this->assertSame(0, Mark::query()->whereNotIn('exam_subject_id', ExamSubject::query()->whereIn('exam_id', Exam::query()->where('status', '!=', 'draft')->select('id'))->select('id'))->count(), 'no marks in draft exams');
+                $closed = Exam::query()->where('status', 'closed')->where('name', 'End of term')->firstOrFail();
+                $section = Section::query()->with('schoolClass')
+                    ->whereIn('class_id', ExamClass::query()->where('exam_id', $closed->id)->select('class_id'))->firstOrFail();
+                $this->assertGreaterThan(0, app(Results::class)->exam($closed->load('term'), $section)['ranked'], "$school->code results");
 
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");

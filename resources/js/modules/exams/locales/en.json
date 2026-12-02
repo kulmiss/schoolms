@@ -4,6 +4,8 @@
     "title": "Exams",
     "description": "Plan the exams of each term, and how marks become grades.",
     "tabs": {
+      "marks": "Enter marks",
+      "results": "Results",
       "exams": "Exams",
       "grading": "Grading",
       "setup": "Setup"
@@ -99,6 +101,49 @@
       "maxFailed": "Most failed subjects allowed to move up",
       "maxFailedHelp": "Empty = no limit. Used at year end to suggest who moves up.",
       "showRank": "Show class position to parents and students"
+    },
+    "marks": {
+      "exam": "Exam",
+      "chooseExam": "Choose an exam",
+      "noExams": "No exams are open for marks in this term.",
+      "noSheets": "You have no subjects to enter for this exam.",
+      "entered": "{{entered}} of {{students}} entered",
+      "back": "Back to the subjects",
+      "markFor": "Mark for {{name}}",
+      "help": "Type the mark, or A for absent (counts as 0) or E for excused (left out). Enter or ↓ goes to the next student. You can paste a column from Excel.",
+      "absent": "Absent",
+      "excused": "Excused",
+      "average": "class average {{average}}%",
+      "wrong_one": "{{count}} mark is not right: use a number from 0 to {{max}} (2 decimals at most), A or E.",
+      "wrong_other": "{{count}} marks are not right: use numbers from 0 to {{max}} (2 decimals at most), A or E.",
+      "save": "Save marks",
+      "saved": "Marks saved.",
+      "kept": "No internet. Saved on this phone; it will be sent when you are online.",
+      "noStudents": "No students sit this subject.",
+      "offlineCopy": "No internet: these are the marks saved on this phone.",
+      "noCopy": "No internet, and this page has no copy on this phone yet. Open it once while online.",
+      "waitingSince": "Saved on this phone at {{time}}. It will be sent when you are online.",
+      "refused": "The school did not take the marks saved on this phone: {{reason}}",
+      "discard": "Remove the phone's copy",
+      "waiting_one": "{{count}} mark sheet is waiting to be sent.",
+      "waiting_other": "{{count}} mark sheets are waiting to be sent.",
+      "refusedCount_one": "{{count}} mark sheet was not taken by the school. Open it to see why.",
+      "refusedCount_other": "{{count}} mark sheets were not taken by the school. Open them to see why."
+    },
+    "results": {
+      "none": "You have no classes to see results for.",
+      "section": "Class",
+      "show": "Show",
+      "termResult": "Term result",
+      "termHelp": "Term result = {{exams}}. Absent = 0; excused or not entered = left out.",
+      "examHelp": "One exam: each mark as a % of its maximum.",
+      "wordsHelp": "Words-only class: the grade from the latest exam. No averages or positions.",
+      "caption": "Results of {{section}}",
+      "student": "Student",
+      "average": "Average %",
+      "grade": "Grade",
+      "position": "Position",
+      "rankOf": "{{rank}} of {{of}}"
     }
   },
   "recycle": {

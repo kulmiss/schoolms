@@ -1,7 +1,7 @@
 {
     "key": "exams",
     "name": "Exams",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "core": false,
     "depends_on": ["academic", "students"],
     "provider": "Modules\\Exams\\Providers\\ExamsServiceProvider",
@@ -9,13 +9,14 @@
     "features": [],
     "permissions": [
         { "key": "exams.view", "label": "permissions.exams_view" },
-        { "key": "exams.manage", "label": "permissions.exams_manage" }
+        { "key": "exams.manage", "label": "permissions.exams_manage" },
+        { "key": "exams.enter", "label": "permissions.exams_enter" }
     ],
     "role_defaults": {
-        "principal": ["exams.view", "exams.manage"],
-        "vice_principal": ["exams.view", "exams.manage"],
-        "registrar": ["exams.view"],
-        "teacher": ["exams.view"]
+        "principal": ["exams.view", "exams.manage", "exams.enter"],
+        "vice_principal": ["exams.view", "exams.manage", "exams.enter"],
+        "registrar": ["exams.view", "exams.enter"],
+        "teacher": ["exams.view", "exams.enter"]
     },
     "settings": {
         "exams.pass_mark": { "default": 50, "rules": ["numeric", "min:0", "max:100", "decimal:0,2"] },

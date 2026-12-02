@@ -159,8 +159,10 @@ export function Grading({ setup }: { setup: Setup }) {
                     onValueChange={(v) =>
                       void examsApi
                         .classScale(c.id, v)
-                        .then((data) =>
-                          client.setQueryData(['exams', 'setup'], data)
+                        .then(() =>
+                          client.invalidateQueries({
+                            queryKey: ['exams', 'setup'],
+                          })
                         )
                         .catch((e: unknown) => failed(e, t('app.error')))
                     }

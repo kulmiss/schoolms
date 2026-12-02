@@ -54,6 +54,8 @@ export interface Setup {
   types: ExamType[]
   years: Year[]
   settings: PassRules
+  /** Sections whose results this person may see. */
+  sections: { id: string; label: string; class: string }[]
 }
 
 export interface Exam {
@@ -97,6 +99,83 @@ export interface ExamInput {
   ends_on: string | null
 }
 
+export type MarkState = 'scored' | 'absent' | 'excused'
+
+export interface MarkValue {
+  state: MarkState
+  score: number | null
+  word: string | null
+}
+
+/** One subject of one exam for one section. */
+export interface MarkSheet {
+  exam: { id: string; name: string; status: ExamStatus }
+  sheet: string
+  subject: { name: string; code: string }
+  section: { id: string; label: string }
+  max_marks: number
+  scale: {
+    kind: ScaleKind
+    bands: { label: string; min_percent: number | null; is_pass: boolean }[]
+  }
+  version: number
+  changed_at: string | null
+  locked: string | null
+  locked_message: string | null
+  students: {
+    id: string
+    name: string
+    number: string | null
+    mark: MarkValue | null
+  }[]
+}
+
+export interface SheetRef {
+  sheet: string
+  section: string
+}
+
+/** What is sent for each student: state null = not entered (removes a mark). */
+export interface MarkInput {
+  student: string
+  state: MarkState | null
+  score: number | null
+  word: string | null
+}
+
+export interface SheetSummary {
+  id: string
+  subject: { name: string; code: string }
+  section: { id: string; label: string }
+  entered: number
+  students: number
+}
+
+export interface ResultCell {
+  percent: number | null
+  grade: string | null
+  pass: boolean | null
+  word: string | null
+}
+
+export interface Results {
+  section: { id: string; label: string }
+  words: boolean
+  scale: { id: string; name: string; kind: ScaleKind }
+  exams: { id: string; name: string; weight: number }[]
+  subjects: { id: string; name: string; code: string }[]
+  rows: {
+    student: { id: string; name: string; number: string | null }
+    cells: Record<string, ResultCell>
+    average: number | null
+    grade: string | null
+    pass: boolean | null
+    failed: number
+    rank: number | null
+  }[]
+  ranked: number
+}
+
 export const examsApi = {
   setup: () => get<Setup>('/exams/setup'),
   list: (term: string) =>
@@ -131,6 +210,29 @@ export const examsApi = {
   updateType: (id: string, body: { name: string; code: string }) =>
     put<ExamType>(`/exams/types/${id}`, body),
   removeType: (id: string) => del(`/exams/types/${id}`),
+  sheets: (exam: string) =>
+    get<{
+      exam: { id: string; name: string; status: ExamStatus }
+      data: SheetSummary[]
+    }>(`/exams/${exam}/sheets`),
+  marks: (ref: SheetRef) =>
+    get<MarkSheet>(`/exams/marks?sheet=${ref.sheet}&section=${ref.section}`),
+  saveMarks: (
+    ref: SheetRef,
+    marks: MarkInput[],
+    clientId: string,
+    baseVersion: number
+  ) =>
+    put<MarkSheet>('/exams/marks', {
+      ...ref,
+      marks,
+      client_id: clientId,
+      base_version: baseVersion,
+    }),
+  results: (section: string, by: { term: string } | { exam: string }) =>
+    get<Results>(
+      `/exams/results?section=${section}&${'term' in by ? `term=${by.term}` : `exam=${by.exam}`}`
+    ),
 }
 
 /** First message of each field from a validation error, keyed by field. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Exams\Http\Controllers;
 
+use App\Access\Access;
 use App\Http\Controllers\Controller;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
@@ -14,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
+use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Grading;
@@ -22,6 +24,7 @@ use Modules\Exams\Models\ExamType;
 use Modules\Exams\Models\GradeBand;
 use Modules\Exams\Models\GradingScale;
 use Modules\Exams\Models\GradingScaleClass;
+use Modules\Students\StudentScope;
 
 /**
  * Exams setup: grading scales and which class uses which, exam types, term weights for
@@ -34,10 +37,17 @@ final class SetupController extends Controller
         private readonly ExamPlanner $planner,
         private readonly SchoolSettings $settings,
         private readonly CurrentSchool $context,
+        private readonly Access $access,
+        private readonly StudentScope $scope,
     ) {}
 
-    public function show(): JsonResponse
+    public function show(Request $request): JsonResponse
     {
+        $user = $this->currentUser($request);
+        $sections = Section::query()->with('schoolClass')->get()
+            ->filter(fn (Section $s): bool => $this->access->can($user, 'exams.manage', $s->branch_id) || $this->scope->seesAll($user)
+                || in_array($s->id, $this->scope->sectionIds($user), true))
+            ->sortBy(fn (Section $s): string => sprintf('%05d %s %s', $s->schoolClass->sort ?? 0, $s->schoolClass->name ?? '', $s->name))->values();
         $scales = $this->grading->scales();
         $classes = SchoolClass::query()->orderBy('sort')->orderBy('name')->orderBy('id')->get();
         $classScales = $this->grading->scalesFor($classes);
@@ -62,6 +72,8 @@ final class SetupController extends Controller
                 ];
             })->values()->all(),
             'settings' => $this->currentSettings(),
+            // The sections whose results this person may see.
+            'sections' => $sections->map(fn (Section $s): array => ['id' => $s->ulid, 'label' => $s->label(), 'class' => $s->schoolClass?->ulid])->all(),
         ]);
     }
 
@@ -104,7 +116,7 @@ final class SetupController extends Controller
 
         $this->planner->setTermWeights($year, $weights);
 
-        return $this->show();
+        return $this->show($request);
     }
 
     public function classScale(Request $request): JsonResponse
@@ -119,7 +131,7 @@ final class SetupController extends Controller
             GradingScaleClass::query()->create(['class_id' => $class->id, 'grading_scale_id' => $scale->id]);
         }
 
-        return $this->show();
+        return $this->show($request);
     }
 
     public function storeScale(Request $request): JsonResponse

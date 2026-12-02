@@ -1,5 +1,6 @@
 {
     "permissions.exams_view": "See exams and grading",
     "permissions.exams_manage": "Set up exams and grading",
-    "recycle.types.exam": "Exams"
+    "recycle.types.exam": "Exams",
+    "permissions.exams_enter": "Enter marks for the subjects they teach"
 }

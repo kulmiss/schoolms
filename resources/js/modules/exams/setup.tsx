@@ -231,8 +231,8 @@ function TermWeights({ setup }: { setup: Setup }) {
     if (!year) return
     setError('')
     try {
-      const data = await examsApi.termWeights(year.id, weights)
-      client.setQueryData(['exams', 'setup'], data)
+      await examsApi.termWeights(year.id, weights)
+      await client.invalidateQueries({ queryKey: ['exams', 'setup'] })
       setValues({})
       toast.success(t('exams.saved'))
     } catch (err) {

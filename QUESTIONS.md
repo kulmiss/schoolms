@@ -20,3 +20,6 @@ None.
 - Exams (Phase 4): weights kept in hundredths of a percent (`weight_bp`, 100% = 10000) so they add up exactly. Built-in scales "Standard (A–E)" and "Words (KG)" are made the first time they are needed; KG classes use words by default.
 - Exam types and grading scales are deleted only when unused (like attendance marks); exams go to the recycle bin.
 - Settings may now be saved empty (new migration): "late after" could not be cleared before (bug found in Phase 4 step 1).
+- Marks (Phase 4 step 2): a mark sheet = one subject of one exam for one section, saved whole with a version (offline-safe, like attendance). Every applied save id is kept, so a re-sent save is never an error.
+- Results are worked out from the marks each time (never stored), so they can never be out of date. Positions: equal averages share a place (1, 2, 2, 4).
+- Teachers enter the subjects they are assigned (teacher scopes); the exams office enters all, also after an exam is closed. Demo: exams stay open for 30 days after they end.

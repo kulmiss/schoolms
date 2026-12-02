@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Exams\Http\Controllers\ExamController;
+use Modules\Exams\Http\Controllers\MarkController;
 use Modules\Exams\Http\Controllers\SetupController;
 
 // Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
@@ -11,6 +12,13 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
     Route::middleware('can:exams.view')->group(function (): void {
         Route::get('/setup', [SetupController::class, 'show'])->name('setup');
         Route::get('/', [ExamController::class, 'index'])->name('index');
+        Route::get('/results', [MarkController::class, 'results'])->name('results');
+    });
+
+    Route::middleware('can:exams.enter')->group(function (): void {
+        Route::get('/marks', [MarkController::class, 'show'])->name('marks.show');
+        Route::put('/marks', [MarkController::class, 'update'])->middleware('throttle:120,1')->name('marks.update');
+        Route::get('/{exam}/sheets', [MarkController::class, 'sheets'])->name('sheets');
     });
 
     Route::middleware('can:exams.manage')->group(function (): void {
