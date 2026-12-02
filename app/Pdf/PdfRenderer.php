@@ -13,4 +13,14 @@ interface PdfRenderer
      * @param  bool  $landscape  sideways sheets (certificates)
      */
     public function render(array $pages, string $paper = 'A4', string $title = '', bool $landscape = false): string;
+
+    /**
+     * Puts the pages of a small-paper PDF (ID cards) on sheets to cut out, with thin cut lines.
+     * With $twoSided the pages come as front, back, front, back…: each sheet of fronts is
+     * followed by a sheet of the same cards' backs, mirrored left-right, so a two-sided print
+     * (long-edge flip) lines up.
+     *
+     * @param  'A4'|'Letter'  $paper
+     */
+    public function sheets(string $pdf, string $paper = 'A4', bool $twoSided = false, string $title = ''): string;
 }

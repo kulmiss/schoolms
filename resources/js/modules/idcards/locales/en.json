@@ -1,0 +1,44 @@
+{
+  "idcards": {
+    "menu": "ID cards",
+    "title": "ID cards",
+    "description": "Print ID cards with photo, QR code and your school's logo and colour.",
+    "print": "Print cards",
+    "who": "Cards for",
+    "staffOption": "Staff",
+    "choose": "Choose a class",
+    "none": "Nobody here.",
+    "pickAll": "Pick everyone in this list",
+    "noPhoto": "no photo",
+    "layout": "Paper",
+    "layouts": {
+      "card": "Card printer (one card per page)",
+      "A4": "A4 sheets to cut out (two-sided)",
+      "Letter": "Letter sheets to cut out (two-sided)"
+    },
+    "printCount_one": "Print {{count}} card",
+    "printCount_other": "Print {{count}} cards",
+    "qrHelp": "The QR code on the back works with QR attendance.",
+    "design": "Card design",
+    "template": "Template",
+    "templates": {
+      "classic": "Classic (sideways, colour band)",
+      "vertical": "Upright (photo in the middle)",
+      "minimal": "Simple (white with a colour stripe)"
+    },
+    "validUntil": "Valid until",
+    "validUntilHelp": "Empty = the end of the current school year ({{date}}).",
+    "backText": "Text on the back",
+    "backTextHint": "This card belongs to the school. If you find it, please return it to the school office.",
+    "contact": "Phone or address on the back",
+    "save": "Save design",
+    "saved": "Saved."
+  },
+  "activity": {
+    "actions": {
+      "idcards": {
+        "printed": "Printed ID cards: {{label}}"
+      }
+    }
+  }
+}

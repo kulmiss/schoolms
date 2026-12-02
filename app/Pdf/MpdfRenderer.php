@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Pdf;
 
+use LogicException;
 use Mpdf\Mpdf;
+use setasign\Fpdi\PdfParser\StreamReader;
 
 /**
  * PDFs with mPDF (brief). It handles Amharic (Ge'ez), Arabic and other scripts by itself.
@@ -12,25 +14,27 @@ use Mpdf\Mpdf;
  */
 final class MpdfRenderer implements PdfRenderer
 {
-    /** Paper sizes in millimetres; CR80 is the plastic card size (ID cards). */
-    private const PAPER = ['A4' => 'A4', 'Letter' => 'Letter', 'CR80' => [85.6, 54.0]];
+    /**
+     * Paper sizes; CR80 is the plastic card size (ID cards), in millimetres. A custom size must
+     * be given tall-first: mPDF turns a wide-first size the wrong way round when asked for
+     * portrait or landscape (checked in tests/Unit/Pdf/MpdfRendererTest).
+     */
+    private const PAPER = ['A4' => 'A4', 'Letter' => 'Letter', 'CR80' => [54.0, 85.6]];
+
+    /** Space kept free around a sheet of cards, in millimetres (most printers cannot print there). */
+    private const SHEET_MARGIN = 8.0;
 
     public function render(array $pages, string $paper = 'A4', string $title = '', bool $landscape = false): string
     {
-        $dir = storage_path('framework/mpdf');
-
-        if (! is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-
         $pdf = new Mpdf([
-            'tempDir' => $dir,
+            'tempDir' => $this->tempDir(),
             'format' => self::PAPER[$paper],
             'orientation' => $landscape ? 'L' : 'P',
-            'margin_left' => $paper === 'CR80' ? 3 : 12,
-            'margin_right' => $paper === 'CR80' ? 3 : 12,
-            'margin_top' => $paper === 'CR80' ? 3 : 12,
-            'margin_bottom' => $paper === 'CR80' ? 3 : 12,
+            // Cards are printed edge to edge: their layouts keep their own space.
+            'margin_left' => $paper === 'CR80' ? 0 : 12,
+            'margin_right' => $paper === 'CR80' ? 0 : 12,
+            'margin_top' => $paper === 'CR80' ? 0 : 12,
+            'margin_bottom' => $paper === 'CR80' ? 0 : 12,
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
             'default_font' => 'dejavusans',
@@ -47,5 +51,65 @@ final class MpdfRenderer implements PdfRenderer
         }
 
         return $pdf->Output('', 'S');
+    }
+
+    public function sheets(string $pdf, string $paper = 'A4', bool $twoSided = false, string $title = ''): string
+    {
+        $sheet = new Mpdf(['tempDir' => $this->tempDir(), 'format' => self::PAPER[$paper],
+            'margin_left' => 0, 'margin_right' => 0, 'margin_top' => 0, 'margin_bottom' => 0]);
+        $sheet->SetTitle($title);
+        $sheet->SetCreator('SchoolMS');
+        $count = $sheet->setSourceFile(StreamReader::createByString($pdf));
+
+        if ($twoSided && $count % 2 !== 0) {
+            throw new LogicException('Two-sided cards need a front and a back for every card.');
+        }
+
+        $size = $sheet->getTemplateSize($sheet->importPage(1));
+
+        if (! is_array($size)) {
+            throw new LogicException('The cards could not be read.');
+        }
+
+        [$w, $h] = [(float) $size['width'], (float) $size['height']];
+        [$pageW, $pageH] = [$sheet->w, $sheet->h];
+        $cols = max(1, (int) floor(($pageW - 2 * self::SHEET_MARGIN) / $w));
+        $rows = max(1, (int) floor(($pageH - 2 * self::SHEET_MARGIN) / $h));
+        $x0 = ($pageW - $cols * $w) / 2;
+        $y0 = ($pageH - $rows * $h) / 2;
+        $step = $twoSided ? 2 : 1;
+        $cards = range(1, $count, $step);
+        $sheet->SetDrawColor(190, 190, 190);
+        $sheet->SetLineWidth(0.1);
+
+        foreach (array_chunk($cards, $cols * $rows) as $index => $chunk) {
+            foreach ($twoSided ? [0, 1] : [0] as $side) {
+                if ($index > 0 || $side > 0) {
+                    $sheet->AddPage();
+                }
+
+                foreach ($chunk as $i => $front) {
+                    $col = $i % $cols;
+                    // The back of a card is behind its front: mirrored left-right on the other side.
+                    $x = $x0 + ($side === 1 ? $cols - 1 - $col : $col) * $w;
+                    $y = $y0 + intdiv($i, $cols) * $h;
+                    $sheet->useTemplate($sheet->importPage($front + $side), $x, $y, $w, $h);
+                    $sheet->Rect($x, $y, $w, $h);
+                }
+            }
+        }
+
+        return $sheet->Output('', 'S');
+    }
+
+    private function tempDir(): string
+    {
+        $dir = storage_path('framework/mpdf');
+
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        return $dir;
     }
 }
