@@ -20,6 +20,7 @@ use Modules\Fees\Charges;
 use Modules\Fees\FeePlans;
 use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
+use Modules\Fees\Models\Payment;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Students\Models\Student;
 use Modules\Students\StudentScope;
@@ -168,6 +169,7 @@ final class FeeController extends Controller
 
         return response()->json([
             'currency' => $currency,
+            'today' => $today,
             'student' => ['id' => $student->ulid, 'name' => $student->fullName(), 'number' => $student->student_no, 'status' => $student->status],
             'totals' => [
                 'charged' => $money((int) $open->sum('amount')),
@@ -177,6 +179,10 @@ final class FeeController extends Controller
                 'overdue' => $money((int) $open->filter(fn (StudentCharge $c): bool => $c->due_on->toDateString() < $today)
                     ->sum(fn (StudentCharge $c): int => $c->balance())),
             ],
+            'payments' => Payment::query()->where('student_id', $student->id)->orderByDesc('paid_on')->orderByDesc('id')->get()
+                ->map(fn (Payment $p): array => ['id' => $p->ulid, 'receipt_no' => $p->receipt_no, 'amount' => $money($p->amount), 'method' => $p->method,
+                    'reference' => $p->reference, 'paid_on' => $p->paid_on->toDateString(),
+                    'voided' => $p->voided_at === null ? null : ['at' => $p->voided_at->toIso8601String(), 'reason' => $p->void_reason]])->values()->all(),
             'charges' => $charges->map(fn (StudentCharge $c): array => [
                 'id' => $c->ulid, 'year' => $years->get($c->academic_year_id), 'type' => $c->feeType->name ?? '', 'description' => $c->description,
                 'amount' => $money($c->amount), 'discount' => $money($c->discount), 'paid' => $money($c->paid), 'balance' => $money($c->balance()),

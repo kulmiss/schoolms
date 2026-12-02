@@ -86,6 +86,39 @@
       "cancelHelp": "The amount is taken back. It stays in the list as cancelled.",
       "reason": "Reason",
       "done": "Saved."
+    },
+    "pay": {
+      "take": "Take payment",
+      "title": "Payment from {{name}}",
+      "owes": "Still to pay: {{amount}}",
+      "amount": "Amount received",
+      "method": "Paid by",
+      "methods": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "mobile": "Mobile money"
+      },
+      "reference": "Bank or mobile money reference",
+      "date": "Date received",
+      "note": "Note (optional)",
+      "choose": "Choose what this pays",
+      "oldestFirst": "It pays the oldest amount first.",
+      "left": "{{amount}} left",
+      "needAmount": "Enter an amount above 0.",
+      "needReference": "Enter the reference.",
+      "save": "Save and make receipt",
+      "done": "Receipt {{number}}: {{amount}} received.",
+      "receipts": "Receipts",
+      "print": "Print",
+      "printA4": "A4",
+      "printRoll": "80 mm",
+      "printFor": "Print receipt {{number}}",
+      "printRollFor": "Print receipt {{number}} on other paper",
+      "void": "VOID",
+      "voidAction": "Void",
+      "voidFor": "Void receipt {{number}}",
+      "voidHelp": "The receipt stays, marked VOID, and the money goes back on what it paid. Its number is never used again.",
+      "voided": "Receipt voided."
     }
   },
   "activity": {
@@ -103,6 +136,10 @@
         "updated": "Changed a fee type: {{label}}",
         "deleted": "Deleted a fee type: {{label}}",
         "restored": "Restored a fee type: {{label}}"
+      },
+      "payment": {
+        "received": "Received a payment: {{label}}",
+        "voided": "Voided a receipt: {{label}}"
       }
     },
     "things": {
@@ -115,7 +152,9 @@
       "due_on": "Due date",
       "instalments": "Parts",
       "total": "Total",
-      "charged": "New amounts for students"
+      "charged": "New amounts for students",
+      "receipt": "Receipt",
+      "method": "Paid by"
     }
   }
 }

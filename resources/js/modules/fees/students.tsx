@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SchoolDateField } from '@/components/school-date-field'
 import { type Account, type Charge, feesApi } from './api'
+import { PaymentsList, TakePayment } from './payments'
 
 const failed = (e: unknown, fallback: string) =>
   toast.error(e instanceof ApiError ? e.message : fallback)
@@ -112,6 +113,7 @@ function AccountView({ id }: { id: string }) {
     queryFn: () => feesApi.account(id),
   })
   const [adding, setAdding] = useState(false)
+  const [paying, setPaying] = useState(false)
   const [moving, setMoving] = useState<Charge | null>(null)
   const [cancelling, setCancelling] = useState<Charge | null>(null)
   const data = account.data
@@ -255,14 +257,33 @@ function AccountView({ id }: { id: string }) {
           </Table>
         </div>
       )}
-      {manage && (
-        <Button
-          variant='outline'
-          className='w-fit'
-          onClick={() => setAdding(true)}
-        >
-          {t('fees.account.add')}
-        </Button>
+      <div className='flex flex-wrap gap-2'>
+        {can('fees.collect') && (
+          <Button onClick={() => setPaying(true)}>{t('fees.pay.take')}</Button>
+        )}
+        {manage && (
+          <Button variant='outline' onClick={() => setAdding(true)}>
+            {t('fees.account.add')}
+          </Button>
+        )}
+      </div>
+      <PaymentsList
+        account={data}
+        onChanged={() => {
+          void client.invalidateQueries({ queryKey: key })
+          void client.invalidateQueries({ queryKey: ['fees', 'search'] })
+        }}
+      />
+      {paying && (
+        <TakePayment
+          account={data}
+          today={data.today}
+          onClose={() => setPaying(false)}
+          onDone={() => {
+            void client.invalidateQueries({ queryKey: key })
+            void client.invalidateQueries({ queryKey: ['fees', 'search'] })
+          }}
+        />
       )}
       {adding && (
         <AddCharge

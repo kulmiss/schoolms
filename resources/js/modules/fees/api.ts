@@ -1,4 +1,4 @@
-import { del, get, patch, post, put } from '@/lib/api'
+import { del, get, getBlob, patch, post, put } from '@/lib/api'
 
 /** Amounts are plain decimal text ("1250.50"); the server keeps whole minor units. */
 export type Amount = string
@@ -56,8 +56,23 @@ export interface Charge {
   by_hand: boolean
 }
 
+export type PayMethod = 'cash' | 'bank' | 'mobile'
+
+export interface PaymentRow {
+  id: string
+  receipt_no: string
+  amount: Amount
+  method: PayMethod
+  reference: string | null
+  paid_on: string
+  voided: { at: string; reason: string | null } | null
+}
+
 export interface Account {
   currency: string
+  /** Today in the school's time zone. */
+  today: string
+  payments: PaymentRow[]
   student: { id: string; name: string; number: string; status: string }
   totals: Record<
     'charged' | 'discount' | 'paid' | 'balance' | 'overdue',
@@ -107,6 +122,40 @@ export const feesApi = {
   ) => post<Account>(`/fees/students/${student}/charges`, body),
   moveCharge: (id: string, dueOn: string) =>
     patch<Account>(`/fees/charges/${id}`, { due_on: dueOn }),
+  pay: (
+    student: string,
+    body: {
+      amount: Amount
+      method: PayMethod
+      reference: string | null
+      paid_on: string
+      note: string | null
+      split: { charge: string; amount: Amount }[] | null
+    }
+  ) =>
+    post<PaymentRow & { balance_after: Amount }>(
+      `/fees/students/${student}/payments`,
+      body
+    ),
+  voidPayment: (id: string, reason: string) =>
+    post<PaymentRow>(`/fees/payments/${id}/void`, { reason }),
+  receiptPath: (id: string, paper: 'A4' | 'Letter' | 'R80') =>
+    `/fees/payments/${id}/receipt?paper=${paper}`,
   cancelCharge: (id: string, reason: string) =>
     post<Account>(`/fees/charges/${id}/cancel`, { reason }),
+}
+
+/** Opens a PDF in a new tab (read with the session, never a public link). */
+export async function openPdf(path: string): Promise<void> {
+  const tab = window.open('', '_blank')
+  try {
+    const blob = await getBlob(path)
+    const url = URL.createObjectURL(blob)
+    if (tab) tab.location.href = url
+    else window.location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (e) {
+    tab?.close()
+    throw e
+  }
 }

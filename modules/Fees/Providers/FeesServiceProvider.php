@@ -31,6 +31,7 @@ final class FeesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'fees');
 
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'fee_type', model: FeeType::class, label: 'recycle.types.fee_type', managePermission: 'fees.manage'));

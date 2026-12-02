@@ -79,4 +79,21 @@ final class MpdfRendererTest extends TestCase
         $this->expectException(\LogicException::class);
         $renderer->sheets($renderer->render(['a', 'b', 'c'], 'CR80'), 'A4', true);
     }
+
+    public function test_till_roll_pages_are_as_long_as_their_content(): void
+    {
+        $renderer = app(MpdfRenderer::class);
+        $short = '<p>Receipt</p>';
+        $long = str_repeat('<p>Line</p>', 60);
+        $pdf = $renderer->render([$short, $long], 'R80', 'Receipts');
+        preg_match_all('#/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]#', $pdf, $boxes, PREG_SET_ORDER);
+
+        $this->assertSame(2, preg_match_all('#/Type /Page[^s]#', $pdf));
+        $widths = array_unique(array_map(fn (array $b): string => (string) round((float) $b[1], 1), $boxes));
+        $this->assertSame(['226.8'], array_values($widths));
+        $heights = array_map(fn (array $b): float => (float) $b[2], $boxes);
+        // The short receipt is not a long strip of blank paper; the long one is longer.
+        $this->assertLessThan(300.0, min($heights));
+        $this->assertGreaterThan(min($heights) * 2, max($heights));
+    }
 }

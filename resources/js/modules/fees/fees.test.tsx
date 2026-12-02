@@ -32,8 +32,20 @@ const setup = {
   ],
 }
 
-const account = (cancelled = false) => ({
+const payment = (voided = false) => ({
+  id: 'p1',
+  receipt_no: 'MAIN-000001',
+  amount: '5000.00',
+  method: 'cash',
+  reference: null,
+  paid_on: '2026-10-20',
+  voided: voided ? { at: '2026-10-20T10:00:00Z', reason: 'Wrong' } : null,
+})
+
+const account = (cancelled = false, payments: unknown[] = []) => ({
   currency: 'KES',
+  today: '2026-10-20',
+  payments,
   student: {
     id: 's1',
     name: 'Amina Otieno',
@@ -70,7 +82,7 @@ const account = (cancelled = false) => ({
 
 type Call = { path: string; method: string; body: unknown }
 
-function server(permissions: string[]) {
+function server(permissions: string[], paid = false, voided = false) {
   const who = me()
   const person = {
     ...who,
@@ -104,9 +116,20 @@ function server(permissions: string[]) {
           ],
         },
       }
-    if (path === '/fees/students/s1') return { status: 200, body: account() }
+    if (path === '/fees/students/s1')
+      return {
+        status: 200,
+        body: account(false, paid ? [payment(voided)] : []),
+      }
     if (path === '/fees/charges/c1/cancel')
       return { status: 200, body: account(true) }
+    if (path === '/fees/students/s1/payments')
+      return {
+        status: 201,
+        body: { ...payment(), balance_after: '10000.00' },
+      }
+    if (path === '/fees/payments/p1/void')
+      return { status: 200, body: payment(true) }
     return { status: 200, body: {} }
   })
   return calls
@@ -130,6 +153,105 @@ describe('fees', () => {
     ).toBeInTheDocument()
     expect(screen.getAllByText(/15,000\.00/).length).toBeGreaterThanOrEqual(3)
     expect(screen.getByText('overdue')).toBeInTheDocument()
+  })
+
+  it('takes a payment: oldest first, or as the cashier chooses', async () => {
+    const calls = server(['fees.view', 'fees.collect'])
+    renderApp('/fees')
+    await userEvent.type(await screen.findByLabelText('Find a student'), 'ami')
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Amina Otieno/ })
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Take payment' })
+    )
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(
+      within(dialog).getByLabelText('Amount received'),
+      '5000'
+    )
+    await userEvent.click(
+      within(dialog).getByRole('combobox', { name: 'Paid by' })
+    )
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Mobile money' })
+    )
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Save and make receipt' })
+    )
+    expect(
+      await within(dialog).findByText('Enter the reference.')
+    ).toBeInTheDocument()
+    expect(calls.some((c) => c.path === '/fees/students/s1/payments')).toBe(
+      false
+    )
+
+    await userEvent.type(
+      within(dialog).getByLabelText('Bank or mobile money reference'),
+      ' QK7 '
+    )
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Save and make receipt' })
+    )
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.path === '/fees/students/s1/payments')?.body
+      ).toEqual({
+        amount: '5000.00',
+        method: 'mobile',
+        reference: 'QK7',
+        paid_on: '2026-10-20',
+        note: null,
+        split: null,
+      })
+    )
+    expect(
+      await screen.findByText(/Receipt MAIN-000001: .*5,000\.00 received\./)
+    ).toBeInTheDocument()
+  })
+
+  it('voids a receipt only with a reason, for people allowed to', async () => {
+    const calls = server(['fees.view', 'fees.void'], true)
+    renderApp('/fees')
+    await userEvent.type(await screen.findByLabelText('Find a student'), 'ami')
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Amina Otieno/ })
+    )
+    expect(await screen.findByText('MAIN-000001')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Take payment' })
+    ).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Void receipt MAIN-000001' })
+    )
+    const dialog = await screen.findByRole('alertdialog')
+    const confirm = within(dialog).getByRole('button', { name: 'Void' })
+    expect(confirm).toBeDisabled()
+    await userEvent.type(
+      within(dialog).getByLabelText('Reason'),
+      'Wrong student'
+    )
+    await userEvent.click(confirm)
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.path === '/fees/payments/p1/void')?.body
+      ).toEqual({
+        reason: 'Wrong student',
+      })
+    )
+  })
+
+  it('shows a void receipt without a void button', async () => {
+    server(['fees.view', 'fees.void'], true, true)
+    renderApp('/fees')
+    await userEvent.type(await screen.findByLabelText('Find a student'), 'ami')
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Amina Otieno/ })
+    )
+    expect(await screen.findByText('VOID')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Void receipt MAIN-000001' })
+    ).not.toBeInTheDocument()
   })
 
   it('cancels a charge only with a reason', async () => {

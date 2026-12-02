@@ -1,5 +1,7 @@
 {
     "permissions.fees_view": "See fees and student accounts",
     "permissions.fees_manage": "Set up fees and change what students owe",
-    "recycle.types.fee_type": "Fee types"
+    "recycle.types.fee_type": "Fee types",
+    "permissions.fees_collect": "Take payments and print receipts",
+    "permissions.fees_void": "Void receipts (with a reason)"
 }

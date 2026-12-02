@@ -21,11 +21,20 @@ final class MpdfRenderer implements PdfRenderer
      */
     private const PAPER = ['A4' => 'A4', 'Letter' => 'Letter', 'CR80' => [54.0, 85.6]];
 
+    /** Till-roll width (80 mm receipts) and the long page used to measure one first, in millimetres. */
+    private const ROLL_WIDTH = 80.0;
+
+    private const ROLL_PROBE = 1000.0;
+
     /** Space kept free around a sheet of cards, in millimetres (most printers cannot print there). */
     private const SHEET_MARGIN = 8.0;
 
     public function render(array $pages, string $paper = 'A4', string $title = '', bool $landscape = false): string
     {
+        if ($paper === 'R80') {
+            return $this->roll($pages, $title);
+        }
+
         $pdf = new Mpdf([
             'tempDir' => $this->tempDir(),
             'format' => self::PAPER[$paper],
@@ -45,6 +54,41 @@ final class MpdfRenderer implements PdfRenderer
         foreach ($pages as $i => $html) {
             if ($i > 0) {
                 $pdf->AddPage();
+            }
+
+            $pdf->WriteHTML($html);
+        }
+
+        return $pdf->Output('', 'S');
+    }
+
+    /**
+     * Till-roll pages (80 mm receipts): each page is measured first, then printed exactly that long,
+     * so the printer does not feed blank paper.
+     *
+     * @param  list<string>  $pages
+     */
+    private function roll(array $pages, string $title): string
+    {
+        $options = fn (float $height): array => ['tempDir' => $this->tempDir(), 'format' => [self::ROLL_WIDTH, $height], 'orientation' => 'P',
+            'margin_left' => 4, 'margin_right' => 4, 'margin_top' => 4, 'margin_bottom' => 4, 'margin_header' => 0, 'margin_footer' => 0,
+            'autoScriptToLang' => true, 'autoLangToFont' => true, 'default_font' => 'dejavusans'];
+        $heights = [];
+
+        foreach ($pages as $html) {
+            $probe = new Mpdf($options(self::ROLL_PROBE));
+            $probe->WriteHTML($html);
+            // Never shorter than the paper is wide: mPDF would turn the page sideways.
+            $heights[] = max(self::ROLL_WIDTH + 1, ceil($probe->y + 6));
+        }
+
+        $pdf = new Mpdf($options($heights[0] ?? self::ROLL_WIDTH + 1));
+        $pdf->SetTitle($title);
+        $pdf->SetCreator('SchoolMS');
+
+        foreach ($pages as $i => $html) {
+            if ($i > 0) {
+                $pdf->AddPageByArray(['sheet-size' => [self::ROLL_WIDTH, $heights[$i]], 'orientation' => 'P']);
             }
 
             $pdf->WriteHTML($html);

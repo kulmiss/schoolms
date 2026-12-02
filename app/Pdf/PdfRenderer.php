@@ -9,7 +9,7 @@ interface PdfRenderer
 {
     /**
      * @param  list<string>  $pages  HTML of each page (each starts on a new sheet)
-     * @param  'A4'|'Letter'|'CR80'  $paper
+     * @param  'A4'|'Letter'|'CR80'|'R80'  $paper  R80 = an 80 mm till roll; each page is as long as its content
      * @param  bool  $landscape  sideways sheets (certificates)
      */
     public function render(array $pages, string $paper = 'A4', string $title = '', bool $landscape = false): string;
