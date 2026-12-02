@@ -217,7 +217,8 @@
       "state": "Attendance",
       "closedBranch": "Closed (holiday)",
       "lessons": "{{taken}} of {{planned}} lessons taken"
-    }
+    },
+    "sentLate": "Sent late: saved on the phone without internet at {{time}}."
   },
   "activity": {
     "actions": {
@@ -228,6 +229,14 @@
     },
     "things": {
       "attendance_status": "attendance mark"
+    },
+    "fields": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused",
+      "marks_changed": "Marks changed",
+      "sent_late": "Sent late (saved on the phone at)"
     }
   }
 }

@@ -15,5 +15,5 @@ None.
 - Speed numbers and how to repeat them: `docs/dev/speed.md` (`scripts/measure-big-school.mjs`).
 - Browser tests read the demo data through the app's own API (with the page's sign-in) to pick a class and a school day.
 
-## Open questions for the owner
-- Q22 (Phase 3): an offline save that reaches the school the next day. A (recommended): accept it up to 3 days late if the phone saved it on that day; log "sent late"; never overwrite office changes. B: refuse (today's behaviour).
+## Answered
+- Q22: A — see D78.

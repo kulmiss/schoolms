@@ -41,6 +41,8 @@ export interface Sheet {
     version: number
     at: string
     changed_at: string
+    /** Saved on a phone without internet on its day, received later (Q22). */
+    sent_late: string | null
     counts: Record<Kind, number>
   } | null
   /** Shown from the copy on this phone (no internet). */
@@ -75,12 +77,20 @@ export const attendanceApi = {
       data: { id: string; label: string }[]
     }>('/attendance/sections'),
   sheet: (q: SheetQuery) => get<Sheet>(`/attendance/sheet?${query(q)}`),
-  save: (q: SheetQuery, marks: Mark[], clientId: string, baseVersion: number) =>
+  /** `savedAt`: when the phone kept the list offline (it may then arrive after its day). */
+  save: (
+    q: SheetQuery,
+    marks: Mark[],
+    clientId: string,
+    baseVersion: number,
+    savedAt?: string
+  ) =>
     put<Sheet>('/attendance/sheet', {
       ...q,
       marks,
       client_id: clientId,
       base_version: baseVersion,
+      ...(savedAt ? { saved_at: savedAt } : {}),
     }),
   statuses: () =>
     get<{

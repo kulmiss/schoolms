@@ -10,6 +10,7 @@ use App\Features\Features;
 use App\Models\User;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -36,6 +37,12 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  */
 final class AttendanceBook
 {
+    /** Q22/D78: how many days after its day a list saved offline may still arrive. */
+    public const SENT_LATE_DAYS = 3;
+
+    /** A phone clock may run a little fast. */
+    private const PHONE_CLOCK_SLACK_MINUTES = 10;
+
     public function __construct(
         private readonly Access $access,
         private readonly ActivityLog $activity,
@@ -112,9 +119,13 @@ final class AttendanceBook
      * 0 = it was not taken yet) a save made on an older copy is refused, never silently
      * written over someone else's change.
      *
+     * $phoneSavedAt: when the phone kept the list because there was no internet. Q22/D78:
+     * a teacher's list saved on its own day may still arrive up to 3 days later ("sent late"),
+     * only if nobody changed the list since (the office's changes always win).
+     *
      * @param  array<string, array{status: string, note?: string|null}>  $marks  student id => mark
      */
-    public function save(User $user, Section $section, string $date, ?TimetableEntry $entry, array $marks, ?string $clientUuid, ?int $baseVersion = null): AttendanceSession
+    public function save(User $user, Section $section, string $date, ?TimetableEntry $entry, array $marks, ?string $clientUuid, ?int $baseVersion = null, ?CarbonImmutable $phoneSavedAt = null): AttendanceSession
     {
         if ($clientUuid !== null) {
             $replay = AttendanceSession::query()->where('client_uuid', $clientUuid)->first();
@@ -134,7 +145,11 @@ final class AttendanceBook
             throw ValidationException::withMessages(['date' => __('Attendance cannot be taken on this day.')]);
         }
 
-        if ($sheet->locked !== null) {
+        $late = $sheet->locked === 'only_today' && $phoneSavedAt !== null;
+
+        if ($late) {
+            $this->checkSentLate($date, $phoneSavedAt, $clientUuid, $baseVersion);
+        } elseif ($sheet->locked !== null) {
             throw new HttpException(403, $sheet->locked === 'only_today'
                 ? (string) __('Only the office can change attendance after the day. Ask the principal or the registrar.')
                 : (string) __('You cannot take attendance for this class.'));
@@ -158,7 +173,7 @@ final class AttendanceBook
         $membership = $this->access->membership($user);
 
         try {
-            return DB::transaction(function () use ($section, $date, $entry, $marks, $clientUuid, $baseVersion, $students, $statuses, $year, $membership): AttendanceSession {
+            return DB::transaction(function () use ($section, $date, $entry, $marks, $clientUuid, $baseVersion, $students, $statuses, $year, $membership, $late, $phoneSavedAt): AttendanceSession {
                 $session = AttendanceSession::query()->where('section_id', $section->id)->where('on_date', $date)
                     ->where('slot', $this->slot($entry))->lockForUpdate()->first();
                 $isNew = $session === null;
@@ -178,6 +193,7 @@ final class AttendanceBook
                     'subject_id' => $entry?->subject_id,
                     'taken_by' => $membership?->id,
                     'client_uuid' => $clientUuid,
+                    'phone_saved_at' => $late ? $phoneSavedAt : null,
                 ]));
 
                 $old = AttendanceRecord::query()->where('attendance_session_id', $session->id)->get()->keyBy('student_id');
@@ -217,12 +233,14 @@ final class AttendanceBook
 
                 if (! $isNew) {
                     $this->activity->quietly(fn () => $session->update(['updated_by' => $membership?->id, 'version' => $session->version + 1]
-                        + ($session->version === 0 ? ['taken_by' => $membership?->id] : [])));
+                        + ($session->version === 0 ? ['taken_by' => $membership?->id] : [])
+                        + ($late ? ['phone_saved_at' => $phoneSavedAt] : [])));
                 }
 
                 $counts = $this->counts($session);
+                $changes = $firstSave ? array_map(fn (int $n): array => ['new' => $n], $counts) : ['marks_changed' => ['new' => $changed]];
                 $this->activity->record($firstSave ? 'attendance.taken' : 'attendance.changed', ['type' => 'attendance', 'id' => $session->ulid, 'label' => $session->activityLabel()],
-                    $firstSave ? array_map(fn (int $n): array => ['new' => $n], $counts) : ['marks_changed' => ['new' => $changed]]);
+                    $changes + ($late ? ['sent_late' => ['new' => $phoneSavedAt->setTimezone($this->calendar->timezone())->format('Y-m-d H:i')]] : []));
 
                 return $session;
             });
@@ -268,6 +286,34 @@ final class AttendanceBook
         }
 
         return $counts;
+    }
+
+    /**
+     * Q22/D78: a list kept on the phone may arrive after its day only when the phone saved it
+     * on that day (school time), at most 3 days ago, as one offline save (client id) made on a
+     * known version. Whether someone changed the list since is checked when saving (409).
+     */
+    private function checkSentLate(string $date, CarbonImmutable $phoneSavedAt, ?string $clientUuid, ?int $baseVersion): void
+    {
+        $timezone = $this->calendar->timezone();
+        $now = CarbonImmutable::now($timezone);
+        $savedOn = $phoneSavedAt->setTimezone($timezone)->toDateString();
+
+        if ($clientUuid === null || $baseVersion === null) {
+            throw new HttpException(403, (string) __('Only the office can change attendance after the day. Ask the principal or the registrar.'));
+        }
+
+        if ($phoneSavedAt->greaterThan($now->addMinutes(self::PHONE_CLOCK_SLACK_MINUTES))) {
+            throw new HttpException(403, (string) __('The phone\'s clock is wrong (the save is in the future). Ask the office to enter this list.'));
+        }
+
+        if ($savedOn !== $date) {
+            throw new HttpException(403, (string) __('This list was not saved on the phone on its own day. Ask the office to enter it.'));
+        }
+
+        if (CarbonImmutable::parse($date, $timezone)->addDays(self::SENT_LATE_DAYS)->toDateString() < $now->toDateString()) {
+            throw new HttpException(403, (string) __('This list was sent more than :days days late. Ask the office to enter it.', ['days' => self::SENT_LATE_DAYS]));
+        }
     }
 
     /** Lesson attendance is kept per period; daily attendance uses slot 0. */

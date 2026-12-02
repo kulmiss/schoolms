@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Modules\Academic\Models\AcademicYear;
+use Modules\Attendance\AttendanceBook;
 use Modules\Attendance\Models\AttendanceAlert;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\AttendanceSession;
@@ -308,6 +309,91 @@ final class AttendanceTest extends TestCase
         $this->save(self::TODAY, $marks, ['base_version' => 0])->assertStatus(409);
 
         $this->sheet(self::TODAY)->assertJsonPath('taken.version', 2)->assertJsonPath('taken.counts.late', 1)->assertJsonPath('taken.counts.absent', 0);
+    }
+
+    /** Q22/D78 */
+    public function test_a_list_saved_offline_on_its_day_may_arrive_later_and_is_marked_sent_late(): void
+    {
+        $this->switchTo($this->classTeacher)->fromApp();
+        $id = (string) Str::uuid();
+        // Kept on the phone on Monday at 23:59 school time (20:59 UTC); sent on Tuesday.
+        $late = ['client_id' => $id, 'base_version' => 0, 'saved_at' => '2026-09-07T20:59:00Z'];
+
+        $this->save(self::YESTERDAY, ['Amina' => 'absent', 'Brian' => 'present'], $late)->assertOk()
+            ->assertJsonPath('taken.counts.absent', 1)
+            ->assertJsonPath('taken.sent_late', '2026-09-07T20:59:00+00:00')
+            ->assertJsonPath('locked', 'only_today');
+        // The phone sends it again (no answer the first time): saved once.
+        $this->save(self::YESTERDAY, ['Amina' => 'absent', 'Brian' => 'present'], $late)->assertOk();
+
+        $this->inSchool($this->school, function (): void {
+            $this->assertSame(1, AttendanceSession::query()->count());
+            $entry = ActivityEntry::query()->where('action', 'attendance.taken')->sole();
+            $this->assertSame(['new' => '2026-09-07 23:59'], $entry->changes['sent_late']);
+            // A parent alert is recorded as for any absence.
+            $this->assertSame(1, AttendanceAlert::query()->count());
+        });
+
+        // Sent on time (on the day, with the phone's time): a normal save, not "sent late".
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->save(self::TODAY, ['Amina' => 'present', 'Brian' => 'present', 'Chebet' => 'present'],
+            ['client_id' => (string) Str::uuid(), 'base_version' => 0, 'saved_at' => '2026-09-08T06:00:00Z'])
+            ->assertOk()->assertJsonPath('taken.sent_late', null);
+    }
+
+    public function test_a_late_list_never_overwrites_the_office(): void
+    {
+        // The teacher's phone kept Monday's list (not taken yet) while the office took it.
+        $this->switchTo($this->withRole($this->school, DefaultRoles::REGISTRAR))->fromApp();
+        $this->save(self::YESTERDAY, ['Amina' => 'excused', 'Brian' => 'present'])->assertOk();
+
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->save(self::YESTERDAY, ['Amina' => 'absent', 'Brian' => 'absent'],
+            ['client_id' => (string) Str::uuid(), 'base_version' => 0, 'saved_at' => '2026-09-07T08:00:00Z'])
+            ->assertStatus(409)->assertJsonPath('message', 'Someone changed this list after you opened it. Reload the page to see it.');
+
+        $this->sheet(self::YESTERDAY)->assertJsonPath('taken.version', 1)->assertJsonPath('taken.counts.excused', 1)
+            ->assertJsonPath('taken.counts.absent', 0)->assertJsonPath('taken.sent_late', null);
+    }
+
+    public function test_a_late_list_must_be_saved_on_its_day_and_sent_within_three_days(): void
+    {
+        $this->switchTo($this->classTeacher)->fromApp();
+        $marks = ['Amina' => 'absent', 'Brian' => 'present'];
+        $send = fn (array $extra) => $this->save(self::YESTERDAY, $marks, $extra + ['client_id' => (string) Str::uuid(), 'base_version' => 0]);
+        $office = 'Only the office can change attendance after the day. Ask the principal or the registrar.';
+
+        // Saved on Tuesday 00:30 school time: not on Monday.
+        $send(['saved_at' => '2026-09-07T21:30:00Z'])->assertForbidden()
+            ->assertJsonPath('message', 'This list was not saved on the phone on its own day. Ask the office to enter it.');
+        // A phone clock ahead of the school.
+        $send(['saved_at' => '2026-09-08T08:00:00Z'])->assertForbidden()
+            ->assertJsonPath('message', 'The phone\'s clock is wrong (the save is in the future). Ask the office to enter this list.');
+        // Not an offline save: no save id, or no version.
+        $this->save(self::YESTERDAY, $marks, ['base_version' => 0, 'saved_at' => '2026-09-07T08:00:00Z'])->assertForbidden()->assertJsonPath('message', $office);
+        $this->save(self::YESTERDAY, $marks, ['client_id' => (string) Str::uuid(), 'saved_at' => '2026-09-07T08:00:00Z'])->assertForbidden()->assertJsonPath('message', $office);
+        $this->save(self::YESTERDAY, $marks, ['client_id' => 'not-a-uuid', 'base_version' => 0, 'saved_at' => 'soon'])->assertJsonValidationErrors(['client_id', 'saved_at']);
+
+        // Three days later is the last day: Thursday 10 Sep until 23:59 school time.
+        $this->assertSame(3, AttendanceBook::SENT_LATE_DAYS);
+        $this->travelTo(CarbonImmutable::parse('2026-09-11 00:01:00', 'Africa/Nairobi'));
+        $this->switchTo($this->classTeacher)->fromApp();
+        $send(['saved_at' => '2026-09-07T08:00:00Z'])->assertForbidden()
+            ->assertJsonPath('message', 'This list was sent more than 3 days late. Ask the office to enter it.');
+        $this->travelTo(CarbonImmutable::parse('2026-09-10 23:59:00', 'Africa/Nairobi'));
+        $this->switchTo($this->classTeacher)->fromApp();
+        $send(['saved_at' => '2026-09-07T08:00:00Z'])->assertOk()->assertJsonPath('taken.sent_late', '2026-09-07T08:00:00+00:00');
+
+        $this->inSchool($this->school, fn () => $this->assertSame(1, AttendanceSession::query()->count()));
+    }
+
+    public function test_a_late_list_does_not_let_other_teachers_in(): void
+    {
+        // Sent late only helps the list's own teacher; others are still kept out.
+        $this->switchTo($this->otherTeacher)->fromApp();
+        $this->save(self::YESTERDAY, ['Amina' => 'absent', 'Brian' => 'present'],
+            ['client_id' => (string) Str::uuid(), 'base_version' => 0, 'saved_at' => '2026-09-07T08:00:00Z'])->assertNotFound();
+        $this->inSchool($this->school, fn () => $this->assertSame(0, AttendanceSession::query()->count()));
     }
 
     public function test_saving_the_same_marks_again_changes_nothing(): void

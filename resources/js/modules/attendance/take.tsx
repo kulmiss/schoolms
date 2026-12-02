@@ -428,6 +428,13 @@ function SheetEditor({
               })
             : t('attendance.notSaved')}{' '}
           {t('attendance.counts', kinds)}
+          {data.taken?.sent_late && (
+            <span className='block'>
+              {t('attendance.sentLate', {
+                time: dates.dateTime(data.taken.sent_late),
+              })}
+            </span>
+          )}
         </p>
         {editable && present && (
           <div className='flex flex-wrap gap-2'>

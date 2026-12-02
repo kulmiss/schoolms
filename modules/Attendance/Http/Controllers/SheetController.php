@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StoredFile;
 use App\Models\User;
 use App\Tenancy\CurrentSchool;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Academic\Models\Section;
@@ -67,6 +68,8 @@ final class SheetController extends Controller
             'client_id' => ['nullable', 'uuid'],
             // The version the person opened (0 = not taken yet); an older copy is refused.
             'base_version' => ['nullable', 'integer', 'min:0'],
+            // When the phone kept the list without internet (Q22: it may arrive late).
+            'saved_at' => ['nullable', 'date'],
             'marks' => ['present', 'array', 'max:200'],
             'marks.*.student' => ['required', 'string', 'distinct'],
             'marks.*.status' => ['required', 'string'],
@@ -80,7 +83,8 @@ final class SheetController extends Controller
         }
 
         $this->book->save($user, $section, $date, $entry, $marks, isset($data['client_id']) ? (string) $data['client_id'] : null,
-            isset($data['base_version']) ? (int) $data['base_version'] : null);
+            isset($data['base_version']) ? (int) $data['base_version'] : null,
+            isset($data['saved_at']) ? CarbonImmutable::parse((string) $data['saved_at']) : null);
 
         return response()->json($this->present($this->book->sheet($user, $section, $date, $entry)));
     }
@@ -145,6 +149,8 @@ final class SheetController extends Controller
                 'version' => $session->version,
                 'at' => $session->created_at->toIso8601String(),
                 'changed_at' => $session->updated_at->toIso8601String(),
+                // Saved on a phone without internet on its day, received later (Q22).
+                'sent_late' => $session->phone_saved_at?->toIso8601String(),
                 'counts' => $this->book->counts($session),
             ],
             'statuses' => $this->statuses->all()->where('is_active', true)->values()->map(fn (AttendanceStatus $s): array => StatusController::present($s))->all(),

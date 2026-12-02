@@ -48,7 +48,12 @@ function teacher() {
 /** A server that can be "unplugged"; it answers like the real one. */
 function server() {
   const person = teacher()
-  const state = { online: true, version: 0, reject: null as string | null }
+  const state = {
+    online: true,
+    version: 0,
+    reject: null as string | null,
+    sentLate: null as string | null,
+  }
   const calls: Call[] = []
   mockApi((path, init) => {
     const method = init.method ?? 'GET'
@@ -90,6 +95,7 @@ function server() {
                   version: state.version,
                   at: '2026-09-08T07:00:00Z',
                   changed_at: `2026-09-08T07:0${state.version}:00Z`,
+                  sent_late: state.sentLate,
                   counts: { present: 1, absent: 1, late: 0, excused: 0 },
                 },
           statuses,
@@ -170,6 +176,22 @@ describe('attendance without internet', () => {
       ],
     })
     expect(puts[0]?.body.client_id).toMatch(/^[0-9a-f-]{36}$/)
+    // The phone says when it kept the list (Q22: it may arrive after its day).
+    const savedAt = String(puts[0]?.body.saved_at)
+    expect(savedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+    expect(Math.abs(Date.parse(savedAt) - Date.now())).toBeLessThan(60_000)
+  })
+
+  it('shows when a list arrived late from a phone', async () => {
+    const { state } = server()
+    state.version = 1
+    state.sentLate = '2026-09-07T20:59:00Z'
+    renderApp('/attendance')
+    expect(
+      await screen.findByText(
+        /^Sent late: saved on the phone without internet at /
+      )
+    ).toBeInTheDocument()
   })
 
   it('shows the list saved on the phone when it is opened offline', async () => {

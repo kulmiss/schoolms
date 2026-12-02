@@ -19,9 +19,13 @@ final class SchoolCalendar
     /** Today's date where the school is ("YYYY-MM-DD"), not where the server is. */
     public function today(): string
     {
-        $school = $this->context->get();
+        return CarbonImmutable::now($this->timezone())->toDateString();
+    }
 
-        return CarbonImmutable::now($school === null ? 'UTC' : $school->timezone)->toDateString();
+    /** The school's time zone (UTC outside a school). */
+    public function timezone(): string
+    {
+        return $this->context->get()->timezone ?? 'UTC';
     }
 
     public function isWeekend(string $isoDay): bool
