@@ -101,7 +101,13 @@ final class DemoSeederTest extends TestCase
                 $this->assertGreaterThan(0, AttendanceAlert::query()->whereNull('sent_at')->count());
 
                 // Exams in every term of both years; for each class a term's exams add up to 100%.
-                $this->assertGreaterThan(0, Exam::query()->where('status', 'closed')->count(), "$school->code past exams");
+                // Last year's results are published; this year's past exams are closed or still open for marks.
+                $this->assertGreaterThan(0, Exam::query()->where('status', 'published')->count(), "$school->code published exams");
+                $this->assertSame(0, Exam::query()->where('status', 'published')->whereNull('published_at')->count());
+                $this->assertSame(0, ExamSubject::query()->whereNull('sits_on')->whereIn('exam_id', Exam::query()->where('status', '!=', 'draft')->select('id'))->count(), "$school->code exam timetable");
+                foreach (ExamSubject::query()->whereNotNull('sits_on')->distinct()->pluck('sits_on') as $day) {
+                    $this->assertTrue($calendar->isOpen($day->toDateString()), "$school->code has an exam on closed day {$day->toDateString()}");
+                }
                 foreach (Term::query()->get() as $term) {
                     foreach (app(ExamPlanner::class)->weights($term) as $w) {
                         $this->assertSame(10000, $w['weight_bp'], "$school->code {$w['class']->name} {$term->name}");
@@ -111,7 +117,7 @@ final class DemoSeederTest extends TestCase
                 // Marks for every past exam; results can be worked out and ranked.
                 $this->assertGreaterThan($active * 20, Mark::query()->count(), "$school->code marks");
                 $this->assertSame(0, Mark::query()->whereNotIn('exam_subject_id', ExamSubject::query()->whereIn('exam_id', Exam::query()->where('status', '!=', 'draft')->select('id'))->select('id'))->count(), 'no marks in draft exams');
-                $closed = Exam::query()->where('status', 'closed')->where('name', 'End of term')->firstOrFail();
+                $closed = Exam::query()->where('status', 'published')->where('name', 'End of term')->firstOrFail();
                 $section = Section::query()->with('schoolClass')
                     ->whereIn('class_id', ExamClass::query()->where('exam_id', $closed->id)->select('class_id'))->firstOrFail();
                 $this->assertGreaterThan(0, app(Results::class)->exam($closed->load('term'), $section)['ranked'], "$school->code results");

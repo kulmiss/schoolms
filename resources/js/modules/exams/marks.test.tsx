@@ -177,6 +177,8 @@ function server(options: { locked?: string } = {}) {
           students,
         },
       }
+    if (path === '/exams/change-requests' && method === 'POST')
+      return { status: 201, body: {} }
     if (path.startsWith('/exams/results'))
       return {
         status: 200,
@@ -319,6 +321,46 @@ describe('entering marks', () => {
         { student: 's3', state: null, score: null, word: null },
       ],
     })
+  })
+
+  it('asks the principal to change a published mark', async () => {
+    const { calls } = server({ locked: 'published' })
+    await openSheet()
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Ask to change' })[1]!
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      within(dialog).getByRole('heading', {
+        name: 'Change the mark of Brian Otieno',
+      })
+    ).toBeInTheDocument()
+    const send = within(dialog).getByRole('button', {
+      name: 'Send to the principal',
+    })
+    await userEvent.type(within(dialog).getByLabelText('New mark'), '51')
+    await userEvent.type(
+      within(dialog).getByLabelText('Reason'),
+      'He sat the exam late'
+    )
+    // Over the maximum (50): not sent.
+    expect(send).toBeDisabled()
+    await userEvent.clear(within(dialog).getByLabelText('New mark'))
+    await userEvent.type(within(dialog).getByLabelText('New mark'), '40')
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.path === '/exams/change-requests')?.body
+      ).toEqual({
+        sheet: 'x1',
+        section: 'sa',
+        student: 's2',
+        reason: 'He sat the exam late',
+        state: 'scored',
+        score: 40,
+        word: null,
+      })
+    )
   })
 
   it('shows why a sheet cannot be changed', async () => {

@@ -68,8 +68,20 @@ export interface Exam {
   starts_on: string | null
   ends_on: string | null
   status: ExamStatus
+  published_at: string | null
   classes: { id: string; name: string }[]
   subjects_count: number
+}
+
+export interface Sitting {
+  id: string
+  subject: string | null
+  code: string | null
+  sits_on: string | null
+  starts_at: string | null
+  ends_at: string | null
+  /** Another subject of the class at the same time. */
+  clash: boolean
 }
 
 export interface ExamDetail extends Exam {
@@ -80,8 +92,38 @@ export interface ExamDetail extends Exam {
       id: string
       subject: { id: string; name: string; code: string }
       max_marks: number
+      sits_on: string | null
+      starts_at: string | null
+      ends_at: string | null
     }[]
+    timetable: Sitting[]
   }[]
+}
+
+export interface ChangeRequest {
+  id: string
+  exam: string | null
+  subject: string | null
+  section: string | null
+  student: string | null
+  old: string
+  new: string
+  max_marks: number | null
+  reason: string
+  status: 'pending' | 'approved' | 'refused'
+  is_big: boolean
+  requested_by: string | null
+  asked_at: string
+  decided_by: string | null
+  decided_at: string | null
+  note: string | null
+}
+
+export interface AdmitCards {
+  exam: { id: string; name: string }
+  section: { id: string; label: string }
+  timetable: Sitting[]
+  students: { id: string; name: string; number: string | null }[]
 }
 
 export interface ClassWeight {
@@ -229,6 +271,40 @@ export const examsApi = {
       client_id: clientId,
       base_version: baseVersion,
     }),
+  setSitting: (
+    exam: string,
+    subject: string,
+    body: {
+      sits_on: string | null
+      starts_at: string | null
+      ends_at: string | null
+    }
+  ) => patch<ExamDetail>(`/exams/${exam}/subjects/${subject}`, body),
+  missing: (exam: string) =>
+    get<{
+      data: {
+        subject: string
+        section: string
+        entered: number
+        students: number
+      }[]
+    }>(`/exams/${exam}/missing`),
+  publish: (exam: string) => post<ExamDetail>(`/exams/${exam}/publish`),
+  admitCards: (exam: string, section: string) =>
+    get<AdmitCards>(`/exams/${exam}/admit-cards?section=${section}`),
+  changes: (status?: ChangeRequest['status']) =>
+    get<{ data: ChangeRequest[] }>(
+      `/exams/change-requests${status ? `?status=${status}` : ''}`
+    ),
+  askChange: (
+    ref: SheetRef,
+    body: { student: string; reason: string } & Omit<MarkInput, 'student'>
+  ) => post<ChangeRequest>('/exams/change-requests', { ...ref, ...body }),
+  decideChange: (id: string, approve: boolean, note: string) =>
+    post<ChangeRequest>(
+      `/exams/change-requests/${id}/${approve ? 'approve' : 'refuse'}`,
+      { note: note || null }
+    ),
   results: (section: string, by: { term: string } | { exam: string }) =>
     get<Results>(
       `/exams/results?section=${section}&${'term' in by ? `term=${by.term}` : `exam=${by.exam}`}`

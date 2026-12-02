@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Exams\Http\Controllers\ChangeRequestController;
 use Modules\Exams\Http\Controllers\ExamController;
 use Modules\Exams\Http\Controllers\MarkController;
 use Modules\Exams\Http\Controllers\SetupController;
@@ -19,6 +20,16 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
         Route::get('/marks', [MarkController::class, 'show'])->name('marks.show');
         Route::put('/marks', [MarkController::class, 'update'])->middleware('throttle:120,1')->name('marks.update');
         Route::get('/{exam}/sheets', [MarkController::class, 'sheets'])->name('sheets');
+        Route::post('/change-requests', [ChangeRequestController::class, 'store'])->middleware('throttle:60,1')->name('changes.store');
+    });
+
+    Route::get('/change-requests', [ChangeRequestController::class, 'index'])->middleware('can:exams.view')->name('changes.index');
+
+    Route::middleware('can:exams.publish')->group(function (): void {
+        Route::post('/change-requests/{change}/approve', [ChangeRequestController::class, 'approve'])->name('changes.approve');
+        Route::post('/change-requests/{change}/refuse', [ChangeRequestController::class, 'refuse'])->name('changes.refuse');
+        Route::post('/{exam}/publish', [ExamController::class, 'publish'])->name('publish');
+        Route::get('/{exam}/missing', [ExamController::class, 'missing'])->name('missing');
     });
 
     Route::middleware('can:exams.manage')->group(function (): void {
@@ -38,6 +49,7 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
         Route::post('/{exam}/subjects', [ExamController::class, 'storeSubject'])->name('subjects.store');
         Route::patch('/{exam}/subjects/{subject}', [ExamController::class, 'updateSubject'])->name('subjects.update');
         Route::delete('/{exam}/subjects/{subject}', [ExamController::class, 'destroySubject'])->name('subjects.destroy');
+        Route::get('/{exam}/admit-cards', [ExamController::class, 'admitCards'])->name('admit-cards');
     });
 
     Route::get('/{exam}', [ExamController::class, 'show'])->middleware('can:exams.view')->name('show');

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { examsApi, type Setup } from './api'
+import { resultsCsv } from './csv'
 
 /** A section's results: the whole term, or one exam. */
 export function ResultsTab({ setup }: { setup: Setup }) {
@@ -102,6 +104,37 @@ export function ResultsTab({ setup }: { setup: Setup }) {
         </div>
       </div>
 
+      {data && data.rows.length > 0 && (
+        <div className='flex flex-wrap gap-2 print:hidden'>
+          <Button variant='outline' size='sm' onClick={() => window.print()}>
+            {t('exams.results.print')}
+          </Button>
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => {
+              const blob = new Blob(
+                [
+                  resultsCsv(data, {
+                    student: t('exams.results.student'),
+                    average: t('exams.results.average'),
+                    grade: t('exams.results.grade'),
+                    position: t('exams.results.position'),
+                  }),
+                ],
+                { type: 'text/csv;charset=utf-8' }
+              )
+              const link = document.createElement('a')
+              link.href = URL.createObjectURL(blob)
+              link.download = `results-${data.section.label}.csv`
+              link.click()
+              URL.revokeObjectURL(link.href)
+            }}
+          >
+            {t('exams.results.csv')}
+          </Button>
+        </div>
+      )}
       {data && (
         <p className='text-sm text-muted-foreground'>
           {data.words
@@ -119,7 +152,8 @@ export function ResultsTab({ setup }: { setup: Setup }) {
         <p className='text-muted-foreground'>{t('exams.marks.noStudents')}</p>
       )}
       {data && data.rows.length > 0 && (
-        <div className='max-w-full overflow-x-auto rounded-md border'>
+        <div className='results-sheet max-w-full overflow-x-auto rounded-md border'>
+          <style>{`@media print { body * { visibility: hidden; } .results-sheet, .results-sheet * { visibility: visible; } .results-sheet { position: absolute; inset: 0; overflow: visible; } }`}</style>
           <table className='w-full border-collapse text-sm'>
             <caption className='sr-only'>
               {t('exams.results.caption', { section: data.section.label })}

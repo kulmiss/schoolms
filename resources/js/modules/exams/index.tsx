@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
 import { examsApi } from './api'
+import { ChangesTab } from './changes'
 import { ExamsList } from './exams-list'
 import { Grading } from './grading'
 import { MarksTab } from './marks'
@@ -52,6 +53,11 @@ export function ExamsPage() {
               {enter && (
                 <TabsTrigger value='marks'>{t('exams.tabs.marks')}</TabsTrigger>
               )}
+              {(enter || can('exams.publish')) && (
+                <TabsTrigger value='changes'>
+                  {t('exams.tabs.changes')}
+                </TabsTrigger>
+              )}
               <TabsTrigger value='results'>
                 {t('exams.tabs.results')}
               </TabsTrigger>
@@ -64,6 +70,11 @@ export function ExamsPage() {
             {enter && (
               <TabsContent value='marks'>
                 <MarksTab setup={setup.data} />
+              </TabsContent>
+            )}
+            {(enter || can('exams.publish')) && (
+              <TabsContent value='changes'>
+                <ChangesTab />
               </TabsContent>
             )}
             <TabsContent value='results'>

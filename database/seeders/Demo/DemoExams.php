@@ -66,23 +66,30 @@ final class DemoExams
 
         foreach ([$previous, $current] as $year) {
             foreach (Term::query()->where('academic_year_id', $year->id)->orderBy('starts_on')->get() as $term) {
-                $start = CarbonImmutable::parse($term->starts_on->toDateString());
-                $end = CarbonImmutable::parse($term->ends_on->toDateString());
+                // Exams only on school days (never in a break or on a holiday).
+                $open = $this->calendar->openDaysBetween($term->starts_on->toDateString(), $term->ends_on->toDateString());
+
+                if ($open === []) {
+                    continue;
+                }
+
+                $last = count($open) - 1;
+                $slice = fn (int $first, int $days): array => [$open[min($first, $last)], $open[min($first + $days - 1, $last)]];
+                // A short term (a quarter) keeps the same order: CAT 1, CAT 2, then the end of term.
                 $plans = [
-                    [$school, $types['CAT'], 'CAT 1', 1500, $start->addWeeks(4), 4],
-                    [$school, $types['CAT'], 'CAT 2', 1500, $start->addWeeks(9), 4],
-                    [$school, $types['EOT'], 'End of term', 7000, $end->subDays(9), 9],
-                    [$kg, $types['REV'], 'Term review', 10000, $end->subDays(9), 9],
+                    [$school, $types['CAT'], 'CAT 1', 1500, $slice(min(15, intdiv($last, 4)), 5)],
+                    [$school, $types['CAT'], 'CAT 2', 1500, $slice(min(40, intdiv($last * 2, 3)), 5)],
+                    [$school, $types['EOT'], 'End of term', 7000, $slice(max(0, $last - 6), 7)],
+                    [$kg, $types['REV'], 'Term review', 10000, $slice(max(0, $last - 6), 7)],
                 ];
 
-                foreach ($plans as [$forClasses, $type, $name, $weight, $from, $days]) {
+                foreach ($plans as [$forClasses, $type, $name, $weight, [$fromDay, $toDay]]) {
                     if ($forClasses->isEmpty()) {
                         continue;
                     }
 
-                    // Keep every exam inside its (possibly short) term.
-                    $from = $from->max($start)->min($end);
-                    $to = $from->addDays($days)->min($end);
+                    $from = CarbonImmutable::parse($fromDay);
+                    $to = CarbonImmutable::parse($toDay);
                     $exam = $this->planner->create($term, $type, [
                         'name' => $name, 'weight_bp' => $weight, 'starts_on' => $from->toDateString(), 'ends_on' => $to->toDateString(),
                     ], $forClasses);
@@ -92,7 +99,12 @@ final class DemoExams
                         $to->addDays(30)->toDateString() < $today => 'closed',
                         default => 'open',
                     };
-                    $exam->update(['status' => $status]);
+                    // Last year's results were published 30 days after each exam.
+                    $published = $year->id === $previous->id;
+                    $exam->update($published
+                        ? ['status' => 'published', 'published_at' => $to->addDays(30)->setTime(15, 0)]
+                        : ['status' => $status]);
+                    $this->timetable($exam, $from, $to);
                     $count++;
 
                     if ($status !== 'draft') {
@@ -171,6 +183,29 @@ final class DemoExams
         }
 
         return $count;
+    }
+
+    /**
+     * The exam timetable: two subjects a day (08:00–09:30 and 10:30–12:00), school days only.
+     */
+    private function timetable(Exam $exam, CarbonImmutable $from, CarbonImmutable $to): void
+    {
+        $days = $this->calendar->openDaysBetween($from->toDateString(), $to->toDateString());
+
+        if ($days === []) {
+            return;
+        }
+
+        foreach (ExamSubject::query()->where('exam_id', $exam->id)->with('subject')->get()->groupBy('class_id') as $subjects) {
+            foreach ($subjects->sortBy(fn (ExamSubject $s): string => (string) $s->subject?->name)->values() as $n => $subject) {
+                $day = $days[intdiv($n, 2) % count($days)];
+                [$start, $end] = $n % 2 === 0 ? ['08:00', '09:30'] : ['10:30', '12:00'];
+                // More subjects than slots: later ones share the last day without a time.
+                $subject->update(intdiv($n, 2) < count($days)
+                    ? ['sits_on' => $day, 'starts_at' => $start, 'ends_at' => $end]
+                    : ['sits_on' => $days[count($days) - 1], 'starts_at' => null, 'ends_at' => null]);
+            }
+        }
     }
 
     /** Words scales: the better the level, the higher in the list (the first grade is the best). */

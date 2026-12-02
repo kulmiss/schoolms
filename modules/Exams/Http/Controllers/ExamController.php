@@ -13,14 +13,19 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\ClassSubject;
 use Modules\Academic\Models\SchoolClass;
+use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Subject;
 use Modules\Academic\Models\Term;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Grading;
+use Modules\Exams\MarkBook;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamClass;
 use Modules\Exams\Models\ExamSubject;
 use Modules\Exams\Models\ExamType;
+use Modules\Exams\Models\Mark;
+use Modules\Exams\Publishing;
+use Modules\Students\Models\Student;
 
 /**
  * Exams of a term: list, plan, change, delete (to the recycle bin), and the subjects and
@@ -28,7 +33,12 @@ use Modules\Exams\Models\ExamType;
  */
 final class ExamController extends Controller
 {
-    public function __construct(private readonly ExamPlanner $planner, private readonly Grading $grading) {}
+    public function __construct(
+        private readonly ExamPlanner $planner,
+        private readonly Grading $grading,
+        private readonly Publishing $publishing,
+        private readonly MarkBook $book,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -65,7 +75,7 @@ final class ExamController extends Controller
 
     public function update(Request $request, Exam $exam): JsonResponse
     {
-        $data = $request->validate($this->rules(false) + ['status' => ['sometimes', Rule::in(['draft', 'open'])]]);
+        $data = $request->validate($this->rules(false) + ['status' => ['sometimes', Rule::in(['draft', 'open', 'closed'])]]);
         $this->editable($exam);
         $changes = [];
 
@@ -121,13 +131,71 @@ final class ExamController extends Controller
         return response()->json($this->detail($exam), 201);
     }
 
+    /** Maximum marks, and the exam timetable: the day and time of the subject. */
     public function updateSubject(Request $request, Exam $exam, ExamSubject $subject): JsonResponse
     {
-        $data = $request->validate(['max_marks' => ['required', 'integer', 'min:1', 'max:1000']]);
+        $data = $request->validate([
+            'max_marks' => ['sometimes', 'integer', 'min:1', 'max:1000'],
+            'sits_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'starts_at' => ['sometimes', 'nullable', 'date_format:H:i'],
+            'ends_at' => ['sometimes', 'nullable', 'date_format:H:i'],
+        ]);
         $this->editable($exam);
-        $this->own($exam, $subject)->update(['max_marks' => (int) $data['max_marks']]);
+        $subject = $this->own($exam, $subject);
+        $changes = [];
+
+        if (isset($data['max_marks'])) {
+            if ((int) $data['max_marks'] !== $subject->max_marks && Mark::query()->where('exam_subject_id', $subject->id)->exists()) {
+                throw ValidationException::withMessages(['max_marks' => __('Marks are already entered out of :max. The maximum cannot change now.', ['max' => $subject->max_marks])]);
+            }
+
+            $changes['max_marks'] = (int) $data['max_marks'];
+        }
+
+        if (array_key_exists('sits_on', $data) || array_key_exists('starts_at', $data) || array_key_exists('ends_at', $data)) {
+            $changes += $this->sitting($exam, $data['sits_on'] ?? null, $data['starts_at'] ?? null, $data['ends_at'] ?? null);
+        }
+
+        $subject->update($changes);
 
         return response()->json($this->detail($exam));
+    }
+
+    public function publish(Request $request, Exam $exam): JsonResponse
+    {
+        $this->publishing->publish($this->currentUser($request), $exam);
+
+        return response()->json($this->detail($exam));
+    }
+
+    /** Sheets with marks still missing, shown before publishing. */
+    public function missing(Request $request, Exam $exam): JsonResponse
+    {
+        return response()->json(['data' => $this->publishing->missing($this->currentUser($request), $exam)]);
+    }
+
+    /** Admit cards of a section: each student with the class's exam timetable. */
+    public function admitCards(Request $request, Exam $exam): JsonResponse
+    {
+        $data = $request->validate(['section' => ['required', 'string']]);
+        $section = Section::query()->with('schoolClass')->where('ulid', $data['section'])->firstOrFail();
+        $subjects = ExamSubject::query()->with('subject')->where('exam_id', $exam->id)->where('class_id', $section->class_id)->get();
+
+        if ($subjects->isEmpty()) {
+            abort(404);
+        }
+
+        // Every student who sits at least one subject gets one card.
+        $exam->loadMissing('term');
+        $ids = $subjects->flatMap(fn (ExamSubject $s) => $this->book->students($exam, $s, $section)->pluck('id'))->unique();
+        $students = Student::query()->whereIn('id', $ids)->orderBy('last_name')->orderBy('first_name')->orderBy('id')->get();
+
+        return response()->json([
+            'exam' => ['id' => $exam->ulid, 'name' => $exam->name],
+            'section' => ['id' => $section->ulid, 'label' => $section->label()],
+            'timetable' => $this->sittings($subjects),
+            'students' => $students->map(fn (Student $s): array => ['id' => $s->ulid, 'name' => $s->fullName(), 'number' => $s->student_no])->values()->all(),
+        ]);
     }
 
     public function destroySubject(Exam $exam, ExamSubject $subject): JsonResponse
@@ -136,6 +204,63 @@ final class ExamController extends Controller
         $this->own($exam, $subject)->delete();
 
         return response()->json($this->detail($exam));
+    }
+
+    /**
+     * Checks a sitting: a day inside the exam (or its term), and both times or none.
+     *
+     * @return array{sits_on: string|null, starts_at: string|null, ends_at: string|null}
+     */
+    private function sitting(Exam $exam, ?string $day, ?string $from, ?string $to): array
+    {
+        if ($day === null) {
+            if ($from !== null || $to !== null) {
+                throw ValidationException::withMessages(['sits_on' => __('Choose the day first.')]);
+            }
+
+            return ['sits_on' => null, 'starts_at' => null, 'ends_at' => null];
+        }
+
+        $term = $exam->term ?? Term::query()->findOrFail($exam->term_id);
+        $first = $exam->starts_on?->toDateString() ?? $term->starts_on->toDateString();
+        $last = $exam->ends_on?->toDateString() ?? $term->ends_on->toDateString();
+
+        if ($day < $first || $day > $last) {
+            throw ValidationException::withMessages(['sits_on' => __('The day must be inside the exam days.')]);
+        }
+
+        if (($from === null) !== ($to === null)) {
+            throw ValidationException::withMessages(['ends_at' => __('Give the start and the end time, or neither.')]);
+        }
+
+        if ($from !== null && $to !== null && $to <= $from) {
+            throw ValidationException::withMessages(['ends_at' => __('The end time must be after the start time.')]);
+        }
+
+        return ['sits_on' => $day, 'starts_at' => $from, 'ends_at' => $to];
+    }
+
+    /**
+     * A class's exam timetable, by day and time; subjects at the same time are marked.
+     *
+     * @param  Collection<int, ExamSubject>  $subjects
+     * @return list<array{id: string, subject: string|null, code: string|null, sits_on: string|null, starts_at: string|null, ends_at: string|null, clash: bool}>
+     */
+    private function sittings(Collection $subjects): array
+    {
+        $sorted = $subjects->sortBy(fn (ExamSubject $s): string => ($s->sits_on?->toDateString() ?? '9999').($s->starts_at ?? '99:99').$s->subject?->name)->values();
+
+        return array_values($sorted->map(fn (ExamSubject $s): array => [
+            'id' => $s->ulid,
+            'subject' => $s->subject?->name,
+            'code' => $s->subject?->code,
+            'sits_on' => $s->sits_on?->toDateString(),
+            'starts_at' => $s->starts_at,
+            'ends_at' => $s->ends_at,
+            'clash' => $s->sits_on !== null && $s->starts_at !== null && $sorted->contains(fn (ExamSubject $o): bool => $o->id !== $s->id
+                && $o->sits_on?->toDateString() === $s->sits_on->toDateString() && $o->starts_at !== null && $o->ends_at !== null
+                && $o->starts_at < $s->ends_at && $s->starts_at < $o->ends_at),
+        ])->all());
     }
 
     public static function bp(mixed $percent): int
@@ -207,6 +332,7 @@ final class ExamController extends Controller
             'starts_on' => $exam->starts_on?->toDateString(),
             'ends_on' => $exam->ends_on?->toDateString(),
             'status' => $exam->status,
+            'published_at' => $exam->published_at?->toIso8601String(),
             'classes' => $exam->classes->sortBy(fn (ExamClass $c): string => sprintf('%05d %s', $c->schoolClass->sort ?? 0, $c->schoolClass->name ?? ''))
                 ->map(fn (ExamClass $c): array => ['id' => $c->schoolClass?->ulid, 'name' => $c->schoolClass?->name])->values()->all(),
             'subjects_count' => $exam->relationLoaded('subjects') ? $exam->subjects->count()
@@ -233,7 +359,11 @@ final class ExamController extends Controller
                         'id' => $s->ulid,
                         'subject' => ['id' => $s->subject?->ulid, 'name' => $s->subject?->name, 'code' => $s->subject?->code],
                         'max_marks' => $s->max_marks,
+                        'sits_on' => $s->sits_on?->toDateString(),
+                        'starts_at' => $s->starts_at,
+                        'ends_at' => $s->ends_at,
                     ])->values()->all(),
+                'timetable' => $this->sittings($bySubjectClass->get($c->id, collect())),
             ])->values()->all(),
         ];
     }

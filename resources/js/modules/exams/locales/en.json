@@ -8,7 +8,8 @@
       "results": "Results",
       "exams": "Exams",
       "grading": "Grading",
-      "setup": "Setup"
+      "setup": "Setup",
+      "changes": "Mark changes"
     },
     "year": "School year",
     "term": "Term",
@@ -143,12 +144,88 @@
       "average": "Average %",
       "grade": "Grade",
       "position": "Position",
-      "rankOf": "{{rank}} of {{of}}"
+      "rankOf": "{{rank}} of {{of}}",
+      "print": "Print",
+      "csv": "Download (Excel)"
+    },
+    "statusAction": {
+      "open": "Open for marks",
+      "close": "Close marks entry",
+      "reopen": "Open again"
+    },
+    "publish": {
+      "button": "Publish results",
+      "title": "Publish {{name}}?",
+      "help": "After publishing, marks are locked. A change then needs the principal.",
+      "complete": "Every mark sheet is complete.",
+      "missing_one": "{{count}} mark sheet is not complete:",
+      "missing_other": "{{count}} mark sheets are not complete:",
+      "confirm": "Publish",
+      "done": "Results published.",
+      "on": "Published {{time}}"
+    },
+    "admit": {
+      "button": "Admit cards",
+      "title": "Admit cards: {{name}}",
+      "help": "One card per student with the exam days and times. Print them for the class.",
+      "print": "Print",
+      "card": "Admit card"
+    },
+    "timetable": {
+      "from": "Start time for {{name}}",
+      "to": "End time for {{name}}",
+      "clash": "Same time as another subject"
+    },
+    "changes": {
+      "help": "Published marks are locked. A teacher or the office asks for a change with a reason; the principal approves or refuses it. Big changes are marked for the owner.",
+      "show": "Show",
+      "none": "No mark changes here.",
+      "filter": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "refused": "Refused",
+        "all": "All"
+      },
+      "big": "Big change",
+      "from": "{{old}} → {{new}}",
+      "reason": "Reason",
+      "asked": "Asked by {{name}}, {{time}}",
+      "decided": "decided by {{name}}, {{time}}",
+      "note": "Note (optional)",
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "approved": "Change approved.",
+      "refused": "Change refused.",
+      "ask": "Ask to change",
+      "askTitle": "Change the mark of {{name}}",
+      "askHelp": "These results are published. The principal must approve the change.",
+      "newMark": "New mark",
+      "markHelp": "A number from 0 to {{max}}, A (absent) or E (excused).",
+      "send": "Send to the principal",
+      "sent": "Sent to the principal."
     }
   },
   "recycle": {
     "types": {
       "exam": "Exams"
+    }
+  },
+  "activity": {
+    "actions": {
+      "marks": {
+        "saved": "Saved marks: {{label}}",
+        "change_approved": "Approved a mark change: {{label}}",
+        "big_change": "Approved a BIG mark change: {{label}}",
+        "change_refused": "Refused a mark change: {{label}}"
+      }
+    },
+    "things": {
+      "mark_sheet": "mark sheet",
+      "mark_change": "mark change"
+    },
+    "fields": {
+      "mark": "Mark",
+      "reason": "Reason"
     }
   }
 }

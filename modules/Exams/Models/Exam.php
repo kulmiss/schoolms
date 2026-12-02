@@ -35,6 +35,8 @@ use Modules\Exams\Database\Factories\ExamFactory;
  * @property Carbon|null $starts_on
  * @property Carbon|null $ends_on
  * @property string $status draft|open|closed|published
+ * @property Carbon|null $published_at
+ * @property int|null $published_by
  * @property-read Term|null $term
  * @property-read ExamType|null $type
  * @property-read Collection<int, ExamClass> $classes
@@ -49,11 +51,11 @@ class Exam extends Model implements RecyclableModel
 
     public const STATUSES = ['draft', 'open', 'closed', 'published'];
 
-    protected $fillable = ['school_id', 'academic_year_id', 'term_id', 'exam_type_id', 'name', 'weight_bp', 'starts_on', 'ends_on', 'status'];
+    protected $fillable = ['school_id', 'academic_year_id', 'term_id', 'exam_type_id', 'name', 'weight_bp', 'starts_on', 'ends_on', 'status', 'published_at', 'published_by'];
 
     protected function casts(): array
     {
-        return ['weight_bp' => 'integer', 'starts_on' => DateOnly::class, 'ends_on' => DateOnly::class];
+        return ['weight_bp' => 'integer', 'starts_on' => DateOnly::class, 'ends_on' => DateOnly::class, 'published_at' => 'datetime', 'published_by' => 'integer'];
     }
 
     public function activityLabel(): ?string

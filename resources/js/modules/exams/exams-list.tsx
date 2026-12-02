@@ -75,6 +75,8 @@ export function ExamsList({ setup }: { setup: Setup }) {
   const [editing, setEditing] = useState<Exam | 'new' | null>(null)
   const [opened, setOpened] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Exam | null>(null)
+  const [publishing, setPublishing] = useState<Exam | null>(null)
+  const [cards, setCards] = useState<Exam | null>(null)
   const chosenYear = setup.years.find((y) => y.id === year)
   const list = useQuery({
     queryKey: ['exams', 'list', term],
@@ -193,6 +195,13 @@ export function ExamsList({ setup }: { setup: Setup }) {
                     {t(`exams.status.${exam.status}`)}
                   </Badge>
                 </div>
+                {exam.published_at && (
+                  <p className='text-sm text-muted-foreground'>
+                    {t('exams.publish.on', {
+                      time: dates.dateTime(exam.published_at),
+                    })}
+                  </p>
+                )}
                 <p className='text-sm text-muted-foreground'>
                   {t('exams.weightOfTerm', { weight: exam.weight })}
                   {exam.starts_on &&
@@ -204,7 +213,7 @@ export function ExamsList({ setup }: { setup: Setup }) {
                   {t('exams.subjectsCount', { count: exam.subjects_count })}
                 </p>
               </div>
-              <div className='flex gap-1'>
+              <div className='flex flex-wrap gap-1'>
                 <Button
                   variant='outline'
                   size='sm'
@@ -212,6 +221,25 @@ export function ExamsList({ setup }: { setup: Setup }) {
                 >
                   {t('exams.subjects')}
                 </Button>
+                {!readOnly && (
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    onClick={() => setCards(exam)}
+                  >
+                    {t('exams.admit.button')}
+                  </Button>
+                )}
+                {!readOnly && exam.status !== 'published' && (
+                  <StatusButton exam={exam} />
+                )}
+                {chosenYear?.archived !== true &&
+                  can('exams.publish') &&
+                  exam.status === 'closed' && (
+                    <Button size='sm' onClick={() => setPublishing(exam)}>
+                      {t('exams.publish.button')}
+                    </Button>
+                  )}
                 {!readOnly && exam.status !== 'published' && (
                   <>
                     <Button
@@ -244,6 +272,18 @@ export function ExamsList({ setup }: { setup: Setup }) {
           term={term}
           exam={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {publishing !== null && (
+        <PublishDialog exam={publishing} onClose={() => setPublishing(null)} />
+      )}
+      {cards !== null && (
+        <AdmitCardsDialog
+          exam={cards}
+          sections={setup.sections.filter((s) =>
+            cards.classes.some((c) => c.id === s.class)
+          )}
+          onClose={() => setCards(null)}
         />
       )}
       {opened !== null && (
@@ -469,6 +509,7 @@ function ExamSubjects({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const dates = useDates()
   const client = useQueryClient()
   const exam = useQuery({
     queryKey: ['exams', 'detail', id],
@@ -506,53 +547,82 @@ function ExamSubjects({
                 {g.subjects.map((s) => (
                   <li
                     key={s.id}
-                    className='flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2'
+                    className='grid gap-2 rounded-md border px-3 py-2'
                   >
-                    <span>
-                      {s.subject.name}{' '}
-                      <span className='text-xs text-muted-foreground'>
-                        {s.subject.code}
+                    <div className='flex flex-wrap items-center justify-between gap-2'>
+                      <span>
+                        {s.subject.name}{' '}
+                        <span className='text-xs text-muted-foreground'>
+                          {s.subject.code}
+                        </span>
+                        {g.timetable.find((r) => r.id === s.id)?.clash && (
+                          <Badge variant='destructive' className='ml-2'>
+                            {t('exams.timetable.clash')}
+                          </Badge>
+                        )}
                       </span>
-                    </span>
-                    <span className='flex items-center gap-2'>
-                      {g.scale.kind === 'words' ? (
-                        <span className='text-sm text-muted-foreground'>
-                          {t('exams.wordsOnly')}
-                        </span>
-                      ) : editable ? (
-                        <MaxMarks
-                          label={t('exams.maxFor', { name: s.subject.name })}
-                          value={s.max_marks}
-                          onSave={(max) =>
-                            examsApi
-                              .setMaxMarks(id, s.id, max)
-                              .then(refresh)
-                              .catch((e: unknown) => failed(e, t('app.error')))
-                          }
-                        />
-                      ) : (
-                        <span className='text-sm'>
-                          {t('exams.outOf', { max: s.max_marks })}
-                        </span>
-                      )}
-                      {editable && (
-                        <Button
-                          variant='ghost'
-                          size='icon'
-                          aria-label={t('exams.removeSubject', {
-                            name: s.subject.name,
-                          })}
-                          onClick={() =>
-                            void examsApi
-                              .removeSubject(id, s.id)
-                              .then(refresh)
-                              .catch((e: unknown) => failed(e, t('app.error')))
-                          }
-                        >
-                          <Trash2 />
-                        </Button>
-                      )}
-                    </span>
+                      <span className='flex items-center gap-2'>
+                        {g.scale.kind === 'words' ? (
+                          <span className='text-sm text-muted-foreground'>
+                            {t('exams.wordsOnly')}
+                          </span>
+                        ) : editable ? (
+                          <MaxMarks
+                            label={t('exams.maxFor', { name: s.subject.name })}
+                            value={s.max_marks}
+                            onSave={(max) =>
+                              examsApi
+                                .setMaxMarks(id, s.id, max)
+                                .then(refresh)
+                                .catch((e: unknown) =>
+                                  failed(e, t('app.error'))
+                                )
+                            }
+                          />
+                        ) : (
+                          <span className='text-sm'>
+                            {t('exams.outOf', { max: s.max_marks })}
+                          </span>
+                        )}
+                        {editable && (
+                          <Button
+                            variant='ghost'
+                            size='icon'
+                            aria-label={t('exams.removeSubject', {
+                              name: s.subject.name,
+                            })}
+                            onClick={() =>
+                              void examsApi
+                                .removeSubject(id, s.id)
+                                .then(refresh)
+                                .catch((e: unknown) =>
+                                  failed(e, t('app.error'))
+                                )
+                            }
+                          >
+                            <Trash2 />
+                          </Button>
+                        )}
+                      </span>
+                    </div>
+                    {editable ? (
+                      <SittingRow
+                        key={`${s.sits_on}.${s.starts_at}.${s.ends_at}`}
+                        exam={id}
+                        subject={{ id: s.id, name: s.subject.name }}
+                        sitting={s}
+                        onSaved={refresh}
+                      />
+                    ) : (
+                      s.sits_on && (
+                        <p className='text-sm text-muted-foreground'>
+                          {dates.day(s.sits_on)}
+                          {s.starts_at && s.ends_at
+                            ? ` · ${s.starts_at}–${s.ends_at}`
+                            : ''}
+                        </p>
+                      )
+                    )}
                   </li>
                 ))}
               </ul>
@@ -592,5 +662,275 @@ function MaxMarks({
         if (valid && number !== value) void onSave(number)
       }}
     />
+  )
+}
+
+/** Draft → open for marks → closed (office only); closed can be opened again. */
+function StatusButton({ exam }: { exam: Exam }) {
+  const { t } = useTranslation()
+  const client = useQueryClient()
+  const next =
+    exam.status === 'draft'
+      ? 'open'
+      : exam.status === 'open'
+        ? 'closed'
+        : 'open'
+  const label =
+    exam.status === 'draft'
+      ? t('exams.statusAction.open')
+      : exam.status === 'open'
+        ? t('exams.statusAction.close')
+        : t('exams.statusAction.reopen')
+  return (
+    <Button
+      variant='outline'
+      size='sm'
+      onClick={() =>
+        void examsApi
+          .update(exam.id, { status: next })
+          .then(() => client.invalidateQueries({ queryKey: ['exams'] }))
+          .catch((e: unknown) => failed(e, t('app.error')))
+      }
+    >
+      {label}
+    </Button>
+  )
+}
+
+/** Before publishing: what is still missing. After it, marks are locked. */
+function PublishDialog({ exam, onClose }: { exam: Exam; onClose: () => void }) {
+  const { t } = useTranslation()
+  const client = useQueryClient()
+  const missing = useQuery({
+    queryKey: ['exams', 'missing', exam.id],
+    queryFn: () => examsApi.missing(exam.id),
+  })
+  const [busy, setBusy] = useState(false)
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className='max-h-[90vh] overflow-y-auto'>
+        <DialogHeader>
+          <DialogTitle>
+            {t('exams.publish.title', { name: exam.name })}
+          </DialogTitle>
+          <DialogDescription>{t('exams.publish.help')}</DialogDescription>
+        </DialogHeader>
+        {missing.data && missing.data.data.length === 0 && (
+          <p className='text-sm'>{t('exams.publish.complete')}</p>
+        )}
+        {missing.data && missing.data.data.length > 0 && (
+          <div className='grid gap-2'>
+            <p className='text-sm font-medium text-destructive'>
+              {t('exams.publish.missing', { count: missing.data.data.length })}
+            </p>
+            <ul className='grid gap-1 text-sm'>
+              {missing.data.data.map((m) => (
+                <li key={`${m.subject}.${m.section}`}>
+                  {m.subject} · {m.section}:{' '}
+                  {t('exams.marks.entered', {
+                    entered: m.entered,
+                    students: m.students,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant='outline' onClick={onClose}>
+            {t('app.cancel')}
+          </Button>
+          <Button
+            disabled={busy || !missing.data}
+            onClick={() => {
+              setBusy(true)
+              void examsApi
+                .publish(exam.id)
+                .then(async () => {
+                  toast.success(t('exams.publish.done'))
+                  await client.invalidateQueries({ queryKey: ['exams'] })
+                  onClose()
+                })
+                .catch((e: unknown) => failed(e, t('app.error')))
+                .finally(() => setBusy(false))
+            }}
+          >
+            {t('exams.publish.confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Admit cards of one section, to print: each student with the class's exam timetable. */
+function AdmitCardsDialog({
+  exam,
+  sections,
+  onClose,
+}: {
+  exam: Exam
+  sections: Setup['sections']
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const dates = useDates()
+  const [section, setSection] = useState(sections[0]?.id ?? '')
+  const cards = useQuery({
+    queryKey: ['exams', 'admit', exam.id, section],
+    queryFn: () => examsApi.admitCards(exam.id, section),
+    enabled: section !== '',
+  })
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-3xl'>
+        <style>{`@media print { body * { visibility: hidden; } .admit-cards, .admit-cards * { visibility: visible; } .admit-cards { position: absolute; inset: 0; } }`}</style>
+        <DialogHeader>
+          <DialogTitle>
+            {t('exams.admit.title', { name: exam.name })}
+          </DialogTitle>
+          <DialogDescription>{t('exams.admit.help')}</DialogDescription>
+        </DialogHeader>
+        <div className='flex flex-wrap items-end gap-2'>
+          <div className='grid gap-1'>
+            <Label htmlFor='admit-section'>{t('exams.results.section')}</Label>
+            <Select value={section} onValueChange={setSection}>
+              <SelectTrigger id='admit-section' className='w-44'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sections.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            variant='outline'
+            disabled={!cards.data}
+            onClick={() => window.print()}
+          >
+            {t('exams.admit.print')}
+          </Button>
+        </div>
+        {cards.data && cards.data.students.length === 0 && (
+          <p className='text-muted-foreground'>{t('exams.marks.noStudents')}</p>
+        )}
+        <ul className='admit-cards grid gap-3 sm:grid-cols-2 print:grid-cols-2'>
+          {cards.data?.students.map((s) => (
+            <li
+              key={s.id}
+              className='break-inside-avoid rounded-md border p-3 text-sm'
+            >
+              <p className='text-xs text-muted-foreground uppercase'>
+                {t('exams.admit.card')} · {cards.data.exam.name}
+              </p>
+              <p className='text-base font-semibold'>{s.name}</p>
+              <p className='text-muted-foreground'>
+                {s.number} · {cards.data.section.label}
+              </p>
+              <table className='mt-2 w-full text-xs'>
+                <tbody>
+                  {cards.data.timetable.map((r) => (
+                    <tr key={r.id}>
+                      <td className='py-0.5 pr-2'>{r.subject}</td>
+                      <td className='py-0.5 pr-2'>
+                        {r.sits_on ? dates.day(r.sits_on) : '–'}
+                      </td>
+                      <td className='py-0.5 tabular-nums'>
+                        {r.starts_at && r.ends_at
+                          ? `${r.starts_at}–${r.ends_at}`
+                          : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </li>
+          ))}
+        </ul>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** The day and time a subject is sat; saved with its own button. */
+function SittingRow({
+  exam,
+  subject,
+  sitting,
+  onSaved,
+}: {
+  exam: string
+  subject: { id: string; name: string }
+  sitting: {
+    sits_on: string | null
+    starts_at: string | null
+    ends_at: string | null
+  }
+  onSaved: (detail: ExamDetail) => Promise<unknown>
+}) {
+  const { t } = useTranslation()
+  const [day, setDay] = useState(sitting.sits_on ?? '')
+  const [from, setFrom] = useState(sitting.starts_at ?? '')
+  const [to, setTo] = useState(sitting.ends_at ?? '')
+  const [error, setError] = useState('')
+  const changed =
+    day !== (sitting.sits_on ?? '') ||
+    from !== (sitting.starts_at ?? '') ||
+    to !== (sitting.ends_at ?? '')
+  return (
+    <div className='grid gap-1'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <SchoolDateField
+          id={`sits-${subject.id}`}
+          value={day}
+          onChange={setDay}
+        />
+        <Input
+          type='time'
+          className='h-8 w-28'
+          aria-label={t('exams.timetable.from', { name: subject.name })}
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+        />
+        <Input
+          type='time'
+          className='h-8 w-28'
+          aria-label={t('exams.timetable.to', { name: subject.name })}
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+        />
+        <Button
+          size='sm'
+          variant='outline'
+          disabled={!changed}
+          onClick={() => {
+            setError('')
+            void examsApi
+              .setSitting(exam, subject.id, {
+                sits_on: day || null,
+                starts_at: from || null,
+                ends_at: to || null,
+              })
+              .then(onSaved)
+              .catch((e: unknown) =>
+                e instanceof ApiError
+                  ? setError(Object.values(e.errors)[0]?.[0] ?? e.message)
+                  : failed(e, t('app.error'))
+              )
+          }}
+        >
+          {t('app.save')}
+        </Button>
+      </div>
+      {error && (
+        <p className='text-sm text-destructive' role='alert'>
+          {error}
+        </p>
+      )}
+    </div>
   )
 }

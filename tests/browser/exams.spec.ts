@@ -120,3 +120,32 @@ test('a teacher starts on her marks', async ({ page, consoleErrors }) => {
   await fitsScreen(page)
   expect(consoleErrors).toEqual([])
 })
+
+test('the office sees the exam timetable, admit cards and mark changes', async ({
+  page,
+  consoleErrors,
+}) => {
+  await signIn(page, 'demo.owner')
+  await go(page, '/exams')
+  await page.getByRole('tab', { name: 'Exams', exact: true }).click()
+  await page.getByRole('button', { name: 'Subjects' }).first().click()
+  const subjects = page.getByRole('dialog')
+  await expect(
+    subjects.getByRole('button', { name: 'Save' }).first()
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Admit cards' }).first().click()
+  const cards = page.getByRole('dialog')
+  await expect(cards.getByText('Admit card · CAT 1').first()).toBeVisible()
+  await expect(
+    cards.getByRole('cell', { name: '08:00–09:30' }).first()
+  ).toBeVisible()
+  await fitsScreen(page)
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('tab', { name: 'Mark changes' }).click()
+  await expect(page.getByText('No mark changes here.')).toBeVisible()
+  await fitsScreen(page)
+  expect(consoleErrors).toEqual([])
+})

@@ -36,6 +36,7 @@ import {
   round2,
   wordValue,
 } from './cells'
+import { AskChangeDialog } from './changes'
 import {
   discardMarks,
   keepMarks,
@@ -122,7 +123,7 @@ export function MarksTab({ setup }: { setup: Setup }) {
           </Select>
         </div>
       </div>
-      {exams.data && choices.length === 0 && (
+      {exams.data && !choices.some((e) => e.status === 'open') && (
         <p className='text-muted-foreground'>{t('exams.marks.noExams')}</p>
       )}
       {sheets.data && sheets.data.data.length === 0 && (
@@ -253,6 +254,10 @@ function SheetEditor({
   )
   const [busy, setBusy] = useState(false)
   const inputs = useRef<(HTMLInputElement | null)[]>([])
+  const [asking, setAsking] = useState<MarkSheet['students'][number] | null>(
+    null
+  )
+  const published = data.locked === 'published' && !data.offline
   const editable = data.locked === null
   const bands = data.scale.bands
 
@@ -477,6 +482,16 @@ function SheetEditor({
               <span className='hidden text-right text-sm tabular-nums sm:block'>
                 {percent !== null ? `${percent}%` : ''}
               </span>
+              {published && (
+                <Button
+                  variant='outline'
+                  size='sm'
+                  className='col-span-full w-fit'
+                  onClick={() => setAsking(s)}
+                >
+                  {t('exams.changes.ask')}
+                </Button>
+              )}
               <span
                 className={cn(
                   'hidden text-center text-sm font-semibold sm:block',
@@ -493,6 +508,13 @@ function SheetEditor({
         <p className='text-sm text-destructive' role='alert'>
           {t('exams.marks.wrong', { count: wrong, max: data.max_marks })}
         </p>
+      )}
+      {asking && (
+        <AskChangeDialog
+          sheet={data}
+          student={asking}
+          onClose={() => setAsking(null)}
+        />
       )}
       {editable && data.students.length > 0 && (
         <div>

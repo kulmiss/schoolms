@@ -1,7 +1,7 @@
 {
     "key": "exams",
     "name": "Exams",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "core": false,
     "depends_on": ["academic", "students"],
     "provider": "Modules\\Exams\\Providers\\ExamsServiceProvider",
@@ -10,11 +10,12 @@
     "permissions": [
         { "key": "exams.view", "label": "permissions.exams_view" },
         { "key": "exams.manage", "label": "permissions.exams_manage" },
-        { "key": "exams.enter", "label": "permissions.exams_enter" }
+        { "key": "exams.enter", "label": "permissions.exams_enter" },
+        { "key": "exams.publish", "label": "permissions.exams_publish" }
     ],
     "role_defaults": {
-        "principal": ["exams.view", "exams.manage", "exams.enter"],
-        "vice_principal": ["exams.view", "exams.manage", "exams.enter"],
+        "principal": ["exams.view", "exams.manage", "exams.enter", "exams.publish"],
+        "vice_principal": ["exams.view", "exams.manage", "exams.enter", "exams.publish"],
         "registrar": ["exams.view", "exams.enter"],
         "teacher": ["exams.view", "exams.enter"]
     },

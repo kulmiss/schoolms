@@ -257,7 +257,7 @@ final class MarkBook
      * @param  array<string, array{state: string|null, score?: float|int|string|null, word?: string|null}>  $marks
      * @return array<string, array{state: string, score: string|null, word: string|null}|null>
      */
-    private function check(array $marks, GradingScale $scale, ExamSubject $subject): array
+    public function check(array $marks, GradingScale $scale, ExamSubject $subject): array
     {
         $words = $scale->bands->pluck('label')->all();
         $clean = [];

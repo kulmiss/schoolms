@@ -2,5 +2,6 @@
     "permissions.exams_view": "See exams and grading",
     "permissions.exams_manage": "Set up exams and grading",
     "recycle.types.exam": "Exams",
-    "permissions.exams_enter": "Enter marks for the subjects they teach"
+    "permissions.exams_enter": "Enter marks for the subjects they teach",
+    "permissions.exams_publish": "Publish results and approve mark changes"
 }
