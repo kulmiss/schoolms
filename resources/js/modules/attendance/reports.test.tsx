@@ -192,13 +192,17 @@ describe('attendance reports', () => {
       name: 'Grade 1 A · September 2026',
     })
     const amina = within(table).getByRole('row', { name: /Amina Otieno/ })
-    expect(within(amina).getByLabelText('Absent')).toHaveTextContent('A')
+    expect(
+      within(amina).getByRole('img', { name: 'Absent' })
+    ).toHaveTextContent('A')
     expect(within(amina).getByText('50')).toBeInTheDocument()
     const chebet = within(table).getByRole('row', { name: /Chebet Otieno/ })
     expect(
-      within(chebet).getByLabelText('Not in this class')
+      within(chebet).getByRole('img', { name: 'Not in this class' })
     ).toBeInTheDocument()
-    expect(within(chebet).getByLabelText('Not taken')).toBeInTheDocument()
+    expect(
+      within(chebet).getByRole('img', { name: 'Not taken' })
+    ).toBeInTheDocument()
     expect(calls).toContain(
       '/attendance/month?section=sec1&from=2026-09-01&to=2026-09-30'
     )

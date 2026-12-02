@@ -79,3 +79,5 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D73 | 2026-12-02 | Absent/late parent alerts are recorded in Phase 3 and sent in Phase 6 with notifications (Q19: A) | Owner's answer; same as D60 | Kulmiss |
 | D74 | 2026-12-02 | The teacher may change attendance until midnight (school time) of that day; after that only people with "manage attendance". Every change is logged (Q20: A) | Owner's answer | Kulmiss |
 | D75 | 2026-12-02 | QR scanning on one page: a teacher's phone in class, or a device left at the gate in kiosk mode (Q21: A) | Owner's answer | Kulmiss |
+| D76 | 2026-12-02 | Attendance reports and counts never join marks to `attendance_statuses`; the short status list is loaded once and matched in PHP. Overviews ask a fixed number of questions, not one per class | Measured on 10,000 students / 1.9M marks: month report 3.5 s → 78 ms (see `docs/dev/speed.md`) | Claude |
+| D77 | 2026-12-02 | `php artisan demo:big-school` makes a big test school for speed checks, on local/testing only (refuses on a server and twice) | Prove speed before real schools grow | Claude |

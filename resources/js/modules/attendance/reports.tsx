@@ -187,6 +187,7 @@ function ClassMonth() {
                         {cell === 'out' ? (
                           <span
                             className='text-muted-foreground'
+                            role='img'
                             aria-label={t('attendance.report.notInClass')}
                           >
                             –
@@ -197,6 +198,7 @@ function ClassMonth() {
                               'inline-flex size-6 items-center justify-center rounded text-xs font-semibold',
                               STATUS_COLORS[cell.color]
                             )}
+                            role='img'
                             aria-label={t(`attendance.status.${cell.kind}`)}
                           >
                             {cell.code}
@@ -204,6 +206,7 @@ function ClassMonth() {
                         ) : (
                           <span
                             className='text-muted-foreground'
+                            role='img'
                             aria-label={t('attendance.report.notTaken')}
                           >
                             ·
