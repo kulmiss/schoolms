@@ -1,4 +1,5 @@
 import {
+  Award,
   BookOpen,
   Box,
   CalendarDays,
@@ -17,6 +18,7 @@ import {
 
 /** Icons that module.json files may name. Unknown names show a box. */
 const ICONS: Record<string, React.ElementType> = {
+  award: Award,
   book: BookOpen,
   box: Box,
   calendar: CalendarDays,

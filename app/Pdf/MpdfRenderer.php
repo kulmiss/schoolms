@@ -15,7 +15,7 @@ final class MpdfRenderer implements PdfRenderer
     /** Paper sizes in millimetres; CR80 is the plastic card size (ID cards). */
     private const PAPER = ['A4' => 'A4', 'Letter' => 'Letter', 'CR80' => [85.6, 54.0]];
 
-    public function render(array $pages, string $paper = 'A4', string $title = ''): string
+    public function render(array $pages, string $paper = 'A4', string $title = '', bool $landscape = false): string
     {
         $dir = storage_path('framework/mpdf');
 
@@ -26,6 +26,7 @@ final class MpdfRenderer implements PdfRenderer
         $pdf = new Mpdf([
             'tempDir' => $dir,
             'format' => self::PAPER[$paper],
+            'orientation' => $landscape ? 'L' : 'P',
             'margin_left' => $paper === 'CR80' ? 3 : 12,
             'margin_right' => $paper === 'CR80' ? 3 : 12,
             'margin_top' => $paper === 'CR80' ? 3 : 12,

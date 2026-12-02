@@ -7,7 +7,9 @@ Q1 A · Q2 C · Q3 A · Q4 A · Q5 A · Q6 A · Q7 B · Q8 A · Q9 B · Q10 A ·
 Q13 A (extra 500-student packs) · Q14 A (USD) · Q15 name = "SchoolMS" · Q16 A (Clarity) · Q17 A (plans OK). See D19–D23.
 
 ## Open
-None.
+- Q27 A student misses an exam: A) "absent" counts as 0, "excused" is left out (rec, built) · B) both left out · C) both count as 0
+- Q28 PDF tool mPDF is GPL-2.0 (free, used only on our server): A) keep mPDF (rec, built) · B) pay for a commercial PDF tool
+- Q29 A QR code on certificates and letters to check they are real: A) no QR; the office checks the number in "Given" (rec, built: no child data on a public page) · B) QR to a public page showing only the number, title, date and whether it is valid · C) B plus the student's name
 
 ## Small technical choices (Claude decided)
 - Docs live in `docs/plan/`, design files in `docs/design/`.
@@ -26,3 +28,5 @@ None.
 - Promotion ladder (Phase 4 step 5): KG → primary → secondary are one ladder; each centre level (tuition, language, computer, skills) is its own ladder. Order: level, then the class's sort number, then the name read naturally ("Grade 2" before "Grade 10"). The new section is the one with the same name in the next class, else its first section.
 - "Must pass" subjects are a school setting (`exams.must_pass`); a deleted subject simply stops counting.
 - Promotion suggestions use all marks of the year, also from exams not yet published; the screen warns how many exams are not published.
+- Certificates (Phase 4 step 6) are their own module ("certificates", all plans, can be switched off). Numbers: CERT-YYYY-NNNN and LET-YYYY-NNNN, counted per school and per calendar year of the issue date (gap-free counter). The text is stored exactly as printed; a template change never changes a paper already given. Papers are never deleted, only withdrawn with a reason.
+- Placeholders are a fixed list (e.g. {student_name}, {section}, {his_her}); an unknown one is refused when the template is saved. Every value is escaped on the paper.

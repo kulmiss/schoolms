@@ -1,0 +1,23 @@
+{
+    "key": "certificates",
+    "name": "Certificates and letters",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": ["academic", "students"],
+    "provider": "Modules\\Certificates\\Providers\\CertificatesServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "certificates.view", "label": "permissions.certificates_view" },
+        { "key": "certificates.issue", "label": "permissions.certificates_issue" },
+        { "key": "certificates.manage", "label": "permissions.certificates_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["certificates.view", "certificates.issue", "certificates.manage"],
+        "vice_principal": ["certificates.view", "certificates.issue", "certificates.manage"],
+        "registrar": ["certificates.view", "certificates.issue"]
+    },
+    "menu": [
+        { "key": "certificates", "label": "certificates.menu", "path": "/certificates", "icon": "award", "permission": "certificates.view", "group": "people" }
+    ]
+}
