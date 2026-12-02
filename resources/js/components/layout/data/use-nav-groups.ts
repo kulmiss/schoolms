@@ -40,6 +40,7 @@ export function useNavGroups(): NavGroup[] {
     },
     { id: 'people', title: t('nav.groups.people'), items: [] },
     { id: 'teaching', title: t('nav.groups.teaching'), items: [] },
+    { id: 'money', title: t('nav.groups.money'), items: [] },
     {
       id: 'school',
       title: t('nav.school'),

@@ -1,0 +1,121 @@
+{
+  "fees": {
+    "menu": "Fees",
+    "title": "Fees",
+    "description": "What each class pays, and what each student owes.",
+    "tabs": {
+      "students": "Students",
+      "setup": "Fee setup"
+    },
+    "year": "School year",
+    "noYears": "Add a school year first (Classes & years).",
+    "archived": "This year is archived: you can look, not change.",
+    "types": {
+      "title": "Fee types",
+      "help": "For example Tuition, Transport, Lunch.",
+      "add": "Add fee type",
+      "name": "Name",
+      "code": "Short code",
+      "none": "No fee types yet.",
+      "edit": "Change {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteHelp": "Delete the fee type {{name}}? You can restore it from the recycle bin.",
+      "saved": "Saved.",
+      "deleted": "Deleted."
+    },
+    "plans": {
+      "title": "Fee plans",
+      "help": "For each class and fee type: the parts (instalments) and their due dates. Saving a plan updates what the class's students owe.",
+      "class": "Class",
+      "none": "No plan",
+      "total": "Total {{amount}}",
+      "edit": "Plan for {{class}} · {{type}}",
+      "editFor": "Change the plan for {{class}} · {{type}}",
+      "part": "Part",
+      "partName": "Name of part {{n}}",
+      "amount": "Amount",
+      "amountOf": "Amount of part {{n}}",
+      "due": "Due date",
+      "dueOf": "Due date of part {{n}}",
+      "addPart": "Add a part",
+      "removePart": "Remove part {{n}}",
+      "copyFrom": "Copy from",
+      "copyFromHelp": "Start from another class's plan.",
+      "empty": "No parts: saving removes this plan.",
+      "saved": "Saved. {{added}} new amounts for students.",
+      "kept_one": "{{count}} student already paid part: their amount stays as it was.",
+      "kept_other": "{{count}} students already paid part: their amount stays as it was.",
+      "needAmount": "Enter an amount like {{example}}.",
+      "needDate": "Choose a due date.",
+      "needName": "Give each part a name.",
+      "chargeYear": "Charge all students again",
+      "chargeYearHelp": "After moving students up or changing classes: adds what is missing, never twice.",
+      "charged": "Done. {{added}} new amounts for students."
+    },
+    "students": {
+      "search": "Find a student",
+      "searchHelp": "Name or student number (2 letters or more).",
+      "none": "Nobody found.",
+      "owes": "Owes {{amount}}",
+      "former": "former student"
+    },
+    "account": {
+      "charged": "Charged",
+      "discount": "Discount",
+      "paid": "Paid",
+      "balance": "Still to pay",
+      "overdue": "Overdue",
+      "what": "What",
+      "due": "Due",
+      "amount": "Amount",
+      "status": "Status",
+      "nothing": "Nothing charged yet.",
+      "moved": "date moved",
+      "cancelled": "cancelled",
+      "overdueBadge": "overdue",
+      "byHand": "added by hand",
+      "add": "Add a charge",
+      "addTitle": "Add a charge for {{name}}",
+      "type": "Fee type",
+      "description": "What it is for",
+      "move": "Move date",
+      "moveFor": "Move the due date: {{what}}",
+      "newDate": "New due date",
+      "cancel": "Cancel charge",
+      "cancelFor": "Cancel charge: {{what}}",
+      "cancelHelp": "The amount is taken back. It stays in the list as cancelled.",
+      "reason": "Reason",
+      "done": "Saved."
+    }
+  },
+  "activity": {
+    "actions": {
+      "charge": {
+        "added": "Added a charge: {{label}}",
+        "moved": "Moved a due date: {{label}}",
+        "cancelled": "Cancelled a charge: {{label}}"
+      },
+      "fees": {
+        "plan_saved": "Saved a fee plan: {{label}}"
+      },
+      "fee_type": {
+        "created": "Added a fee type: {{label}}",
+        "updated": "Changed a fee type: {{label}}",
+        "deleted": "Deleted a fee type: {{label}}",
+        "restored": "Restored a fee type: {{label}}"
+      }
+    },
+    "things": {
+      "fee_type": "fee type",
+      "fee_plan": "fee plan"
+    },
+    "fields": {
+      "what": "What",
+      "amount": "Amount",
+      "due_on": "Due date",
+      "instalments": "Parts",
+      "total": "Total",
+      "charged": "New amounts for students"
+    }
+  }
+}

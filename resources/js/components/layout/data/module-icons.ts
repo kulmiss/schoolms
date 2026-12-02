@@ -15,6 +15,7 @@ import {
   Sun,
   Users,
   UsersRound,
+  Wallet,
 } from 'lucide-react'
 
 /** Icons that module.json files may name. Unknown names show a box. */
@@ -35,6 +36,7 @@ const ICONS: Record<string, React.ElementType> = {
   today: Sun,
   users: Users,
   family: UsersRound,
+  wallet: Wallet,
 }
 
 export function moduleIcon(name: string): React.ElementType {

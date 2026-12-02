@@ -18,6 +18,7 @@ Q13 A (extra 500-student packs) · Q14 A (USD) · Q15 name = "SchoolMS" · Q16 A
 - Browser tests read the demo data through the app's own API (with the page's sign-in) to pick a class and a school day.
 
 ## Answered
+- Q30 A, Q31 owner approves, Q32 A, Q33 A, Q34 A, Q35 A, Q36 A, Q37 A — see D91–D97.
 - Q22: A — see D78.
 - Exams (Phase 4): weights kept in hundredths of a percent (`weight_bp`, 100% = 10000) so they add up exactly. Built-in scales "Standard (A–E)" and "Words (KG)" are made the first time they are needed; KG classes use words by default.
 - Exam types and grading scales are deleted only when unused (like attendance marks); exams go to the recycle bin.

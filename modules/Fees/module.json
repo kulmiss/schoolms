@@ -1,0 +1,22 @@
+{
+    "key": "fees",
+    "name": "Fees",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": ["academic", "students"],
+    "provider": "Modules\\Fees\\Providers\\FeesServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "fees.view", "label": "permissions.fees_view" },
+        { "key": "fees.manage", "label": "permissions.fees_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["fees.view", "fees.manage"],
+        "vice_principal": ["fees.view"],
+        "accountant": ["fees.view", "fees.manage"]
+    },
+    "menu": [
+        { "key": "fees", "label": "fees.menu", "path": "/fees", "icon": "wallet", "permission": "fees.view", "group": "money" }
+    ]
+}

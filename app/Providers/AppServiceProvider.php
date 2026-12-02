@@ -20,6 +20,8 @@ use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
 use App\Modules\ModuleInstaller;
+use App\Money\MoneyInUse;
+use App\Money\NoMoneyInUse;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
 use App\RecycleBin\RecycleBin;
@@ -55,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         // Plug-in points: the Fees module (Phase 5) replaces the fee lock; PDFs can change maker.
         $this->app->bindIf(FeeLock::class, NoFeeLock::class);
         $this->app->bindIf(PdfRenderer::class, MpdfRenderer::class);
+        $this->app->bindIf(MoneyInUse::class, NoMoneyInUse::class);
     }
 
     public function boot(): void

@@ -1,0 +1,5 @@
+{
+    "permissions.fees_view": "See fees and student accounts",
+    "permissions.fees_manage": "Set up fees and change what students owe",
+    "recycle.types.fee_type": "Fee types"
+}

@@ -6,11 +6,13 @@ namespace App\Http\Controllers\Api\V1\School;
 
 use App\Http\Controllers\Controller;
 use App\Models\School;
+use App\Money\MoneyInUse;
 use App\Schools\SchoolRules;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * School basics + settings. Also used by the setup wizard.
@@ -31,6 +33,11 @@ final class SchoolController extends Controller
     {
         $data = $request->validate(SchoolRules::basics(partial: true));
         $school = $this->school();
+
+        // Every amount is stored in the school's one currency: it is fixed once money is recorded.
+        if (isset($data['currency']) && $data['currency'] !== $school->currency && app(MoneyInUse::class)->inUse($school)) {
+            throw ValidationException::withMessages(['currency' => __('The currency cannot change after fees or payments are recorded.')]);
+        }
 
         if (array_key_exists('weekend_days', $data)) {
             $days = array_map(intval(...), (array) $data['weekend_days']);

@@ -112,7 +112,8 @@
     "recycle": "Recycle bin",
     "groups": {
       "people": "Students & staff",
-      "teaching": "Teaching"
+      "teaching": "Teaching",
+      "money": "Money"
     },
     "academic": "Classes & years",
     "calendar": "Calendar",
