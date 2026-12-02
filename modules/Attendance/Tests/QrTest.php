@@ -123,6 +123,16 @@ final class QrTest extends TestCase
         $this->postJson('/api/v1/attendance/scan', ['code' => $cards['Brian']])->assertJsonPath('result', 'already')->assertJsonPath('status', 'Present');
     }
 
+    public function test_with_no_late_time_every_arrival_is_present(): void
+    {
+        // "Empty = never late": clearing the time is saved, and late arrivals count as present.
+        $this->putJson('/api/v1/attendance/settings', ['late_after' => null])->assertOk()->assertJsonPath('late_after', null);
+        $this->getJson('/api/v1/attendance/statuses')->assertOk()->assertJsonPath('settings.late_after', null);
+
+        $this->at('09:30');
+        $this->postJson('/api/v1/attendance/scan', ['code' => $this->cards()['Brian']])->assertOk()->assertJsonPath('result', 'present');
+    }
+
     public function test_scans_that_cannot_count_say_why(): void
     {
         $cards = $this->cards();
