@@ -26,6 +26,9 @@ use Modules\Timetable\Models\TimetableEntry;
  */
 final class TodayController extends Controller
 {
+    /** @var array<int, array<string, int>> session id => counts (one database question per request) */
+    private array $counts = [];
+
     public function __construct(
         private readonly Access $access,
         private readonly AttendanceBook $book,
@@ -58,10 +61,12 @@ final class TodayController extends Controller
             return response()->json($empty + ['closed' => 'no_year', 'holiday' => null]);
         }
 
-        $sessions = AttendanceSession::query()->where('on_date', $date)->get();
+        $sessions = AttendanceSession::query()->where('on_date', $date)->where('version', '>', 0)->get();
+        $this->counts = $this->book->countsFor($sessions);
         $lessons = $this->lessons($year, $date, $membership->id);
         // A branch can be closed on its own (branch holiday) while the school is open.
-        $closedBranch = fn (?int $branch): bool => $branch !== null && $this->calendar->holidayOn($date, $branch) !== null;
+        $open = $this->calendar->openOnDay($date);
+        $closedBranch = fn (?int $branch): bool => ! $open($branch);
 
         $classes = $mode !== 'daily' ? collect() : Section::query()->with('schoolClass')
             ->where('class_teacher_id', $membership->id)->get()
@@ -143,8 +148,8 @@ final class TodayController extends Controller
      */
     private function taken(Collection $sessions, int $sectionId, int $slot): array
     {
-        $session = $sessions->first(fn (AttendanceSession $s): bool => $s->section_id === $sectionId && $s->slot === $slot && $s->version > 0);
+        $session = $sessions->first(fn (AttendanceSession $s): bool => $s->section_id === $sectionId && $s->slot === $slot);
 
-        return ['done' => $session !== null, 'counts' => $session === null ? null : $this->book->counts($session)];
+        return ['done' => $session !== null, 'counts' => $session === null ? null : $this->counts[$session->id]];
     }
 }

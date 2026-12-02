@@ -36,6 +36,18 @@ final class Statuses
         return AttendanceStatus::query()->orderByDesc('is_active')->orderBy('sort')->orderBy('id')->get();
     }
 
+    /**
+     * Every status by its id. Reports look marks up here instead of joining the statuses
+     * table: the join lets the database start from the (tiny) statuses table and walk
+     * every mark of a status, which takes seconds on a big school right after an import.
+     *
+     * @return Collection<int, AttendanceStatus>
+     */
+    public function byId(): Collection
+    {
+        return $this->all()->keyBy('id');
+    }
+
     public function present(): AttendanceStatus
     {
         $this->ensureBuiltIn();

@@ -11,6 +11,7 @@ use App\Models\School;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class ReportTest extends TestCase
@@ -174,5 +175,51 @@ final class ReportTest extends TestCase
         $this->switchTo($this->withRole($this->makeSchool(), DefaultRoles::OWNER))->fromApp();
         $this->getJson("/api/v1/attendance/students/{$this->students['Amina']}")->assertNotFound();
         $this->getJson("/api/v1/attendance/month?section=$this->section&from=2026-09-01&to=2026-09-30")->assertNotFound();
+    }
+
+    public function test_the_day_overview_does_not_ask_the_database_once_per_class(): void
+    {
+        $queries = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson('/api/v1/attendance/day?date=2026-09-07')->assertOk();
+            $count = count(DB::getQueryLog());
+            DB::disableQueryLog();
+
+            return $count;
+        };
+        $few = $queries();
+
+        // Five more classes, each with attendance taken.
+        $classId = (string) $this->getJson('/api/v1/academic/classes')->json('data.0.id');
+        for ($i = 0; $i < 5; $i++) {
+            $section = (string) $this->postJson("/api/v1/academic/classes/$classId/sections", ['name' => "X$i"])->assertCreated()->json('id');
+            $this->putJson('/api/v1/attendance/sheet', ['section' => $section, 'date' => '2026-09-07', 'marks' => []])->assertOk();
+        }
+
+        $this->assertSame($few, $queries());
+    }
+
+    public function test_reports_never_join_marks_to_the_statuses_table(): void
+    {
+        // On a big school the join lets the database walk every mark of a status (seconds).
+        // Statuses are a short list, so they are matched in PHP instead.
+        $student = $this->students['Amina'];
+        $sqls = [];
+        DB::listen(function ($query) use (&$sqls): void {
+            $sqls[] = str_replace(['`', '"'], '', $query->sql); // the same text on SQLite and MySQL
+        });
+
+        $this->getJson("/api/v1/attendance/students/$student")->assertOk()->assertJsonPath('report.totals.late', 1);
+        $this->getJson("/api/v1/attendance/month?section=$this->section&from=2026-09-01&to=2026-09-30")->assertOk()
+            ->assertJsonPath('day_totals.2026-09-01.absent', 1);
+        $this->getJson('/api/v1/attendance/day?date=2026-09-07')->assertOk()->assertJsonPath('data.0.counts.absent', 1);
+        $this->getJson("/api/v1/attendance/sheet?section=$this->section&date=2026-09-07")->assertOk()->assertJsonPath('taken.counts.present', 2);
+        $this->actingAs($this->classTeacher);
+        $this->getJson('/api/v1/attendance/today')->assertOk();
+
+        $joins = array_filter($sqls, fn (string $sql): bool => str_contains($sql, 'attendance_records') && str_contains($sql, 'join attendance_statuses'));
+        $this->assertSame([], array_values($joins));
+        $this->assertNotEmpty(array_filter($sqls, fn (string $sql): bool => str_contains($sql, 'from attendance_records')));
     }
 }

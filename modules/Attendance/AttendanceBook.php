@@ -238,14 +238,33 @@ final class AttendanceBook
      */
     public function counts(AttendanceSession $session): array
     {
-        $counts = array_fill_keys(AttendanceStatus::KINDS, 0);
-        $rows = AttendanceRecord::query()->join('attendance_statuses', 'attendance_statuses.id', '=', 'attendance_records.status_id')
-            ->where('attendance_records.attendance_session_id', $session->id)
-            ->selectRaw('attendance_statuses.counts_as as kind, count(*) as n')->groupBy('attendance_statuses.counts_as')
-            ->pluck('n', 'kind');
+        return $this->countsFor(collect([$session]))[$session->id];
+    }
 
-        foreach ($rows as $kind => $n) {
-            $counts[(string) $kind] = (int) $n;
+    /**
+     * The counts of many lists in one database question (for overviews of the whole school).
+     *
+     * @param  Collection<int, AttendanceSession>  $sessions
+     * @return array<int, array<string, int>> session id => counts
+     */
+    public function countsFor(Collection $sessions): array
+    {
+        $empty = array_fill_keys(AttendanceStatus::KINDS, 0);
+        $counts = array_fill_keys($sessions->pluck('id')->all(), $empty);
+
+        if ($counts === []) {
+            return [];
+        }
+
+        $kinds = $this->statuses->byId()->map(fn (AttendanceStatus $s): string => $s->counts_as);
+        $rows = AttendanceRecord::query()
+            ->whereIn('attendance_session_id', array_keys($counts))
+            ->selectRaw('attendance_session_id, status_id, count(*) as n')
+            ->groupBy('attendance_session_id', 'status_id')
+            ->toBase()->get();
+
+        foreach ($rows as $row) {
+            $counts[(int) $row->attendance_session_id][(string) $kinds->get((int) $row->status_id)] += (int) $row->n;
         }
 
         return $counts;

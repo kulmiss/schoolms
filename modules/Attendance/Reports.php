@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\Attendance;
 
 use Illuminate\Support\Collection;
+use LogicException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\AttendanceSession;
+use Modules\Attendance\Models\AttendanceStatus;
 use Modules\Calendar\SchoolCalendar;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
@@ -23,7 +25,7 @@ final class Reports
 {
     private const SEVERITY = ['present' => 0, 'excused' => 1, 'late' => 2, 'absent' => 3];
 
-    public function __construct(private readonly SchoolCalendar $calendar) {}
+    public function __construct(private readonly SchoolCalendar $calendar, private readonly Statuses $statuses) {}
 
     /**
      * Each marked day of one student in a range: the most serious mark of that day.
@@ -33,16 +35,15 @@ final class Reports
     public function studentDays(Student $student, string $from, string $to, ?int $sectionId = null): Collection
     {
         $rows = AttendanceRecord::query()
-            ->join('attendance_statuses as st', 'st.id', '=', 'attendance_records.status_id')
             ->join('attendance_sessions as se', 'se.id', '=', 'attendance_records.attendance_session_id')
             ->where('attendance_records.student_id', $student->id)
             ->whereBetween('attendance_records.on_date', [$from, $to])
             ->where('se.version', '>', 0)
             ->when($sectionId !== null, fn ($q) => $q->where('se.section_id', $sectionId))
             ->orderBy('attendance_records.on_date')
-            ->get(['attendance_records.on_date', 'attendance_records.note', 'st.counts_as', 'st.name', 'st.code', 'st.color']);
+            ->get(['attendance_records.on_date', 'attendance_records.note', 'attendance_records.status_id']);
 
-        return self::worstPerDay($rows);
+        return self::worstPerDay($rows, $this->statuses->byId());
     }
 
     /**
@@ -101,16 +102,16 @@ final class Reports
         $students = Student::query()->withTrashed()->whereIn('id', $enrollments->keys())->orderBy('last_name')->orderBy('first_name')->orderBy('id')->get();
         $sessions = AttendanceSession::query()->where('section_id', $section->id)->whereBetween('on_date', [$from, $to])->where('version', '>', 0)->pluck('id');
         $records = AttendanceRecord::query()
-            ->join('attendance_statuses as st', 'st.id', '=', 'attendance_records.status_id')
-            ->whereIn('attendance_records.attendance_session_id', $sessions)
-            ->get(['attendance_records.student_id', 'attendance_records.on_date', 'attendance_records.note', 'st.counts_as', 'st.name', 'st.code', 'st.color'])
+            ->whereIn('attendance_session_id', $sessions)
+            ->get(['student_id', 'on_date', 'note', 'status_id'])
             ->groupBy('student_id');
+        $statuses = $this->statuses->byId();
 
         $dayTotals = array_fill_keys($days, array_fill_keys(array_keys(self::SEVERITY), 0));
         $rows = [];
 
         foreach ($students as $student) {
-            $marks = self::worstPerDay($records->get($student->id, collect()));
+            $marks = self::worstPerDay($records->get($student->id, collect()), $statuses);
             $periods = $enrollments->get($student->id, collect());
             $cells = [];
 
@@ -137,25 +138,27 @@ final class Reports
     }
 
     /**
-     * @param  Collection<int, AttendanceRecord>  $rows  with counts_as, name, code, color, on_date, note
+     * @param  Collection<int, AttendanceRecord>  $rows  with on_date, note and status_id
+     * @param  Collection<int, AttendanceStatus>  $statuses  by id
      * @return Collection<string, array{date: string, kind: string, name: string, code: string, color: string, note: string|null}>
      */
-    private static function worstPerDay(Collection $rows): Collection
+    private static function worstPerDay(Collection $rows, Collection $statuses): Collection
     {
         $days = [];
 
         foreach ($rows as $row) {
+            $status = $statuses->get($row->status_id) ?? throw new LogicException('A mark without its status.');
             $date = $row->on_date->toDateString();
-            $kind = (string) $row->getAttribute('counts_as');
+            $kind = $status->counts_as;
             $current = $days[$date] ?? null;
 
             if ($current === null || self::SEVERITY[$kind] > self::SEVERITY[$current['kind']]) {
                 $days[$date] = [
                     'date' => $date,
                     'kind' => $kind,
-                    'name' => (string) $row->getAttribute('name'),
-                    'code' => (string) $row->getAttribute('code'),
-                    'color' => (string) $row->getAttribute('color'),
+                    'name' => $status->name,
+                    'code' => $status->code,
+                    'color' => $status->color,
                     'note' => $row->note,
                 ];
             }

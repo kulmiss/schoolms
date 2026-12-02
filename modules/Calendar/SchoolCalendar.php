@@ -48,6 +48,25 @@ final class SchoolCalendar
     }
 
     /**
+     * "Is it open?" for many branches on one day, asking the database once
+     * (for overviews of every class).
+     *
+     * @return \Closure(?int): bool branch id (null = main) => open
+     */
+    public function openOnDay(string $isoDay): \Closure
+    {
+        if ($this->isWeekend($isoDay)) {
+            return fn (?int $branch): bool => false;
+        }
+
+        $holidays = Holiday::query()->where('starts_on', '<=', $isoDay)->where('ends_on', '>=', $isoDay)->pluck('branch_id');
+        $everywhere = $holidays->contains(null);
+        $branches = $holidays->filter()->map(fn ($id): int => (int) $id)->all();
+
+        return fn (?int $branch): bool => ! $everywhere && ($branch === null || ! in_array($branch, $branches, true));
+    }
+
+    /**
      * Open days in a range (both ends included), for counting school days.
      *
      * @return list<string>

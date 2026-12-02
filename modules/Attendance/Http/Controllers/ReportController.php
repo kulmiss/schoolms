@@ -101,24 +101,27 @@ final class ReportController extends Controller
         $date = (string) ($request->validate(['date' => ['nullable', 'date_format:Y-m-d']])['date'] ?? $this->calendar->today());
         $mode = $this->book->mode();
         $year = AcademicYear::query()->where('starts_on', '<=', $date)->where('ends_on', '>=', $date)->first();
-        $sessions = AttendanceSession::query()->where('on_date', $date)->where('version', '>', 0)->get()->groupBy('section_id');
+        $taken = AttendanceSession::query()->where('on_date', $date)->where('version', '>', 0)->get();
+        $counts = $this->book->countsFor($taken);
+        $sessions = $taken->groupBy('section_id');
         $lessons = $mode === 'period' && $year !== null
             ? TimetableEntry::query()->where('academic_year_id', $year->id)->where('weekday', CarbonImmutable::parse($date)->dayOfWeek)
                 ->selectRaw('section_id, count(distinct period_id) as n')->groupBy('section_id')->pluck('n', 'section_id')
             : collect();
 
+        $open = $this->calendar->openOnDay($date);
         $rows = Section::query()->with(['schoolClass', 'classTeacher.user'])->get()
             ->sortBy(fn (Section $s): string => sprintf('%08d %s', $s->schoolClass->sort ?? 0, $s->label()))
-            ->map(function (Section $s) use ($date, $mode, $sessions, $lessons): array {
+            ->map(function (Section $s) use ($open, $mode, $sessions, $lessons, $counts): array {
                 $taken = $sessions->get($s->id, collect());
                 $daily = $taken->firstWhere('slot', 0);
 
                 return [
                     'section' => ['id' => $s->ulid, 'label' => $s->label()],
                     'class_teacher' => $s->classTeacher?->user?->name,
-                    'open' => $this->calendar->isOpen($date, $s->branch_id),
+                    'open' => $open($s->branch_id),
                     'taken' => $mode === 'daily' ? $daily !== null : null,
-                    'counts' => $mode === 'daily' && $daily !== null ? $this->book->counts($daily) : null,
+                    'counts' => $mode === 'daily' && $daily !== null ? $counts[$daily->id] : null,
                     'lessons' => $mode === 'period' ? ['planned' => (int) $lessons->get($s->id, 0), 'taken' => $taken->where('slot', '>', 0)->count()] : null,
                 ];
             })->values();

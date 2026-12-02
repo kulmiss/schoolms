@@ -100,6 +100,12 @@ final class CalendarTest extends TestCase
             // Mon 21 - Sun 27 Dec: 21, 23 open (22 open without branch); 24, 25 holiday; 26, 27 weekend.
             $this->assertSame(['2026-12-21', '2026-12-22', '2026-12-23'], $calendar->openDaysBetween('2026-12-21', '2026-12-27'));
             $this->assertSame(['2026-12-21', '2026-12-23'], $calendar->openDaysBetween('2026-12-21', '2026-12-27', $north->id));
+            // The same answers for many branches at once.
+            $open = $calendar->openOnDay('2026-12-22');
+            $this->assertTrue($open(null));
+            $this->assertFalse($open($north->id));
+            $this->assertFalse($calendar->openOnDay('2026-12-25')(null));
+            $this->assertFalse($calendar->openOnDay('2026-12-19')(null), 'Saturday');
         });
     }
 
