@@ -10,8 +10,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Modules\Fees\Models\Payment;
-use Modules\Fees\Models\PaymentAllocation;
-use Modules\Fees\Models\StudentCharge;
 use Modules\Fees\Receipts;
 use Modules\Fees\Tests\Concerns\FeeScenario;
 use Modules\Students\Models\Enrollment;
@@ -37,19 +35,6 @@ final class PaymentsTest extends TestCase
     {
         return $this->postJson('/api/v1/fees/students/'.$this->students[$name].'/payments',
             $extra + ['amount' => $amount, 'method' => 'cash', 'paid_on' => '2026-10-20']);
-    }
-
-    /** Every charge's "paid" equals what its live (not void) payments gave it. */
-    private function assertBooksAddUp(): void
-    {
-        $this->inSchool($this->school, function (): void {
-            foreach (StudentCharge::query()->get() as $charge) {
-                $given = (int) PaymentAllocation::query()->where('student_charge_id', $charge->id)
-                    ->whereIn('payment_id', Payment::query()->whereNull('voided_at')->select('id'))->sum('amount');
-                $this->assertSame($given, $charge->paid, $charge->description);
-                $this->assertLessThanOrEqual($charge->amount - $charge->discount, $charge->paid);
-            }
-        });
     }
 
     public function test_a_payment_pays_the_oldest_debt_first_with_running_receipt_numbers(): void

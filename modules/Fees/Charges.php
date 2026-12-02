@@ -37,6 +37,7 @@ final class Charges
         private readonly CurrentSchool $context,
         private readonly ActivityLog $activity,
         private readonly DiscountEngine $discounts,
+        private readonly Credits $credits,
     ) {}
 
     /** Brings the charges of a year (or one class) up to date. Returns how many were added. */
@@ -163,16 +164,21 @@ final class Charges
         $this->log('charge.moved', $charge->student, ['what' => ['new' => $charge->description], 'due_on' => ['old' => $old, 'new' => $dueOn]]);
     }
 
-    /** Takes a charge back: only while nothing is paid or discounted on it. */
+    /** Takes a charge back: only while no cash is paid on it (credit that paid it goes back to the book). */
     public function cancel(StudentCharge $charge, string $reason, ?int $by): void
     {
         $this->open($charge);
 
-        if ($charge->paid > 0) {
-            throw ValidationException::withMessages(['reason' => __('Part of this is paid. Void that receipt first.')]);
-        }
-
         DB::transaction(function () use ($charge, $by, $reason): void {
+            Student::query()->withTrashed()->whereKey($charge->student_id)->lockForUpdate()->first();
+            // Credit that paid it goes back to the book; cash paid on it must be voided first.
+            $this->credits->release([$charge->id]);
+
+            if ((int) StudentCharge::query()->whereKey($charge->id)->lockForUpdate()->value('paid') > 0) {
+                throw ValidationException::withMessages(['reason' => __('Part of this is paid. Void that receipt first.')]);
+            }
+
+            $charge->paid = 0;
             ChargeDiscount::query()->where('student_charge_id', $charge->id)->delete();
             $charge->update(['cancelled_at' => now(), 'cancelled_by' => $by, 'cancel_reason' => $reason, 'discount' => 0]);
             // A fixed discount may now go to another fee of the student.

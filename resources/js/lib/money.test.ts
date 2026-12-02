@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { currencyDecimals, formatMoney, parseMoney } from './money'
+import {
+  compareMoney,
+  currencyDecimals,
+  formatMoney,
+  parseMoney,
+} from './money'
 
 describe('money', () => {
   it('knows the decimals of each currency', () => {
@@ -27,5 +32,14 @@ describe('money', () => {
     expect(formatMoney('9999999999.99', 'USD', 'en')).toBe('$9,999,999,999.99')
     // The symbol differs between browsers; the number must not get decimals.
     expect(formatMoney('1250', 'UGX', 'en')).toMatch(/^\D*1,250$/)
+  })
+
+  it('compares amounts exactly, even past what a float can hold', () => {
+    expect(compareMoney('45000.00', '45000.00')).toBe(0)
+    expect(compareMoney('45000.01', '45000.00')).toBe(1)
+    expect(compareMoney('0.00', '0.01')).toBe(-1)
+    expect(compareMoney('-1.00', '0.00')).toBe(-1)
+    expect(compareMoney('999999999999999.99', '999999999999999.98')).toBe(1)
+    expect(compareMoney('1250', '125')).toBe(1)
   })
 })

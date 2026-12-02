@@ -68,6 +68,9 @@ const account = {
     },
   ],
   payments: [],
+  locked: false,
+  credit: { balance: '0.00', reserved: '0.00' },
+  refunds: [],
   charges: [
     charge('c1', 'Tuition · Term 1', false),
     charge('c2', 'Late fee · Tuition · Term 1', true),
@@ -99,6 +102,13 @@ function server(permissions: string[], owner = false) {
     if (path === '/auth/session') return { status: 200, body: { me: person } }
     if (path.startsWith('/fees/setup')) return { status: 200, body: setup }
     if (path === '/fees/rules') return { status: 200, body: rules }
+    if (path === '/fees/waiting')
+      return {
+        status: 200,
+        body: { today: '2026-10-20', advances: [], refunds: [] },
+      }
+    if (path === '/fees/lock')
+      return { status: 200, body: { on: false, minimum: '0.00' } }
     if (path.startsWith('/fees/rules/')) return { status: 200, body: rules }
     if (path.startsWith('/fees/students?'))
       return {

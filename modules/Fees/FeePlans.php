@@ -33,6 +33,7 @@ final class FeePlans
         private readonly Charges $charges,
         private readonly ActivityLog $activity,
         private readonly DiscountEngine $discounts,
+        private readonly Credits $credits,
     ) {}
 
     /**
@@ -106,6 +107,8 @@ final class FeePlans
         $oldDue = $instalment->due_on->toDateString();
         $instalment->update(['name' => $line['name'], 'amount' => $line['amount'], 'due_on' => $line['due_on'], 'sort' => $sort]);
         $open = StudentCharge::query()->where('fee_instalment_id', $instalment->id)->whereNull('cancelled_at');
+        // Credit that paid these goes back to the book; it pays the new amounts again afterwards.
+        $this->credits->release(array_values(array_map(intval(...), (clone $open)->pluck('id')->all())));
         // Nothing paid yet: the new amount is used (discounts are worked out again afterwards).
         $untouched = (clone $open)->where('paid', 0);
 
@@ -122,6 +125,8 @@ final class FeePlans
     private function remove(FeeInstalment $instalment): void
     {
         $open = StudentCharge::query()->where('fee_instalment_id', $instalment->id)->whereNull('cancelled_at');
+        // Credit that paid these goes back to the book; only cash payments stop the removal.
+        $this->credits->release(array_values(array_map(intval(...), (clone $open)->pluck('id')->all())));
 
         if ((clone $open)->where('paid', '>', 0)->exists()) {
             throw ValidationException::withMessages(['instalments' => __('Some students already paid part of ":name". Undo those payments first.', [

@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SchoolDateField } from '@/components/school-date-field'
 import { type Account, type Charge, feesApi } from './api'
+import { CreditSection } from './credit'
 import { DiscountsList } from './discounts'
 import { PaymentsList, TakePayment } from './payments'
 
@@ -138,7 +139,14 @@ function AccountView({ id }: { id: string }) {
   return (
     <section className='grid content-start gap-4'>
       <div>
-        <h2 className='text-lg font-medium'>{data.student.name}</h2>
+        <h2 className='flex flex-wrap items-center gap-2 text-lg font-medium'>
+          {data.student.name}
+          {data.locked && (
+            <Badge variant='destructive' title={t('fees.lock.lockedHelp')}>
+              {t('fees.lock.locked')}
+            </Badge>
+          )}
+        </h2>
         <p className='text-sm text-muted-foreground'>{data.student.number}</p>
       </div>
       <dl className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
@@ -303,6 +311,7 @@ function AccountView({ id }: { id: string }) {
           }}
         />
       )}
+      <CreditSection account={data} />
       <PaymentsList
         account={data}
         onChanged={() => {

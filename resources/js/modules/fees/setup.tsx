@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SchoolDateField } from '@/components/school-date-field'
 import { type FeeSetup, type FeeType, feesApi, type Instalment } from './api'
+import { LockCard } from './credit'
 import { RulesSection } from './discounts'
 
 const failed = (e: unknown, fallback: string) =>
@@ -187,6 +188,9 @@ export function SetupTab() {
         )}
       </section>
       {moduleOn(me, 'fees.discounts') && <RulesSection setup={data} />}
+      <section className='grid gap-4 md:grid-cols-2'>
+        <LockCard currency={data.currency} />
+      </section>
       {editing && (
         <PlanDialog
           setup={data}

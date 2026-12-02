@@ -39,6 +39,8 @@ const payment = (voided = false) => ({
   method: 'cash',
   reference: null,
   paid_on: '2026-10-20',
+  advance: '0.00',
+  advance_status: null,
   voided: voided ? { at: '2026-10-20T10:00:00Z', reason: 'Wrong' } : null,
 })
 
@@ -46,6 +48,10 @@ const account = (cancelled = false, payments: unknown[] = []) => ({
   currency: 'KES',
   today: '2026-10-20',
   payments,
+  locked: false,
+  credit: { balance: '0.00', reserved: '0.00' },
+  refunds: [],
+  discounts: [],
   student: {
     id: 's1',
     name: 'Amina Otieno',
@@ -99,6 +105,13 @@ function server(permissions: string[], paid = false, voided = false) {
     })
     if (path === '/auth/session') return { status: 200, body: { me: person } }
     if (path.startsWith('/fees/setup')) return { status: 200, body: setup }
+    if (path === '/fees/waiting')
+      return {
+        status: 200,
+        body: { today: '2026-10-20', advances: [], refunds: [] },
+      }
+    if (path === '/fees/lock')
+      return { status: 200, body: { on: false, minimum: '0.00' } }
     if (path === '/fees/plans')
       return { status: 200, body: { ...setup, added: 4, kept: 1 } }
     if (path.startsWith('/fees/students?'))
@@ -203,6 +216,7 @@ describe('fees', () => {
         paid_on: '2026-10-20',
         note: null,
         split: null,
+        extra: false,
       })
     )
     expect(

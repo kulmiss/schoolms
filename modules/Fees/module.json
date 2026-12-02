@@ -1,7 +1,7 @@
 {
     "key": "fees",
     "name": "Fees",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "core": false,
     "depends_on": [
         "academic",
@@ -46,6 +46,14 @@
         {
             "key": "fees.sibling_rule",
             "label": "permissions.fees_sibling_rule"
+        },
+        {
+            "key": "fees.approve_money",
+            "label": "permissions.fees_approve_money"
+        },
+        {
+            "key": "fees.opening_balances",
+            "label": "permissions.fees_opening_balances"
         }
     ],
     "role_defaults": {
@@ -97,6 +105,20 @@
                 "integer",
                 "min:0",
                 "max:365"
+            ]
+        },
+        "fees.lock_on": {
+            "default": false,
+            "rules": [
+                "boolean"
+            ]
+        },
+        "fees.lock_min": {
+            "default": 0,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:999999999999"
             ]
         }
     }

@@ -66,7 +66,49 @@ export interface PaymentRow {
   method: PayMethod
   reference: string | null
   paid_on: string
+  /** Money above what was owed ("0.00" = none) and the owner's decision on it. */
+  advance: Amount
+  advance_status: 'waiting' | 'approved' | 'refused' | null
   voided: { at: string; reason: string | null } | null
+}
+
+export type RefundStatus = 'waiting' | 'approved' | 'refused' | 'paid'
+
+export interface RefundRow {
+  id: string
+  /** credit: from the credit book; advance: extra money the owner refused. */
+  kind: 'credit' | 'advance'
+  amount: Amount
+  reason: string
+  status: RefundStatus
+  asked_on: string | null
+  method: PayMethod | null
+  reference: string | null
+  paid_on: string | null
+}
+
+export interface WaitingStudent {
+  id: string | null
+  name: string
+  number: string
+}
+
+export interface Waiting {
+  /** Today in the school's time zone. */
+  today: string
+  advances: {
+    id: string
+    receipt_no: string
+    amount: Amount
+    paid_on: string
+    student: WaitingStudent
+  }[]
+  refunds: (RefundRow & { student: WaitingStudent })[]
+}
+
+export interface FeeLockRule {
+  on: boolean
+  minimum: Amount
 }
 
 export interface DiscountRow {
@@ -96,6 +138,11 @@ export interface Account {
   /** Today in the school's time zone. */
   today: string
   payments: PaymentRow[]
+  /** Results are held because fees are overdue (fee lock). */
+  locked: boolean
+  /** Credit: what is in the book, and how much of it waits to be given back. */
+  credit: { balance: Amount; reserved: Amount }
+  refunds: RefundRow[]
   student: { id: string; name: string; number: string; status: string }
   totals: Record<
     'charged' | 'discount' | 'paid' | 'balance' | 'overdue',
@@ -154,6 +201,8 @@ export const feesApi = {
       paid_on: string
       note: string | null
       split: { charge: string; amount: Amount }[] | null
+      /** The cashier confirmed taking more than is owed (the owner decides on the rest). */
+      extra: boolean
     }
   ) =>
     post<PaymentRow & { balance_after: Amount }>(
@@ -194,6 +243,21 @@ export const feesApi = {
     post(`/fees/charges/${id}/waive`, { reason }),
   cancelCharge: (id: string, reason: string) =>
     post<Account>(`/fees/charges/${id}/cancel`, { reason }),
+  waiting: () => get<Waiting>('/fees/waiting'),
+  approveAdvance: (payment: string) =>
+    post(`/fees/payments/${payment}/advance/approve`),
+  refuseAdvance: (payment: string, reason: string) =>
+    post<RefundRow>(`/fees/payments/${payment}/advance/refuse`, { reason }),
+  askRefund: (student: string, body: { amount: Amount; reason: string }) =>
+    post<RefundRow>(`/fees/students/${student}/refunds`, body),
+  decideRefund: (id: string, approve: boolean) =>
+    post<RefundRow>(`/fees/refunds/${id}/decide`, { approve }),
+  refundPaid: (
+    id: string,
+    body: { method: PayMethod; reference: string | null; paid_on: string }
+  ) => post<RefundRow>(`/fees/refunds/${id}/paid`, body),
+  lock: () => get<FeeLockRule>('/fees/lock'),
+  saveLock: (body: FeeLockRule) => put<FeeLockRule>('/fees/lock', body),
 }
 
 /** Opens a PDF in a new tab (read with the session, never a public link). */

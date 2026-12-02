@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Fees\Providers;
 
+use App\Fees\FeeLock;
+use App\Imports\ImportRegistry;
 use App\Modules\ModuleServiceProvider;
 use App\Money\MoneyInUse;
 use App\RecycleBin\RecycleBin;
@@ -12,7 +14,9 @@ use Illuminate\Console\Scheduling\Schedule;
 use Modules\Fees\Charges;
 use Modules\Fees\Console\AddLateFees;
 use Modules\Fees\DiscountEngine;
+use Modules\Fees\FeesFeeLock;
 use Modules\Fees\FeesMoneyInUse;
+use Modules\Fees\Imports\OpeningBalanceImporter;
 use Modules\Fees\Models\FeeType;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
@@ -30,6 +34,8 @@ final class FeesServiceProvider extends ModuleServiceProvider
         parent::register();
         // Once fees exist, the school's currency is fixed (core plug-in point).
         $this->app->bind(MoneyInUse::class, FeesMoneyInUse::class);
+        // Results are held while fees are overdue, when the school turns the lock on (D97, D108).
+        $this->app->bind(FeeLock::class, FeesFeeLock::class);
     }
 
     public function boot(): void
@@ -44,6 +50,7 @@ final class FeesServiceProvider extends ModuleServiceProvider
 
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'fee_type', model: FeeType::class, label: 'recycle.types.fee_type', managePermission: 'fees.manage'));
+        $this->app->make(ImportRegistry::class)->register('opening_balances', OpeningBalanceImporter::class, 60);
 
         // A student placed in a class gets the fees of its plan (only instalments not yet due, D94).
         Enrollment::created(function (Enrollment $enrollment): void {

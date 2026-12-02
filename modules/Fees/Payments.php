@@ -35,26 +35,31 @@ final class Payments
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
         private readonly DiscountEngine $discounts,
+        private readonly Credits $credits,
     ) {}
 
     /**
      * @param  list<array{charge: string, amount: int}>|null  $split  the cashier's own split, or null for oldest first
+     * @param  bool  $extra  the cashier confirmed taking more than is owed: the rest waits for the owner (D92)
      */
-    public function take(Student $student, int $amount, string $method, ?string $reference, string $paidOn, ?string $note, ?array $split, ?int $by): Payment
+    public function take(Student $student, int $amount, string $method, ?string $reference, string $paidOn, ?string $note, ?array $split, ?int $by,
+        bool $extra = false): Payment
     {
         $school = $this->school();
         $this->check($school, $amount, $method, $reference, $paidOn);
 
-        return DB::transaction(function () use ($school, $student, $amount, $method, $reference, $paidOn, $note, $split, $by): Payment {
-            // Locked: two cashiers at once cannot pay the same charge twice.
+        return DB::transaction(function () use ($school, $student, $amount, $method, $reference, $paidOn, $note, $split, $by, $extra): Payment {
+            // Locked: two cashiers at once cannot pay the same charge twice (student first, like every money step).
+            $this->credits->lockStudent($student->id);
             $open = StudentCharge::query()->where('student_id', $student->id)->whereNull('cancelled_at')
                 ->whereRaw('amount > discount + paid')->orderBy('due_on')->orderBy('id')->lockForUpdate()->get();
-            $parts = $split === null ? $this->oldestFirst($open, $amount) : $this->chosen($open, $split, $amount);
+            $parts = $split === null ? $this->oldestFirst($open, $amount, $extra) : $this->chosen($open, $split, $amount, $extra);
+            $advance = $amount - array_sum($parts);
             $branch = $this->branchOf($student);
             $number = $branch->code.'-'.str_pad((string) $this->sequences->next('receipt:'.$branch->id), 6, '0', STR_PAD_LEFT);
             $owed = (int) $open->sum(fn (StudentCharge $c): int => $c->balance());
             $payment = Payment::query()->create(['student_id' => $student->id, 'branch_id' => $branch->id, 'receipt_no' => $number, 'amount' => $amount,
-                'balance_after' => $owed - $amount,
+                'balance_after' => $owed - array_sum($parts), 'advance' => $advance, 'advance_status' => $advance > 0 ? 'waiting' : null,
                 'method' => $method, 'reference' => $reference, 'paid_on' => $paidOn, 'received_by' => $by, 'note' => $note]);
 
             foreach ($parts as $chargeId => $part) {
@@ -63,7 +68,8 @@ final class Payments
             }
 
             $this->activity->record('payment.received', ['type' => 'student', 'id' => $student->ulid, 'label' => $student->activityLabel()],
-                ['receipt' => ['new' => $number], 'amount' => ['new' => Money::format($amount, $school->currency)], 'method' => ['new' => $method]]);
+                ['receipt' => ['new' => $number], 'amount' => ['new' => Money::format($amount, $school->currency)], 'method' => ['new' => $method]]
+                + ($advance > 0 ? ['advance' => ['new' => Money::format($advance, $school->currency)]] : []));
 
             return $payment;
         }, Sequences::RETRIES);
@@ -75,11 +81,14 @@ final class Payments
         $school = $this->school();
 
         DB::transaction(function () use ($payment, $reason, $by, $school): void {
+            $this->credits->lockStudent($payment->student_id);
             $fresh = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
             if ($fresh->voided_at !== null) {
                 throw ValidationException::withMessages(['reason' => __('This receipt is void already.')]);
             }
+
+            $this->credits->voidAdvance($fresh, $by);
 
             $years = [];
 
@@ -112,7 +121,7 @@ final class Payments
      * @param  Collection<int, StudentCharge>  $open
      * @return array<int, int> charge id => amount
      */
-    private function oldestFirst(Collection $open, int $amount): array
+    private function oldestFirst(Collection $open, int $amount, bool $extra): array
     {
         $parts = [];
         $left = $amount;
@@ -127,7 +136,7 @@ final class Payments
             $left -= $part;
         }
 
-        if ($left > 0) {
+        if ($left > 0 && ! $extra) {
             throw ValidationException::withMessages(['amount' => __('This is more than the student owes (:owed).', [
                 'owed' => Money::format($amount - $left, $this->school()->currency)])]);
         }
@@ -140,7 +149,7 @@ final class Payments
      * @param  list<array{charge: string, amount: int}>  $split
      * @return array<int, int> charge id => amount
      */
-    private function chosen(Collection $open, array $split, int $amount): array
+    private function chosen(Collection $open, array $split, int $amount, bool $extra): array
     {
         $byUlid = $open->keyBy('ulid');
         $parts = [];
@@ -159,7 +168,10 @@ final class Payments
             $parts[$charge->id] = $line['amount'];
         }
 
-        if (array_sum($parts) !== $amount) {
+        $owed = (int) $open->sum(fn (StudentCharge $c): int => $c->balance());
+
+        // With extra money, the parts must pay everything owed first; the rest waits for the owner.
+        if ($extra ? (array_sum($parts) !== $owed || $amount <= $owed) : array_sum($parts) !== $amount) {
             throw ValidationException::withMessages(['split' => __('The parts must add up to the amount paid.')]);
         }
 

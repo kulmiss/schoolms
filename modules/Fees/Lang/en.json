@@ -5,5 +5,14 @@
     "permissions.fees_collect": "Take payments and print receipts",
     "permissions.fees_void": "Void receipts (with a reason)",
     "permissions.fees_discount": "Give discounts and scholarships",
-    "permissions.fees_sibling_rule": "Set the sibling discount (owner only)"
+    "permissions.fees_sibling_rule": "Set the sibling discount (owner only)",
+    "permissions.fees_approve_money": "Decide on extra money and refunds (owner only)",
+    "permissions.fees_opening_balances": "Import old balances (owner only)",
+    "imports.types.opening_balances": "Old fee balances (from the old system)",
+    "imports.columns.owed": "Owed",
+    "imports.columns.credit": "Credit",
+    "imports.columns.due_on": "Due on",
+    "imports.help.owed": "What the student still owes from before. Leave empty when the school owes the student.",
+    "imports.help.credit": "Money the school owes the student (paid in advance). Fill owed or credit, not both.",
+    "imports.help.due_on": "Only for what is owed: a day inside the current school year (YYYY-MM-DD or the school's date format). Empty = today."
 }

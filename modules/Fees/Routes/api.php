@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Fees\Http\Controllers\CreditController;
 use Modules\Fees\Http\Controllers\DiscountController;
 use Modules\Fees\Http\Controllers\FeeController;
 use Modules\Fees\Http\Controllers\PaymentController;
@@ -14,7 +15,17 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::get('/students', [FeeController::class, 'search'])->name('search');
         Route::get('/students/{student}', [FeeController::class, 'account'])->name('account');
         Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('throttle:60,1')->name('receipt');
+        Route::get('/waiting', [CreditController::class, 'waiting'])->name('waiting');
+        Route::get('/lock', [CreditController::class, 'lock'])->name('lock');
     });
+
+    // Extra money and refunds: the owner decides (D92, D108). No role has this right by default; the owner is checked inside too.
+    Route::middleware('can:fees.approve_money')->group(function (): void {
+        Route::post('/payments/{payment}/advance/approve', [CreditController::class, 'approveAdvance'])->name('advance.approve');
+        Route::post('/payments/{payment}/advance/refuse', [CreditController::class, 'refuseAdvance'])->name('advance.refuse');
+        Route::post('/refunds/{refund}/decide', [CreditController::class, 'decideRefund'])->name('refunds.decide');
+    });
+    Route::post('/refunds/{refund}/paid', [CreditController::class, 'paidOut'])->middleware('can:fees.collect')->name('refunds.paid');
 
     Route::post('/students/{student}/payments', [PaymentController::class, 'store'])->middleware(['can:fees.collect', 'throttle:60,1'])->name('payments.store');
     Route::post('/payments/{payment}/void', [PaymentController::class, 'void'])->middleware('can:fees.void')->name('payments.void');
@@ -28,6 +39,8 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::post('/students/{student}/charges', [FeeController::class, 'addCharge'])->name('charges.store');
         Route::patch('/charges/{charge}', [FeeController::class, 'moveCharge'])->name('charges.move');
         Route::post('/charges/{charge}/cancel', [FeeController::class, 'cancelCharge'])->name('charges.cancel');
+        Route::post('/students/{student}/refunds', [CreditController::class, 'requestRefund'])->name('refunds.store');
+        Route::put('/lock', [CreditController::class, 'saveLock'])->name('lock.save');
     });
 
     // Discounts, scholarships, sibling rule, late fees: Basic and Pro plans (feature "fees.discounts").

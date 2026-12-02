@@ -5,7 +5,8 @@
     "description": "What each class pays, and what each student owes.",
     "tabs": {
       "students": "Students",
-      "setup": "Fee setup"
+      "setup": "Fee setup",
+      "waiting": "Waiting"
     },
     "year": "School year",
     "noYears": "Add a school year first (Classes & years).",
@@ -122,7 +123,14 @@
       "voidAction": "Void",
       "voidFor": "Void receipt {{number}}",
       "voidHelp": "The receipt stays, marked VOID, and the money goes back on what it paid. Its number is never used again.",
-      "voided": "Receipt voided."
+      "voided": "Receipt voided.",
+      "tooMuch": "This is more than is owed. Tick the box below to keep the extra money.",
+      "keepExtra": "Keep the extra money for later fees. The owner must agree; until then it waits. If the owner says no, it is given back.",
+      "extra": {
+        "waiting": "Extra {{amount}}: waiting for the owner",
+        "approved": "Extra {{amount}}: kept as credit",
+        "refused": "Extra {{amount}}: given back"
+      }
     },
     "discounts": {
       "title": "Discounts and scholarships",
@@ -172,6 +180,53 @@
       "lateAdded_one": "{{count}} late fee added.",
       "lateAdded_other": "{{count}} late fees added.",
       "saved": "Saved."
+    },
+    "credit": {
+      "title": "Credit",
+      "balance": "Credit: {{amount}}",
+      "reserved": "{{amount}} of it waits to be given back",
+      "help": "Credit pays the next fees by itself, oldest first.",
+      "status": {
+        "waiting": "Waiting for the owner",
+        "approved": "To give back",
+        "refused": "Not given back",
+        "paid": "Given back"
+      },
+      "ask": "Give credit back",
+      "askFor": "Give credit back to {{name}}",
+      "askHelp": "The owner decides. Then the cashier gives the money back.",
+      "amount": "Amount to give back",
+      "needReason": "Write a reason.",
+      "askSave": "Ask the owner",
+      "asked": "Sent to the owner.",
+      "markPaid": "Mark as given back",
+      "paidTitle": "Give back {{amount}}",
+      "how": "Given back by",
+      "when": "Date given back",
+      "paidDone": "Saved as given back."
+    },
+    "waiting": {
+      "none": "Nothing is waiting.",
+      "extra": "Extra money on receipts",
+      "extraHelp": "Someone paid more than was owed. Keep it as credit for later fees, or give it back.",
+      "keep": "Keep as credit",
+      "keepFor": "Keep the extra money on receipt {{number}} as credit",
+      "giveBack": "Give it back",
+      "giveBackFor": "Give back the extra money on receipt {{number}}",
+      "giveBackHelp": "The cashier then gives the money back and marks it here.",
+      "refunds": "Money to give back",
+      "approve": "Approve",
+      "refuse": "Refuse"
+    },
+    "lock": {
+      "title": "Fee lock",
+      "help": "When on, a student’s results and report cards are held from the parent and the student while more than this amount is overdue.",
+      "on": "Hold results when fees are overdue",
+      "minimum": "Overdue amount allowed",
+      "needMinimum": "Write an amount, like 500.00 (no commas).",
+      "save": "Save fee lock",
+      "locked": "Results held",
+      "lockedHelp": "Fees are overdue, so results and report cards are held (fee lock)."
     }
   },
   "activity": {
@@ -183,7 +238,8 @@
       },
       "fees": {
         "plan_saved": "Saved a fee plan: {{label}}",
-        "late_fees_added": "Added late fees"
+        "late_fees_added": "Added late fees",
+        "lock_saved": "Changed the fee lock"
       },
       "fee_type": {
         "created": "Added a fee type: {{label}}",
@@ -199,6 +255,15 @@
         "given": "Gave a discount: {{label}}",
         "ended": "Ended a discount: {{label}}",
         "sibling_rule": "Changed the sibling discount"
+      },
+      "credit": {
+        "advance_approved": "Kept extra money as credit: {{label}}",
+        "advance_refused": "Refused extra money (to give back): {{label}}",
+        "refund_asked": "Asked to give credit back: {{label}}",
+        "refund_approved": "Approved giving credit back: {{label}}",
+        "refund_refused": "Refused giving credit back: {{label}}",
+        "refund_paid": "Gave money back: {{label}}",
+        "opening": "Added old credit: {{label}}"
       }
     },
     "things": {
@@ -216,7 +281,10 @@
       "method": "Paid by",
       "second": "2nd child %",
       "third": "3rd child %",
-      "fourth": "4th and more %"
+      "fourth": "4th and more %",
+      "advance": "Extra money",
+      "on": "On",
+      "minimum": "Overdue amount allowed"
     }
   }
 }

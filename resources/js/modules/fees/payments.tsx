@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
-import { formatMoney, parseMoney } from '@/lib/money'
+import { compareMoney, formatMoney, parseMoney } from '@/lib/money'
 import { useCan } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { Badge } from '@/components/ui/badge'
@@ -88,6 +88,7 @@ export function TakePayment({
   const [paidOn, setPaidOn] = useState(today)
   const [note, setNote] = useState('')
   const [choose, setChoose] = useState(false)
+  const [keepExtra, setKeepExtra] = useState(false)
   const [parts, setParts] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -99,6 +100,10 @@ export function TakePayment({
       problems.amount = t('fees.pay.needAmount')
     if (method !== 'cash' && reference.trim() === '')
       problems.reference = t('fees.pay.needReference')
+    // More than is owed only when the cashier says so; the owner then decides (D92).
+    const extra =
+      value !== null && compareMoney(value, account.totals.balance) > 0
+    if (extra && !keepExtra) problems.amount = t('fees.pay.tooMuch')
     let split: { charge: string; amount: string }[] | null = null
     if (choose) {
       split = []
@@ -122,6 +127,7 @@ export function TakePayment({
         paid_on: paidOn,
         note: note.trim() === '' ? null : note.trim(),
         split,
+        extra,
       })
       // Opening the receipt needs a click (browsers block tabs opened after waiting).
       toast.success(
@@ -151,6 +157,10 @@ export function TakePayment({
       setBusy(false)
     }
   }
+
+  const typed = parseMoney(amount, currency)
+  const overpaid =
+    typed !== null && compareMoney(typed, account.totals.balance) > 0
 
   const splitError = Object.entries(errors).find(([k]) =>
     k.startsWith('split')
@@ -244,6 +254,16 @@ export function TakePayment({
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
+          {overpaid && (
+            <label className='flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm'>
+              <Checkbox
+                className='mt-0.5'
+                checked={keepExtra}
+                onCheckedChange={(c) => setKeepExtra(c === true)}
+              />
+              {t('fees.pay.keepExtra')}
+            </label>
+          )}
           {open.length > 1 && (
             <label className='flex items-center gap-2 text-sm'>
               <Checkbox
@@ -349,6 +369,17 @@ export function PaymentsList({
               {t(`fees.pay.methods.${p.method}`)}
               {p.reference ? ` · ${p.reference}` : ''}
             </span>
+            {p.advance_status && (
+              <Badge variant='outline'>
+                {t(`fees.pay.extra.${p.advance_status}`, {
+                  amount: formatMoney(
+                    p.advance,
+                    account.currency,
+                    i18n.language
+                  ),
+                })}
+              </Badge>
+            )}
             {p.voided && (
               <Badge variant='destructive' title={p.voided.reason ?? ''}>
                 {t('fees.pay.void')}

@@ -103,8 +103,8 @@ final class ImportTest extends TestCase
 
     public function test_people_see_only_what_they_may_import(): void
     {
-        // Always in the same order.
-        $this->assertSame(['students', 'guardians', 'staff'], array_column($this->getJson('/api/v1/imports')->assertOk()->json('data'), 'key'));
+        // Always in the same order. Old fee balances: the owner only (Fees module, D108).
+        $this->assertSame(['students', 'guardians', 'staff', 'opening_balances'], array_column($this->getJson('/api/v1/imports')->assertOk()->json('data'), 'key'));
 
         $registrar = $this->withRole($this->school, DefaultRoles::REGISTRAR);
         $this->assertEqualsCanonicalizing(['students', 'guardians', 'staff'], array_column($this->switchTo($registrar)->fromApp()->getJson('/api/v1/imports')->json('data'), 'key'));

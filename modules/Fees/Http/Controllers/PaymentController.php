@@ -45,6 +45,8 @@ final class PaymentController extends Controller
             'split' => ['nullable', 'array', 'max:100'],
             'split.*.charge' => ['required', 'string'],
             'split.*.amount' => ['required', 'string', 'max:20'],
+            // The cashier confirms that money above what is owed is wanted (it then waits for the owner).
+            'extra' => ['nullable', 'boolean'],
         ]);
         $currency = $this->school()->currency;
         $amount = Money::parse((string) $data['amount'], $currency) ?? throw ValidationException::withMessages(['amount' => __('Enter an amount above 0.')]);
@@ -61,7 +63,8 @@ final class PaymentController extends Controller
 
         $reference = isset($data['reference']) ? trim((string) $data['reference']) : null;
         $payment = $this->payments->take($student, $amount, (string) $data['method'], $reference === '' ? null : $reference, (string) $data['paid_on'],
-            isset($data['note']) ? trim((string) $data['note']) : null, $split, $this->access->membership($user)?->id);
+            isset($data['note']) ? trim((string) $data['note']) : null, $split, $this->access->membership($user)?->id,
+            (bool) ($data['extra'] ?? false));
 
         return response()->json($this->present($payment), 201);
     }
@@ -98,6 +101,7 @@ final class PaymentController extends Controller
             'id' => $payment->ulid, 'receipt_no' => $payment->receipt_no, 'amount' => Money::toDecimal($payment->amount, $currency),
             'balance_after' => Money::toDecimal($payment->balance_after, $currency), 'method' => $payment->method, 'reference' => $payment->reference,
             'paid_on' => $payment->paid_on->toDateString(), 'note' => $payment->note,
+            'advance' => Money::toDecimal($payment->advance, $currency), 'advance_status' => $payment->advance_status,
             'voided' => $payment->voided_at === null ? null : ['at' => $payment->voided_at->toIso8601String(), 'reason' => $payment->void_reason],
         ];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Fees\Http\Controllers;
 
 use App\Access\Access;
+use App\Fees\FeeLock;
 use App\Http\Controllers\Controller;
 use App\Models\School;
 use App\Money\Money;
@@ -17,11 +18,13 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Fees\Charges;
+use Modules\Fees\Credits;
 use Modules\Fees\FeePlans;
 use Modules\Fees\Models\Discount;
 use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Models\Payment;
+use Modules\Fees\Models\Refund;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Students\Models\Student;
 use Modules\Students\StudentScope;
@@ -38,6 +41,8 @@ final class FeeController extends Controller
         private readonly StudentScope $scope,
         private readonly Access $access,
         private readonly CurrentSchool $context,
+        private readonly Credits $credits,
+        private readonly FeeLock $feeLock,
     ) {}
 
     public function setup(Request $request): JsonResponse
@@ -164,7 +169,8 @@ final class FeeController extends Controller
         $charges = StudentCharge::query()->with('feeType')->where('student_id', $student->id)
             ->orderBy('due_on')->orderBy('id')->get();
         $years = AcademicYear::query()->whereIn('id', $charges->pluck('academic_year_id')->unique()->all())->pluck('name', 'id');
-        $today = now(School::query()->findOrFail($this->context->idOrFail())->timezone)->toDateString();
+        $school = School::query()->findOrFail($this->context->idOrFail());
+        $today = now($school->timezone)->toDateString();
         $open = $charges->whereNull('cancelled_at');
         $money = fn (int $minor): string => Money::toDecimal($minor, $currency);
 
@@ -182,9 +188,15 @@ final class FeeController extends Controller
             ],
             'discounts' => Discount::query()->where('student_id', $student->id)->orderByDesc('id')->get()
                 ->map(fn (Discount $d): array => app(DiscountController::class)->present($d))->values()->all(),
+            // Results held because fees are overdue (fee lock, D97).
+            'locked' => $this->feeLock->isLocked($school, $student->id),
+            'credit' => ['balance' => $money($this->credits->balance($student->id)), 'reserved' => $money($this->credits->reserved($student->id))],
+            'refunds' => Refund::query()->where('student_id', $student->id)->orderByDesc('id')->get()
+                ->map(fn (Refund $r): array => app(CreditController::class)->presentRefund($r))->values()->all(),
             'payments' => Payment::query()->where('student_id', $student->id)->orderByDesc('paid_on')->orderByDesc('id')->get()
                 ->map(fn (Payment $p): array => ['id' => $p->ulid, 'receipt_no' => $p->receipt_no, 'amount' => $money($p->amount), 'method' => $p->method,
                     'reference' => $p->reference, 'paid_on' => $p->paid_on->toDateString(),
+                    'advance' => $money($p->advance), 'advance_status' => $p->advance_status,
                     'voided' => $p->voided_at === null ? null : ['at' => $p->voided_at->toIso8601String(), 'reason' => $p->void_reason]])->values()->all(),
             'charges' => $charges->map(fn (StudentCharge $c): array => [
                 'id' => $c->ulid, 'year' => $years->get($c->academic_year_id), 'type' => $c->feeType->name ?? '', 'description' => $c->description,

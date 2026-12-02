@@ -24,6 +24,8 @@ final class DiscountEngine
 {
     private const CHUNK = 300;
 
+    public function __construct(private readonly Credits $credits) {}
+
     /**
      * @param  array<int, mixed>  $studentIds  ids as the database gives them
      */
@@ -91,6 +93,8 @@ final class DiscountEngine
      */
     private function chunk(array $ids, int $yearId): void
     {
+        // Students first, like every money step (no two steps wait on each other).
+        Student::query()->withTrashed()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get(['id']);
         $charges = StudentCharge::query()->whereIn('student_id', $ids)->where('academic_year_id', $yearId)->whereNull('cancelled_at')
             ->orderBy('due_on')->orderBy('id')->lockForUpdate()->get();
 
@@ -167,5 +171,8 @@ final class DiscountEngine
                 StudentCharge::query()->whereKey($charge->id)->update(['discount' => $total]);
             }
         }
+
+        // Credit pays what is left (D92).
+        $this->credits->use($ids);
     }
 }

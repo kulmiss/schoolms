@@ -10,6 +10,9 @@ use App\Models\School;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Testing\TestResponse;
+use Modules\Fees\Models\CreditEntry;
+use Modules\Fees\Models\Payment;
+use Modules\Fees\Models\PaymentAllocation;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Students\Models\Student;
 
@@ -94,5 +97,26 @@ trait FeeScenario
     {
         return $this->inSchool($this->school, fn () => StudentCharge::query()
             ->where('student_id', Student::query()->where('ulid', $this->students[$name])->value('id'))->where('description', $description)->sole());
+    }
+
+    /**
+     * Every charge's "paid" equals what its live (not void) payments gave it plus the credit that
+     * paid it, never more than it costs; and no credit book is below 0.
+     */
+    private function assertBooksAddUp(): void
+    {
+        $this->inSchool($this->school, function (): void {
+            foreach (StudentCharge::query()->get() as $charge) {
+                $given = (int) PaymentAllocation::query()->where('student_charge_id', $charge->id)
+                    ->whereIn('payment_id', Payment::query()->whereNull('voided_at')->select('id'))->sum('amount');
+                $credit = -(int) CreditEntry::query()->where('student_charge_id', $charge->id)->sum('amount');
+                $this->assertSame($given + $credit, $charge->paid, $charge->description);
+                $this->assertLessThanOrEqual($charge->amount - $charge->discount, $charge->paid);
+            }
+
+            foreach (CreditEntry::query()->selectRaw('student_id, sum(amount) as total')->groupBy('student_id')->pluck('total') as $total) {
+                $this->assertGreaterThanOrEqual(0, (int) $total);
+            }
+        });
     }
 }

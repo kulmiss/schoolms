@@ -40,3 +40,19 @@ export function formatMoney(
     currencyDisplay: 'narrowSymbol',
   }).format(amount as unknown as number)
 }
+
+/**
+ * Compares two amounts the server sent (or parseMoney made) for the same currency, exactly:
+ * −1, 0 or 1. Whole minor units as BigInt, so no float rounding.
+ */
+export function compareMoney(a: string, b: string): -1 | 0 | 1 {
+  const minor = (text: string): bigint => {
+    const negative = text.startsWith('-')
+    const [whole = '0', fraction = ''] = text.replace(/^-/, '').split('.')
+    const value = BigInt(`${whole}${fraction}` || '0')
+    return negative ? -value : value
+  }
+  const x = minor(a)
+  const y = minor(b)
+  return x === y ? 0 : x > y ? 1 : -1
+}

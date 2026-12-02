@@ -59,7 +59,15 @@ final class Receipts
             'student' => $student?->fullName() ?? '',
             'student_number' => $student->student_no ?? '',
             'class' => $place === null ? '' : Enrollments::sectionLabel($place->section),
-            'lines' => $parts->map(fn (PaymentAllocation $p): array => [(string) ($what->get($p->student_charge_id) ?? ''), $money($p->amount)])->all(),
+            'lines' => [
+                ...$parts->map(fn (PaymentAllocation $p): array => [(string) ($what->get($p->student_charge_id) ?? ''), $money($p->amount)])->all(),
+                // Extra money (D92): shown with its state at the time of printing.
+                ...($payment->advance > 0 ? [[(string) match ($payment->advance_status) {
+                    'approved' => __('Extra money: kept as credit'),
+                    'refused' => __('Extra money: to be given back'),
+                    default => __('Extra money: waiting for the owner'),
+                }, $money($payment->advance)]] : []),
+            ],
             'total' => $money($payment->amount),
             'balance' => $money($payment->balance_after),
             'method' => match ($payment->method) {

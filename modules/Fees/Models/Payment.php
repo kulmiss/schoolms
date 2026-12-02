@@ -30,6 +30,10 @@ use Modules\Students\Models\Student;
  * @property string $receipt_no
  * @property int $amount minor units
  * @property int $balance_after minor units
+ * @property int $advance minor units above what was owed
+ * @property string|null $advance_status waiting|approved|refused
+ * @property int|null $advance_decided_by
+ * @property Carbon|null $advance_decided_at
  * @property string $method cash|bank|mobile
  * @property string|null $reference
  * @property Carbon $paid_on
@@ -52,12 +56,12 @@ class Payment extends Model
 
     public const METHODS = ['cash', 'bank', 'mobile'];
 
-    protected $fillable = ['school_id', 'student_id', 'branch_id', 'receipt_no', 'amount', 'balance_after', 'method', 'reference', 'paid_on', 'received_by', 'note',
+    protected $fillable = ['school_id', 'student_id', 'branch_id', 'receipt_no', 'amount', 'balance_after', 'advance', 'advance_status', 'advance_decided_by', 'advance_decided_at', 'method', 'reference', 'paid_on', 'received_by', 'note',
         'voided_at', 'voided_by', 'void_reason'];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'balance_after' => 'integer', 'paid_on' => 'date', 'voided_at' => 'datetime'];
+        return ['amount' => 'integer', 'balance_after' => 'integer', 'advance' => 'integer', 'advance_decided_at' => 'datetime', 'paid_on' => 'date', 'voided_at' => 'datetime'];
     }
 
     /**
