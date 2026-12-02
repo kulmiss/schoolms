@@ -83,6 +83,8 @@ final class SetupController extends Controller
             'pass_mark' => ['sometimes', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
             'max_failed_subjects' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'show_rank' => ['sometimes', 'boolean'],
+            'report_template' => ['sometimes', 'string', Rule::in(ReportCardController::TEMPLATES)],
+            'paper' => ['sometimes', 'string', Rule::in(['A4', 'Letter'])],
         ]);
         $values = [];
 
@@ -257,7 +259,7 @@ final class SetupController extends Controller
     }
 
     /**
-     * @return array{pass_mark: float, max_failed_subjects: int|null, show_rank: bool}
+     * @return array{pass_mark: float, max_failed_subjects: int|null, show_rank: bool, report_template: string, paper: string}
      */
     private function currentSettings(): array
     {
@@ -267,6 +269,8 @@ final class SetupController extends Controller
             'pass_mark' => (float) $this->settings->get('exams.pass_mark'),
             'max_failed_subjects' => is_numeric($max) ? (int) $max : null,
             'show_rank' => $this->settings->bool('exams.show_rank'),
+            'report_template' => (string) $this->settings->get('exams.report_template'),
+            'paper' => (string) $this->settings->get('exams.paper'),
         ];
     }
 

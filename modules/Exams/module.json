@@ -1,7 +1,7 @@
 {
     "key": "exams",
     "name": "Exams",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "core": false,
     "depends_on": ["academic", "students"],
     "provider": "Modules\\Exams\\Providers\\ExamsServiceProvider",
@@ -22,7 +22,9 @@
     "settings": {
         "exams.pass_mark": { "default": 50, "rules": ["numeric", "min:0", "max:100", "decimal:0,2"] },
         "exams.max_failed_subjects": { "default": null, "rules": ["nullable", "integer", "min:0", "max:30"] },
-        "exams.show_rank": { "default": true, "rules": ["boolean"] }
+        "exams.show_rank": { "default": true, "rules": ["boolean"] },
+        "exams.report_template": { "default": "classic", "rules": ["string", "in:classic,modern,compact"] },
+        "exams.paper": { "default": "A4", "rules": ["string", "in:A4,Letter"] }
     },
     "menu": [
         { "key": "exams", "label": "exams.menu", "path": "/exams", "icon": "graduation", "permission": "exams.view", "group": "teaching" }

@@ -101,6 +101,12 @@ final class PrivateFiles
         return Storage::disk($file->disk)->download($file->path, $this->withExtension($this->cleanName($name), $this->extensionOf($file)), $this->headers($file));
     }
 
+    /** The file's bytes, to put inside a PDF the server makes (never sent as a link). */
+    public function contents(StoredFile $file): ?string
+    {
+        return Storage::disk($file->disk)->get($file->path);
+    }
+
     /** Shows a picture inside the page (only for images). */
     public function inline(StoredFile $file): StreamedResponse
     {

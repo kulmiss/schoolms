@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RecycleBinController;
 use App\Http\Controllers\Api\V1\School\RoleController;
 use App\Http\Controllers\Api\V1\School\SchoolController;
+use App\Http\Controllers\Api\V1\School\SchoolLogoController;
 use App\Http\Controllers\Api\V1\School\SearchController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +73,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
         Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');
         Route::patch('/school/settings', [SchoolController::class, 'updateSettings'])->middleware('can:school.settings.manage')->name('school.settings');
+        Route::get('/school/logo', [SchoolLogoController::class, 'show'])->name('school.logo.show');
+        Route::post('/school/logo', [SchoolLogoController::class, 'store'])->middleware(['can:school.settings.manage', 'throttle:20,1'])->name('school.logo.store');
+        Route::delete('/school/logo', [SchoolLogoController::class, 'destroy'])->middleware('can:school.settings.manage')->name('school.logo.destroy');
         Route::post('/school/setup/complete', [SchoolController::class, 'completeSetup'])->middleware('can:school.settings.manage')->name('school.setup.complete');
 
         Route::get('/branches', [BranchController::class, 'index'])->middleware('can:branches.manage')->name('branches.index');

@@ -149,3 +149,61 @@ test('the office sees the exam timetable, admit cards and mark changes', async (
   await fitsScreen(page)
   expect(consoleErrors).toEqual([])
 })
+
+test('report cards: the office opens last year’s published cards and a PDF', async ({
+  page,
+  consoleErrors,
+}) => {
+  await signIn(page, 'demo.owner')
+  await go(page, '/exams')
+  await page.getByRole('tab', { name: 'Report cards' }).click()
+  await page.getByRole('combobox', { name: 'School year' }).click()
+  await page.getByRole('option', { name: '2025/2026' }).click()
+  await page.getByRole('combobox', { name: 'Class' }).click()
+  await page.getByRole('option', { name: 'Grade 1 A' }).click()
+  await expect(
+    page.getByText(/^0 draft · 0 approved · \d+ published$/)
+  ).toBeVisible()
+  await expect(
+    page.getByText('Published', { exact: true }).first()
+  ).toBeVisible()
+  // Archived year: comments can be read, not changed.
+  await expect(
+    page.getByLabel('Class teacher’s comment').first()
+  ).toBeDisabled()
+  await fitsScreen(page)
+
+  const pdf = page.waitForResponse((r) =>
+    r.url().includes('/api/v1/exams/report-cards/pdf')
+  )
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('button', { name: 'PDF', exact: true }).first().click()
+  const response = await pdf
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toBe('application/pdf')
+  await (await popup).close()
+  expect(consoleErrors).toEqual([])
+})
+
+test('the school logo and colour are set in School settings', async ({
+  page,
+  consoleErrors,
+}) => {
+  await signIn(page, 'demo.owner')
+  await go(page, '/settings')
+  await expect(
+    page.getByRole('heading', { name: 'Logo and colour' })
+  ).toBeVisible()
+  // A tiny real PNG picture.
+  await page.getByLabel('Logo (JPG, PNG or WebP)').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64'
+    ),
+  })
+  await expect(page.getByRole('img', { name: /^Logo of / })).toBeVisible()
+  await fitsScreen(page)
+  expect(consoleErrors).toEqual([])
+})

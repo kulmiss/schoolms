@@ -34,6 +34,8 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property bool $is_demo
  * @property Carbon|null $setup_completed_at
+ * @property int|null $logo_file_id
+ * @property string|null $brand_color "#RRGGBB" or null (default colour)
  */
 class School extends Model
 {
@@ -50,7 +52,7 @@ class School extends Model
 
     protected $fillable = [
         'name', 'code', 'owner_id', 'plan_id', 'country', 'currency', 'timezone', 'locale',
-        'calendar', 'date_format', 'week_start', 'weekend_days', 'status', 'is_demo',
+        'calendar', 'date_format', 'week_start', 'weekend_days', 'status', 'is_demo', 'brand_color',
     ];
 
     protected function casts(): array

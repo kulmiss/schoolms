@@ -6,6 +6,7 @@ namespace Modules\Exams;
 
 use Illuminate\Support\Collection;
 use LogicException;
+use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
 use Modules\Exams\Models\Exam;
@@ -27,7 +28,94 @@ use Modules\Students\Models\Student;
  */
 final class Results
 {
-    public function __construct(private readonly Grading $grading) {}
+    public function __construct(private readonly Grading $grading, private readonly ExamPlanner $planner) {}
+
+    /**
+     * The year (D80): each subject's term results, counted by the term weights (equal unless
+     * the school set them), divided by the weights of the terms that have a result. Average,
+     * grade and position as for a term. Words-only classes: the latest term's grade.
+     *
+     * @return array<string, mixed>
+     */
+    public function year(AcademicYear $year, Section $section): array
+    {
+        $terms = Term::query()->where('academic_year_id', $year->id)->orderBy('starts_on')->orderBy('id')->get();
+        $weights = $this->planner->termWeights($year);
+        $parts = $terms->map(fn (Term $t): array => ['term' => $t, 'result' => $this->term($t, $section)]);
+        $scale = $this->grading->scaleFor($section->schoolClass ?? throw new LogicException('A section without its class.'));
+        $words = $scale->usesWords();
+        $subjects = collect($parts->pluck('result.subjects')->all())->flatten(1)->unique('id')->sortBy('name')->values();
+        $students = [];
+
+        foreach ($parts as ['term' => $term, 'result' => $result]) {
+            foreach ($result['rows'] as $row) {
+                $students[$row['student']['id']] ??= ['student' => $row['student'], 'terms' => []];
+                $students[$row['student']['id']]['terms'][$term->id] = $row['cells'];
+            }
+        }
+
+        $rows = [];
+
+        foreach ($students as ['student' => $student, 'terms' => $byTerm]) {
+            $cells = [];
+            $results = [];
+            $failed = 0;
+
+            foreach ($subjects as $subject) {
+                $sum = 0.0;
+                $weight = 0;
+                $word = null;
+                $perTerm = [];
+
+                foreach ($terms as $term) {
+                    $cell = $byTerm[$term->id][$subject['id']] ?? null;
+                    $perTerm[$term->ulid] = $cell === null ? null : ($words ? $cell['word'] : $cell['percent']);
+
+                    if ($cell === null) {
+                        continue;
+                    }
+
+                    if ($words) {
+                        $word = $cell['word'] ?? $word;
+                    } elseif ($cell['percent'] !== null) {
+                        $sum += (float) $cell['percent'] * ($weights[$term->id] ?? 0);
+                        $weight += $weights[$term->id] ?? 0;
+                    }
+                }
+
+                $percent = ! $words && $weight > 0 ? round($sum / $weight, 2) : null;
+                $band = $percent !== null ? Grading::bandFor($scale, $percent) : ($word !== null ? $scale->bands->firstWhere('label', $word) : null);
+                $failed += $band !== null && ! $band->is_pass ? 1 : 0;
+
+                if ($percent !== null) {
+                    $results[] = $sum / $weight;
+                }
+
+                $cells[$subject['id']] = ['percent' => $percent, 'grade' => $band?->label, 'pass' => $band?->is_pass, 'word' => $words ? $word : null, 'terms' => $perTerm];
+            }
+
+            $average = $words || $results === [] ? null : round(array_sum($results) / count($results), 2);
+            $band = $average === null ? null : Grading::bandFor($scale, $average);
+            $rows[] = ['student' => $student, 'cells' => $cells, 'average' => $average, 'grade' => $band?->label,
+                'pass' => $band?->is_pass, 'failed' => $failed, 'rank' => null];
+        }
+
+        // The same order as everywhere: last name, first name.
+        $order = Student::query()->whereIn('ulid', array_keys($students))->orderBy('last_name')->orderBy('first_name')->orderBy('id')
+            ->pluck('ulid')->flip();
+        $rows = self::rank($rows);
+        usort($rows, fn (array $a, array $b): int => ($order[$a['student']['id']] ?? PHP_INT_MAX) <=> ($order[$b['student']['id']] ?? PHP_INT_MAX));
+
+        return [
+            'words' => $words,
+            'scale' => ['id' => $scale->ulid, 'name' => $scale->name, 'kind' => $scale->kind],
+            'terms' => $terms->map(fn (Term $t): array => ['id' => $t->ulid, 'name' => $t->name, 'weight' => ($weights[$t->id] ?? 0) / 100])->values()->all(),
+            'exams' => [],
+            'subjects' => $subjects->all(),
+            'rows' => $rows,
+            'ranked' => count(array_filter($rows, fn (array $r): bool => $r['rank'] !== null)),
+        ];
+    }
 
     /**
      * @return array<string, mixed>

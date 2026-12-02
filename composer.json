@@ -15,6 +15,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
+        "mpdf/mpdf": "^8.2",
         "openspout/openspout": "^4.28",
         "pragmarx/google2fa": "^9.1"
     },

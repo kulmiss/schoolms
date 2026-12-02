@@ -46,7 +46,41 @@ export interface PassRules {
   pass_mark: number
   max_failed_subjects: number | null
   show_rank: boolean
+  report_template: 'classic' | 'modern' | 'compact'
+  paper: 'A4' | 'Letter'
 }
+
+export interface ReportCardList {
+  section: { id: string; label: string }
+  period: string
+  archived: boolean
+  may: { comment: boolean; decide: boolean }
+  counts: { draft: number; approved: number; published: number }
+  cards: {
+    id: string
+    student: { id: string; name: string; number: string | null }
+    status: 'draft' | 'approved' | 'published'
+    teacher_comment: string | null
+    principal_comment: string | null
+    average: number | null
+    grade: string | null
+    rank: number | null
+    /** Fee lock: held from the parent and the student until paid. */
+    held: boolean
+  }[]
+}
+
+/** A section and a term (term=…) or the whole year (year=…). */
+export interface CardPeriod {
+  section: string
+  term?: string
+  year?: string
+}
+
+const cardQuery = (p: CardPeriod) =>
+  new URLSearchParams(
+    Object.entries(p).filter(([, v]) => v !== undefined) as [string, string][]
+  ).toString()
 
 export interface Setup {
   scales: Scale[]
@@ -305,6 +339,18 @@ export const examsApi = {
       `/exams/change-requests/${id}/${approve ? 'approve' : 'refuse'}`,
       { note: note || null }
     ),
+  reportCards: (p: CardPeriod) =>
+    get<ReportCardList>(`/exams/report-cards?${cardQuery(p)}`),
+  cardAction: (
+    action: 'prepare' | 'approve' | 'reopen' | 'publish',
+    p: CardPeriod
+  ) => post<ReportCardList>(`/exams/report-cards/${action}`, p),
+  cardComment: (
+    id: string,
+    body: { teacher_comment?: string | null; principal_comment?: string | null }
+  ) => patch(`/exams/report-cards/${id}`, body),
+  cardPdfPath: (p: CardPeriod, card?: string) =>
+    `/exams/report-cards/pdf?${cardQuery(card ? ({ ...p, card } as CardPeriod) : p)}`,
   results: (section: string, by: { term: string } | { exam: string }) =>
     get<Results>(
       `/exams/results?section=${section}&${'term' in by ? `term=${by.term}` : `exam=${by.exam}`}`

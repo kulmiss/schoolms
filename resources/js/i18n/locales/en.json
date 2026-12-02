@@ -221,6 +221,16 @@
       "theme": "Theme",
       "themeHelp": "Choose light or dark.",
       "save": "Save preferences"
+    },
+    "brand": {
+      "title": "Logo and colour",
+      "help": "Shown on report cards, ID cards, certificates and receipts.",
+      "logo": "Logo (JPG, PNG or WebP)",
+      "logoOf": "Logo of {{name}}",
+      "noLogo": "No logo yet",
+      "removeLogo": "Remove the logo",
+      "color": "Main colour",
+      "saved": "Saved."
     }
   },
   "members": {

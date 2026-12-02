@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Models\User;
 use App\Tenancy\CurrentSchool;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamSubject;
 use Modules\Exams\Models\ExamType;
 use Modules\Exams\Models\GradingScale;
+use Modules\Exams\ReportCards;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\StudentSubject;
 use Random\Engine\Mt19937;
@@ -37,6 +39,7 @@ final class DemoExams
         private readonly ExamPlanner $planner,
         private readonly Grading $grading,
         private readonly SchoolCalendar $calendar,
+        private readonly ReportCards $cards,
     ) {}
 
     private const CHUNK = 1000;
@@ -47,9 +50,9 @@ final class DemoExams
     private array $ability = [];
 
     /**
-     * @return array{exams: int, marks: int}
+     * @return array{exams: int, marks: int, report_cards: int}
      */
-    public function fill(AcademicYear $previous, AcademicYear $current, int $seed): array
+    public function fill(User $owner, AcademicYear $previous, AcademicYear $current, int $seed): array
     {
         $this->random = new Randomizer(new Mt19937($seed + 11));
         $this->ability = [];
@@ -115,7 +118,35 @@ final class DemoExams
             }
         }
 
-        return ['exams' => $count, 'marks' => $marks];
+        return ['exams' => $count, 'marks' => $marks, 'report_cards' => $this->reportCards($owner, $previous)];
+    }
+
+    /**
+     * Last year's report cards (each term and the whole year), with a principal's comment
+     * on some, approved and published — as a school would have them.
+     */
+    private function reportCards(User $owner, AcademicYear $year): int
+    {
+        $count = 0;
+        $terms = Term::query()->where('academic_year_id', $year->id)->orderBy('starts_on')->get();
+        $notes = ['Well done this year.', 'Keep working steadily.', 'We are proud of your effort.'];
+
+        foreach (Section::query()->with('schoolClass')->orderBy('id')->get() as $section) {
+            foreach ([...$terms->all(), null] as $term) {
+                $cards = $this->cards->prepare($section, $year, $term);
+
+                foreach ($cards as $n => $card) {
+                    if ($n % 4 === 0) {
+                        $card->update(['principal_comment' => $notes[$n % count($notes)]]);
+                    }
+                }
+
+                $this->cards->approve($owner, $section, $year, $term);
+                $count += $this->cards->publish($owner, $section, $year, $term);
+            }
+        }
+
+        return $count;
     }
 
     /**

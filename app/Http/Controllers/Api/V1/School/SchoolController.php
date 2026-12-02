@@ -96,6 +96,8 @@ final class SchoolController extends Controller
             'weekend_days' => $school->weekend_days ?? [],
             'status' => $school->status,
             'setup_completed' => $school->setup_completed_at !== null,
+            'brand_color' => $school->brand_color,
+            'logo' => $school->logo_file_id !== null,
             'settings' => $this->settings->all(),
         ];
     }

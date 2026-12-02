@@ -25,6 +25,7 @@ use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamClass;
 use Modules\Exams\Models\ExamSubject;
 use Modules\Exams\Models\Mark;
+use Modules\Exams\Models\ReportCard;
 use Modules\Exams\Results;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
@@ -121,6 +122,15 @@ final class DemoSeederTest extends TestCase
                 $section = Section::query()->with('schoolClass')
                     ->whereIn('class_id', ExamClass::query()->where('exam_id', $closed->id)->select('class_id'))->firstOrFail();
                 $this->assertGreaterThan(0, app(Results::class)->exam($closed->load('term'), $section)['ranked'], "$school->code results");
+
+                // Last year's report cards: every term and the year, published, with frozen content.
+                $lastYear = $years[0]->id;
+                $this->assertSame(0, Enrollment::query()->where('academic_year_id', $lastYear)
+                    ->whereNotIn('student_id', ReportCard::query()->where('period', ReportCard::YEAR)->where('status', 'published')->select('student_id'))
+                    ->count(), "$school->code: a student of last year without a year report card");
+                $this->assertSame(0, ReportCard::query()->where('status', '!=', 'published')->count());
+                $this->assertSame(0, ReportCard::query()->whereNull('snapshot')->count());
+                $this->assertSame(0, ReportCard::query()->whereNull('teacher_comment')->count(), "$school->code comments");
 
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");

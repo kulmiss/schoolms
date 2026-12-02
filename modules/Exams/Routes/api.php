@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Exams\Http\Controllers\ChangeRequestController;
 use Modules\Exams\Http\Controllers\ExamController;
 use Modules\Exams\Http\Controllers\MarkController;
+use Modules\Exams\Http\Controllers\ReportCardController;
 use Modules\Exams\Http\Controllers\SetupController;
 
 // Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
@@ -14,6 +15,14 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
         Route::get('/setup', [SetupController::class, 'show'])->name('setup');
         Route::get('/', [ExamController::class, 'index'])->name('index');
         Route::get('/results', [MarkController::class, 'results'])->name('results');
+        Route::get('/report-cards', [ReportCardController::class, 'index'])->name('cards.index');
+        Route::get('/report-cards/pdf', [ReportCardController::class, 'pdf'])->middleware('throttle:30,1')->name('cards.pdf');
+        // Who may prepare, comment or decide is checked inside (class teacher, office, principal).
+        Route::post('/report-cards/prepare', [ReportCardController::class, 'prepare'])->name('cards.prepare');
+        Route::patch('/report-cards/{card}', [ReportCardController::class, 'comment'])->name('cards.comment');
+        Route::post('/report-cards/approve', [ReportCardController::class, 'approve'])->name('cards.approve');
+        Route::post('/report-cards/reopen', [ReportCardController::class, 'reopen'])->name('cards.reopen');
+        Route::post('/report-cards/publish', [ReportCardController::class, 'publish'])->name('cards.publish');
     });
 
     Route::middleware('can:exams.enter')->group(function (): void {

@@ -9,6 +9,8 @@ use App\Access\Catalog;
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
+use App\Fees\FeeLock;
+use App\Fees\NoFeeLock;
 use App\Imports\ImportRegistry;
 use App\Invitations\InvitationAccepted;
 use App\Models\Branch;
@@ -18,6 +20,8 @@ use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
 use App\Modules\ModuleInstaller;
+use App\Pdf\MpdfRenderer;
+use App\Pdf\PdfRenderer;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Schools\PlanLimits;
@@ -48,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(RecycleBin::class);
         $this->app->singleton(ImportRegistry::class);
+        // Plug-in points: the Fees module (Phase 5) replaces the fee lock; PDFs can change maker.
+        $this->app->bindIf(FeeLock::class, NoFeeLock::class);
+        $this->app->bindIf(PdfRenderer::class, MpdfRenderer::class);
     }
 
     public function boot(): void

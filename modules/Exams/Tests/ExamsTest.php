@@ -103,7 +103,7 @@ final class ExamsTest extends TestCase
         [$standard, $words] = array_column($setup->json('scales'), 'id');
         $byClass = array_column($setup->json('classes'), 'scale', 'name');
         $this->assertSame(['Grade 1' => $standard, 'Grade 2' => $standard, 'KG 1' => $words], $byClass);
-        $setup->assertJsonPath('settings', ['pass_mark' => 50, 'max_failed_subjects' => null, 'show_rank' => true]);
+        $setup->assertJsonPath('settings', ['pass_mark' => 50, 'max_failed_subjects' => null, 'show_rank' => true, 'report_template' => 'classic', 'paper' => 'A4']);
     }
 
     public function test_a_school_makes_its_own_scales_and_gives_them_to_classes(): void
@@ -249,7 +249,7 @@ final class ExamsTest extends TestCase
     public function test_pass_rules_are_saved(): void
     {
         $this->putJson('/api/v1/exams/settings', ['pass_mark' => 45.5, 'max_failed_subjects' => 2, 'show_rank' => false])->assertOk()
-            ->assertExactJson(['pass_mark' => 45.5, 'max_failed_subjects' => 2, 'show_rank' => false]);
+            ->assertExactJson(['pass_mark' => 45.5, 'max_failed_subjects' => 2, 'show_rank' => false, 'report_template' => 'classic', 'paper' => 'A4']);
         $this->putJson('/api/v1/exams/settings', ['max_failed_subjects' => null])->assertOk()->assertJsonPath('max_failed_subjects', null);
         $this->putJson('/api/v1/exams/settings', ['pass_mark' => 101])->assertJsonValidationErrors('pass_mark');
         $this->putJson('/api/v1/exams/settings', ['max_failed_subjects' => -1])->assertJsonValidationErrors('max_failed_subjects');

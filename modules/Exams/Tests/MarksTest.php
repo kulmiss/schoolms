@@ -8,6 +8,8 @@ use App\Access\DefaultRoles;
 use App\Models\ActivityEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Modules\Academic\Models\AcademicYear;
+use Modules\Academic\Models\Section;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\Mark;
 use Modules\Exams\Results;
@@ -162,6 +164,37 @@ final class MarksTest extends TestCase
         $catRows = collect($cat->json('rows'))->keyBy('student.name');
         $this->assertEquals([91, 0, null], [$catRows['Amina Otieno']['average'], $catRows['Brian Otieno']['average'], $catRows['Chebet Otieno']['average']]);
         $this->assertEquals([1, 2, null], [$catRows['Amina Otieno']['rank'], $catRows['Brian Otieno']['rank'], $catRows['Chebet Otieno']['rank']]);
+    }
+
+    public function test_the_year_result_counts_the_terms_by_their_weights(): void
+    {
+        // Term 1 Maths: Amina 83.3% (as above), Brian 42%.
+        $this->save('CAT 1', 'Mathematics', ['Amina' => ['score' => 45.5], 'Brian' => ['state' => 'absent']])->assertOk();
+        $this->save('End of term', 'Mathematics', ['Amina' => ['score' => 80], 'Brian' => ['score' => 60]])->assertOk();
+        // Term 2: one exam (100%); Amina 60%, Brian not entered.
+        $term2 = (string) $this->postJson("/api/v1/academic/years/$this->year/terms", ['name' => 'Term 2', 'starts_on' => '2027-01-05', 'ends_on' => '2027-04-02'])->assertCreated()->json('id');
+        $exam = $this->postJson('/api/v1/exams', ['term' => $term2, 'type' => $this->type, 'name' => 'Final', 'weight' => 100, 'classes' => [$this->classId]])->assertCreated()->json();
+        $this->patchJson("/api/v1/exams/{$exam['id']}", ['status' => 'open'])->assertOk();
+        $this->putJson('/api/v1/exams/marks', ['sheet' => collect($exam['groups'][0]['subjects'])->firstWhere('subject.name', 'Mathematics')['id'],
+            'section' => $this->sectionA, 'marks' => [['student' => $this->students['Amina'], 'state' => 'scored', 'score' => 60]]])->assertOk();
+
+        $year = $this->inSchool($this->school, fn () => app(Results::class)->year(
+            AcademicYear::query()->where('ulid', $this->year)->firstOrFail(), Section::query()->with('schoolClass')->where('ulid', $this->sectionA)->firstOrFail()));
+        $rows = collect($year['rows'])->keyBy('student.name');
+        $maths = $this->subjects['MAT'];
+        // Equal terms: (83.3 + 60) / 2 = 71.65 → B. Brian has only Term 1: 42 → E.
+        $this->assertEquals(71.65, $rows['Amina Otieno']['cells'][$maths]['percent']);
+        $this->assertSame('B', $rows['Amina Otieno']['cells'][$maths]['grade']);
+        $this->assertEquals([$this->term => 83.3, $term2 => 60], $rows['Amina Otieno']['cells'][$maths]['terms']);
+        $this->assertEquals(42, $rows['Brian Otieno']['cells'][$maths]['percent']);
+        $this->assertSame(['Amina Otieno', 'Brian Otieno', 'Chebet Otieno'], array_column(array_column($year['rows'], 'student'), 'name'));
+
+        // Term weights 30 / 70: 83.3 × 0.3 + 60 × 0.7 = 66.99 → C.
+        $this->putJson("/api/v1/exams/years/$this->year/term-weights", ['weights' => [['term' => $this->term, 'weight' => 30], ['term' => $term2, 'weight' => 70]]])->assertOk();
+        $year = $this->inSchool($this->school, fn () => app(Results::class)->year(
+            AcademicYear::query()->where('ulid', $this->year)->firstOrFail(), Section::query()->with('schoolClass')->where('ulid', $this->sectionA)->firstOrFail()));
+        $amina = collect($year['rows'])->firstWhere('student.name', 'Amina Otieno');
+        $this->assertEquals([66.99, 'C'], [$amina['cells'][$maths]['percent'], $amina['cells'][$maths]['grade']]);
     }
 
     public function test_equal_averages_share_a_place(): void

@@ -9,7 +9,8 @@
       "exams": "Exams",
       "grading": "Grading",
       "setup": "Setup",
-      "changes": "Mark changes"
+      "changes": "Mark changes",
+      "cards": "Report cards"
     },
     "year": "School year",
     "term": "Term",
@@ -101,7 +102,14 @@
       "passMark": "Pass mark (%)",
       "maxFailed": "Most failed subjects allowed to move up",
       "maxFailedHelp": "Empty = no limit. Used at year end to suggest who moves up.",
-      "showRank": "Show class position to parents and students"
+      "showRank": "Show class position to parents and students",
+      "template": "Report card look",
+      "templates": {
+        "classic": "Classic",
+        "modern": "Modern (coloured header)",
+        "compact": "Compact (one short page)"
+      },
+      "paper": "Paper size"
     },
     "marks": {
       "exam": "Exam",
@@ -203,6 +211,34 @@
       "markHelp": "A number from 0 to {{max}}, A (absent) or E (excused).",
       "send": "Send to the principal",
       "sent": "Sent to the principal."
+    },
+    "cards": {
+      "help": "1. Prepare the cards (all exams of the term must be published). 2. The class teacher writes the comments (a suggestion is ready). 3. The principal approves: the numbers are frozen. 4. The principal publishes.",
+      "period": "Term or year",
+      "wholeYear": "Whole year",
+      "counts": "{{draft}} draft · {{approved}} approved · {{published}} published",
+      "prepare": "Prepare cards",
+      "approve": "Approve all",
+      "reopen": "Open again for changes",
+      "publish": "Publish",
+      "pdf": "PDF",
+      "pdfAll": "PDF of the class",
+      "none": "No report cards yet. Prepare them when the exams are published.",
+      "publishedNote": "Published cards are in the parent portal from Phase 6; parents will be told then.",
+      "held": "Held (fees)",
+      "teacherComment": "Class teacher’s comment",
+      "principalComment": "Principal’s comment",
+      "status": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "published": "Published"
+      },
+      "done": {
+        "prepare": "Cards ready.",
+        "approve": "Cards approved.",
+        "reopen": "Cards open for changes.",
+        "publish": "Cards published."
+      }
     }
   },
   "recycle": {

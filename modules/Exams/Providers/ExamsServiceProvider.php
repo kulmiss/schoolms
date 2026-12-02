@@ -20,6 +20,7 @@ final class ExamsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'exams');
 
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'exam', model: Exam::class, label: 'recycle.types.exam', managePermission: 'exams.manage'));

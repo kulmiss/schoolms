@@ -28,6 +28,12 @@ trait ExamScenario
 
     private string $term;
 
+    private string $year;
+
+    private string $classId;
+
+    private string $type;
+
     private string $sectionA;
 
     private string $sectionB;
@@ -51,12 +57,13 @@ trait ExamScenario
         $this->otherTeacher = $this->withRole($this->school, DefaultRoles::TEACHER);
         $this->actingAs($this->owner)->fromApp();
 
-        $year = (string) $this->postJson('/api/v1/academic/years', ['name' => '2026/2027', 'starts_on' => '2026-09-01', 'ends_on' => '2027-07-31'])->assertCreated()->json('id');
+        $year = $this->year = (string) $this->postJson('/api/v1/academic/years', ['name' => '2026/2027', 'starts_on' => '2026-09-01', 'ends_on' => '2027-07-31'])->assertCreated()->json('id');
         $this->term = (string) $this->postJson("/api/v1/academic/years/$year/terms", ['name' => 'Term 1', 'starts_on' => '2026-09-01', 'ends_on' => '2026-12-18'])->assertCreated()->json('id');
         foreach (['MAT' => 'Mathematics', 'ENG' => 'English', 'FRE' => 'French'] as $code => $name) {
             $this->subjects[$code] = (string) $this->postJson('/api/v1/academic/subjects', ['name' => $name, 'code' => $code])->assertCreated()->json('id');
         }
         $class = $this->postJson('/api/v1/academic/classes', ['name' => 'Grade 1', 'level' => 'primary'])->assertCreated()->json();
+        $this->classId = (string) $class['id'];
         $this->sectionA = (string) $class['sections'][0]['id'];
         $this->putJson("/api/v1/academic/sections/$this->sectionA", ['name' => 'A'])->assertOk();
         $this->sectionB = (string) $this->postJson("/api/v1/academic/classes/{$class['id']}/sections", ['name' => 'B'])->assertCreated()->json('id');
@@ -80,7 +87,7 @@ trait ExamScenario
             ['section' => $this->sectionA, 'subject' => $this->subjects['MAT']],
         ]])->assertOk();
 
-        $type = (string) $this->postJson('/api/v1/exams/types', ['name' => 'CAT', 'code' => 'CAT'])->assertCreated()->json('id');
+        $type = $this->type = (string) $this->postJson('/api/v1/exams/types', ['name' => 'CAT', 'code' => 'CAT'])->assertCreated()->json('id');
         foreach (['CAT 1' => 30, 'End of term' => 70] as $name => $weight) {
             $exam = $this->postJson('/api/v1/exams', ['term' => $this->term, 'type' => $type, 'name' => $name, 'weight' => $weight, 'classes' => [$class['id']]])
                 ->assertCreated()->json();

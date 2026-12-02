@@ -344,6 +344,8 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
     rules.max_failed_subjects === null ? '' : String(rules.max_failed_subjects)
   )
   const [showRank, setShowRank] = useState(rules.show_rank)
+  const [template, setTemplate] = useState(rules.report_template)
+  const [paper, setPaper] = useState(rules.paper)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   async function save(e: React.FormEvent) {
@@ -354,6 +356,8 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
         pass_mark: Number(pass),
         max_failed_subjects: maxFailed === '' ? null : Number(maxFailed),
         show_rank: showRank,
+        report_template: template,
+        paper,
       })
       toast.success(t('exams.saved'))
       await client.invalidateQueries({ queryKey: ['exams', 'setup'] })
@@ -423,6 +427,43 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
             />
             {t('exams.rules.showRank')}
           </label>
+          <div className='grid gap-1'>
+            <Label htmlFor='report-template'>{t('exams.rules.template')}</Label>
+            <Select
+              value={template}
+              disabled={!manage}
+              onValueChange={(v) =>
+                setTemplate(v as PassRules['report_template'])
+              }
+            >
+              <SelectTrigger id='report-template'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(['classic', 'modern', 'compact'] as const).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {t(`exams.rules.templates.${k}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className='grid gap-1'>
+            <Label htmlFor='report-paper'>{t('exams.rules.paper')}</Label>
+            <Select
+              value={paper}
+              disabled={!manage}
+              onValueChange={(v) => setPaper(v as PassRules['paper'])}
+            >
+              <SelectTrigger id='report-paper'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='A4'>A4</SelectItem>
+                <SelectItem value='Letter'>Letter</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {manage && (
             <div>
               <Button type='submit'>{t('app.save')}</Button>

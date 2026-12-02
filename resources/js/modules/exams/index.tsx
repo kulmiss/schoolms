@@ -13,6 +13,7 @@ import { ChangesTab } from './changes'
 import { ExamsList } from './exams-list'
 import { Grading } from './grading'
 import { MarksTab } from './marks'
+import { ReportCardsTab } from './report-cards'
 import { ResultsTab } from './results'
 import { ExamSetup } from './setup'
 
@@ -58,6 +59,7 @@ export function ExamsPage() {
                   {t('exams.tabs.changes')}
                 </TabsTrigger>
               )}
+              <TabsTrigger value='cards'>{t('exams.tabs.cards')}</TabsTrigger>
               <TabsTrigger value='results'>
                 {t('exams.tabs.results')}
               </TabsTrigger>
@@ -77,6 +79,9 @@ export function ExamsPage() {
                 <ChangesTab />
               </TabsContent>
             )}
+            <TabsContent value='cards'>
+              <ReportCardsTab setup={setup.data} />
+            </TabsContent>
             <TabsContent value='results'>
               <ResultsTab setup={setup.data} />
             </TabsContent>
