@@ -65,6 +65,7 @@ Full table and how to repeat: `docs/dev/speed.md`.
 | Signing out with an expired session could delete unsent offline lists | Only the session is cleared |
 | Month-grid cells were not read by screen readers | Each cell is a labelled image ("Present", "Absent"…) |
 | The activity log showed raw words for attendance ("marks_changed") | Plain labels ("Marks changed", "Sent late") |
+| Clearing "Late after" (empty = never late) crashed | Settings may be saved empty (found while building Phase 4) |
 
 ## Run steps (Laragon)
 
