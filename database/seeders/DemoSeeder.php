@@ -121,6 +121,13 @@ final class DemoSeeder extends Seeder
                     ],
                     alumni: 30,
                     left: 8,
+                    holidays: [
+                        ['Mashujaa Day', '2025-10-20', '2025-10-20'], ['Christmas break', '2025-12-15', '2026-01-02'],
+                        ['Easter break', '2026-04-02', '2026-04-10'], ['Labour Day', '2026-05-01', '2026-05-01'],
+                        ['Madaraka Day', '2026-06-01', '2026-06-01'], ['Mashujaa Day', '2026-10-20', '2026-10-20'],
+                        ['Mid-term break', '2026-10-26', '2026-10-30'], ['Jamhuri Day', '2026-12-12', '2026-12-12'],
+                        ['Christmas break', '2026-12-14', '2027-01-01'],
+                    ],
                     parentUser: $person('parent')->user()->firstOrFail(),
                     otherStaff: [
                         [$person('principal'), 'Principal', 'Leadership'],
@@ -186,6 +193,11 @@ final class DemoSeeder extends Seeder
                 teacherPrefix: 'demo.hope',
                 alumni: 20,
                 left: 6,
+                holidays: [
+                    ['Genna (Christmas)', '2026-01-07', '2026-01-07'], ['Timket', '2026-01-19', '2026-01-19'],
+                    ['Adwa Victory Day', '2026-03-02', '2026-03-02'], ['Easter break', '2026-04-10', '2026-04-13'],
+                    ['Mid-semester break', '2026-11-16', '2026-11-20'], ['Genna (Christmas)', '2027-01-07', '2027-01-07'],
+                ],
                 otherStaff: [[$principal, 'Principal', 'Leadership'], [$accountant, 'Accountant', 'Finance']],
             ));
         });
@@ -222,6 +234,11 @@ final class DemoSeeder extends Seeder
                 teacherPrefix: 'demo.skills',
                 alumni: 10,
                 left: 4,
+                holidays: [
+                    ['Eid break', '2026-03-19', '2026-03-23'], ['Eid break', '2026-05-26', '2026-05-30'],
+                    ['Independence Day', '2026-06-26', '2026-06-26'], ['Mid-year break', '2026-12-20', '2027-01-02'],
+                ],
+                perLessonThisYear: true,
                 otherStaff: [[$registrar, 'Registrar', 'Office']],
             ));
         });

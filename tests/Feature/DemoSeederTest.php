@@ -10,11 +10,16 @@ use App\Models\Membership;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
+use App\Settings\SchoolSettings as SettingsStore;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
+use Modules\Attendance\Models\AttendanceAlert;
+use Modules\Attendance\Models\AttendanceRecord;
+use Modules\Attendance\Models\StaffAttendance;
+use Modules\Calendar\SchoolCalendar;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
@@ -78,12 +83,26 @@ final class DemoSeederTest extends TestCase
                     ->groupBy('teacher_id', 'weekday', 'period_id')->havingRaw('count(distinct section_id) > 1')->get()->count());
                 $this->assertGreaterThan(0, Substitution::query()->count());
 
+                // A year of attendance: last year and this year up to yesterday, never on closed days.
+                $calendar = app(SchoolCalendar::class);
+                $this->assertGreaterThan($active * 150, AttendanceRecord::query()->count(), "$school->code attendance");
+                $this->assertTrue(AttendanceRecord::query()->where('on_date', '<', '2026-08-01')->exists(), 'last year');
+                $this->assertFalse(AttendanceRecord::query()->where('on_date', '>=', $calendar->today())->exists(), 'today is left to try');
+                foreach (AttendanceRecord::query()->distinct()->pluck('on_date') as $day) {
+                    $this->assertTrue($calendar->isOpen($day->toDateString()), "$school->code has marks on closed day {$day->toDateString()}");
+                }
+                $this->assertGreaterThan(0, StaffAttendance::query()->count());
+                $this->assertGreaterThan(0, AttendanceAlert::query()->whereNull('sent_at')->count());
+
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");
             });
 
             $this->assertTrue(app(ChainVerifier::class)->verify($school)->ok(), "$school->code activity log");
         }
+
+        // The skills centre takes attendance in every lesson this year.
+        $this->inSchool($schools[2], fn () => $this->assertSame('period', app(SettingsStore::class)->get('attendance.mode')));
 
         // The demo parent sees two children; the Sunrise teacher has lessons.
         $sunrise = $schools[0];

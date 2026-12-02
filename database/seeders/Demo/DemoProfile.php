@@ -23,6 +23,8 @@ final readonly class DemoProfile
      * @param  list<int>  $weekdays  school days, 0 = Sunday … 6 = Saturday
      * @param  list<array{membership: Membership, group: string, branch: Branch|null}>  $presetTeachers  existing teachers and what they teach ("level:CODE")
      * @param  list<array{0: Membership, 1: string, 2: string}>  $otherStaff  membership, job title, department
+     * @param  list<array{0: string, 1: string, 2: string}>  $holidays  name, first day, last day (whole school)
+     * @param  bool  $perLessonThisYear  this year attendance is taken in every lesson (needs the timetable)
      */
     public function __construct(
         public string $region,
@@ -46,5 +48,7 @@ final readonly class DemoProfile
         public array $presetTeachers = [],
         public ?User $parentUser = null,
         public array $otherStaff = [],
+        public array $holidays = [],
+        public bool $perLessonThisYear = false,
     ) {}
 }
