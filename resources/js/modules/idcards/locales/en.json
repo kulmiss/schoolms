@@ -9,7 +9,6 @@
     "choose": "Choose a class",
     "none": "Nobody here.",
     "pickAll": "Pick everyone in this list",
-    "noPhoto": "no photo",
     "layout": "Paper",
     "layouts": {
       "card": "Card printer (one card per page)",
@@ -32,7 +31,9 @@
     "backTextHint": "This card belongs to the school. If you find it, please return it to the school office.",
     "contact": "Phone or address on the back",
     "save": "Save design",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "noPhoto_one": "{{count}} without a photo: initials are printed instead.",
+    "noPhoto_other": "{{count}} without a photo: initials are printed instead."
   },
   "activity": {
     "actions": {

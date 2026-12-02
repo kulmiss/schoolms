@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -53,7 +53,11 @@ export function PromotionTab({ setup }: { setup: Setup }) {
     queryFn: () => examsApi.promotion(from),
     enabled: from !== '',
   })
-  const set = (data: Promotion) => client.setQueryData(key, data)
+  const set = useCallback(
+    (data: Promotion) =>
+      client.setQueryData(['exams', 'promotion', from], data),
+    [client, from]
+  )
 
   if (years.length === 0)
     return <p className='text-muted-foreground'>{t('exams.noYears')}</p>
@@ -81,11 +85,86 @@ export function PromotionTab({ setup }: { setup: Setup }) {
       {query.data &&
         (query.data.run === null ? (
           <StartCard data={query.data} onDone={set} />
+        ) : query.data.run.status === 'preparing' ? (
+          <Preparing data={query.data} onChange={set} />
         ) : query.data.run.status === 'draft' ? (
           <Review data={query.data} onChange={set} />
         ) : (
           <Finished data={query.data} />
         ))}
+    </div>
+  )
+}
+
+/** Makes the list class by class, asking the server again until it is ready. */
+function Preparing({
+  data,
+  onChange,
+}: {
+  data: Promotion
+  onChange: (d: Promotion) => void
+}) {
+  const { t } = useTranslation()
+  const run = data.run!
+  const [failedOnce, setFailedOnce] = useState(false)
+
+  useEffect(() => {
+    let stop = false
+    examsApi
+      .preparePromotion(run.id)
+      .then((next) => {
+        if (!stop) onChange(next)
+      })
+      .catch((e: unknown) => {
+        if (stop) return
+        setFailedOnce(true)
+        failed(e, t('app.error'))
+      })
+    return () => {
+      stop = true
+    }
+    // One round per answer: each new answer (more students done) starts the next round.
+  }, [run.id, run.progress?.done, onChange, t])
+
+  const done = run.progress?.done ?? 0
+  const total = run.progress?.total ?? null
+  const percent = total ? Math.round((done / total) * 100) : 0
+
+  return (
+    <div className='grid max-w-xl gap-3 rounded-lg border p-4'>
+      <p className='font-medium'>{t('exams.promotion.preparing')}</p>
+      <div
+        role='progressbar'
+        aria-label={t('exams.promotion.preparing')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className='h-2 overflow-hidden rounded-full bg-muted'
+      >
+        <div className='h-full bg-primary' style={{ width: `${percent}%` }} />
+      </div>
+      <p className='text-sm text-muted-foreground'>
+        {total === null
+          ? t('exams.promotion.preparingCount', { done })
+          : t('exams.promotion.preparingOf', { done, total })}
+      </p>
+      {failedOnce && (
+        <Button
+          variant='outline'
+          className='w-fit'
+          onClick={() => {
+            setFailedOnce(false)
+            void examsApi
+              .preparePromotion(run.id)
+              .then(onChange, (e: unknown) => {
+                setFailedOnce(true)
+                failed(e, t('app.error'))
+              })
+          }}
+        >
+          {t('exams.promotion.tryAgain')}
+        </Button>
+      )}
     </div>
   )
 }

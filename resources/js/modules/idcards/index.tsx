@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
 import { useDates } from '@/lib/use-dates'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -165,6 +164,13 @@ function PrintCard({ setup }: { setup: CardSetup }) {
             <p className='text-sm text-muted-foreground'>{t('idcards.none')}</p>
           ) : (
             <>
+              {list.some((p) => !p.photo) && (
+                <p className='text-sm text-muted-foreground'>
+                  {t('idcards.noPhoto', {
+                    count: list.filter((p) => !p.photo).length,
+                  })}
+                </p>
+              )}
               <label className='flex items-center gap-2 text-sm font-medium'>
                 <Checkbox
                   checked={left.length === 0}
@@ -192,9 +198,6 @@ function PrintCard({ setup }: { setup: CardSetup }) {
                       <span className='text-xs text-muted-foreground'>
                         {p.note ?? p.number}
                       </span>
-                      {!p.photo && (
-                        <Badge variant='outline'>{t('idcards.noPhoto')}</Badge>
-                      )}
                     </label>
                   </li>
                 ))}

@@ -23,7 +23,7 @@
 
 @if ($side === 'front')
     @if ($upright)
-        <div class="band" style="height: 17mm; text-align: center; padding-top: 2mm;">
+        <div class="band" style="height: {{ $school['logo'] ? '17mm' : '12.5mm' }}; text-align: center; padding-top: {{ $school['logo'] ? '2mm' : '6.5mm' }};">
             @if ($school['logo'])<img src="{{ $school['logo'] }}" style="height: 7mm; max-width: 20mm;"><br>@endif
             <span class="school" style="font-size: 6.5pt;">{{ $school['name'] }}</span><br>
             <span class="label">{{ $label }}</span>

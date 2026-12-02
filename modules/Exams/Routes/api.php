@@ -46,6 +46,7 @@ Route::prefix('exams')->name('exams.')->group(function (): void {
     Route::middleware('can:exams.promote')->group(function (): void {
         Route::get('/promotion', [PromotionController::class, 'show'])->name('promotion.show');
         Route::post('/promotion', [PromotionController::class, 'store'])->name('promotion.store');
+        Route::post('/promotion/{run}/prepare', [PromotionController::class, 'prepare'])->name('promotion.prepare');
         Route::patch('/promotion/{run}', [PromotionController::class, 'decide'])->name('promotion.decide');
         Route::post('/promotion/{run}/apply', [PromotionController::class, 'apply'])->name('promotion.apply');
         Route::delete('/promotion/{run}', [PromotionController::class, 'destroy'])->name('promotion.destroy');

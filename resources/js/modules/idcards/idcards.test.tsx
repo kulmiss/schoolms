@@ -80,7 +80,11 @@ describe('ID cards', () => {
     await userEvent.click(
       await screen.findByRole('option', { name: 'Grade 4 A' })
     )
-    expect(await screen.findByText('no photo')).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        '1 without a photo: initials are printed instead.'
+      )
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Print 2 cards' })).toBeEnabled()
 
     await userEvent.click(

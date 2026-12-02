@@ -86,7 +86,9 @@ export interface Promotion {
   unpublished_exams: number
   run: {
     id: string
-    status: 'draft' | 'done'
+    status: 'preparing' | 'draft' | 'done'
+    /** While the list is being made, class by class. */
+    progress?: { done: number; total: number | null }
     to: { id: string; name: string; current: boolean; archived: boolean } | null
     done_at: string | null
     items: PromotionItem[]
@@ -414,6 +416,8 @@ export const examsApi = {
     section: string | null
   ) =>
     patch<Promotion>(`/exams/promotion/${run}`, { items, decision, section }),
+  preparePromotion: (run: string) =>
+    post<Promotion>(`/exams/promotion/${run}/prepare`),
   applyPromotion: (run: string) =>
     post<Promotion>(`/exams/promotion/${run}/apply`),
   dropPromotion: (run: string) => del(`/exams/promotion/${run}`),

@@ -20,6 +20,7 @@ use Modules\Attendance\Models\AttendanceAlert;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\StaffAttendance;
 use Modules\Calendar\SchoolCalendar;
+use Modules\Certificates\Models\CertificateIssue;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamClass;
@@ -131,6 +132,12 @@ final class DemoSeederTest extends TestCase
                 $this->assertSame(0, ReportCard::query()->where('status', '!=', 'published')->count());
                 $this->assertSame(0, ReportCard::query()->whereNull('snapshot')->count());
                 $this->assertSame(0, ReportCard::query()->whereNull('teacher_comment')->count(), "$school->code comments");
+
+                // A few certificates and letters were given; the leaving letters went to students who left.
+                $this->assertSame(['CERT' => 4, 'LET' => 4], CertificateIssue::query()->get()
+                    ->countBy(fn (CertificateIssue $i): string => explode('-', $i->number)[0])->sortKeys()->all(), "$school->code papers");
+                $this->assertSame(0, CertificateIssue::query()->where('title', 'Leaving letter')
+                    ->whereIn('student_id', Student::query()->where('status', 'active')->select('id'))->count());
 
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");

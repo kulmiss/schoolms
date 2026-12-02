@@ -199,6 +199,31 @@ final class PromotionTest extends TestCase
         $this->assertNull($this->enrollment($this->students['Brian'], $this->nextYear));
     }
 
+    public function test_a_big_list_is_made_class_by_class(): void
+    {
+        $run = $this->inSchool($this->school, function () {
+            $promotions = app(Promotions::class);
+            $run = $promotions->start($this->owner, AcademicYear::query()->where('ulid', $this->year)->firstOrFail(),
+                AcademicYear::query()->where('ulid', $this->nextYear)->firstOrFail());
+            // No time left: one class per round (Grade 1 A, Grade 1 B, Grade 2 A).
+            $this->assertSame(['done' => 3, 'total' => 5], $promotions->prepare($run, 0.0));
+            $this->assertSame('preparing', $run->status);
+
+            return $run;
+        });
+
+        $this->getJson('/api/v1/exams/promotion?from='.$this->year)->assertJsonPath('run.status', 'preparing')
+            ->assertJsonPath('run.progress.done', 3)->assertJsonPath('run.items', []);
+        $this->postJson("/api/v1/exams/promotion/{$run->ulid}/apply")->assertJsonPath('errors.run.0', 'The list is still being made. Wait until it is ready.');
+
+        $this->inSchool($this->school, fn () => $this->assertSame(['done' => 4, 'total' => 5], app(Promotions::class)->prepare($run->refresh(), 0.0)));
+        $this->postJson("/api/v1/exams/promotion/{$run->ulid}/prepare")->assertOk()->assertJsonPath('run.status', 'draft')->assertJsonCount(5, 'run.items');
+        // A late extra round changes nothing; the list was logged once.
+        $this->postJson("/api/v1/exams/promotion/{$run->ulid}/prepare")->assertOk()->assertJsonCount(5, 'run.items');
+        $this->inSchool($this->school, fn () => $this->assertSame(1, ActivityEntry::query()->where('action', 'promotion.started')->count()));
+        $this->postJson("/api/v1/exams/promotion/{$run->ulid}/apply")->assertOk()->assertJsonPath('counts.promoted', 4);
+    }
+
     public function test_the_target_year_must_be_later_and_open(): void
     {
         $earlier = (string) $this->postJson('/api/v1/academic/years', ['name' => '2025/2026', 'starts_on' => '2025-09-01', 'ends_on' => '2026-07-31'])->json('id');

@@ -171,6 +171,53 @@ beforeEach(async () => {
 })
 
 describe('promotion', () => {
+  it('shows progress while a big list is made, then the list', async () => {
+    const preparing = (done: number) => ({
+      ...draft(),
+      run: {
+        ...draft().run,
+        status: 'preparing',
+        items: [],
+        fill: [],
+        progress: { done, total: 5 },
+      },
+    })
+    const answers = [preparing(3), draft()]
+    const who = me()
+    const calls: string[] = []
+    mockApi((path, init) => {
+      calls.push(`${init.method ?? 'GET'} ${path}`)
+      if (path === '/auth/session')
+        return {
+          status: 200,
+          body: {
+            me: {
+              ...who,
+              modules: ['exams'],
+              access: {
+                ...who.access,
+                is_owner: false,
+                permissions: ['exams.view', 'exams.promote'],
+              },
+            },
+          },
+        }
+      if (path === '/exams/setup') return { status: 200, body: setupBody }
+      if (path === '/exams/promotion/run1/prepare')
+        return { status: 200, body: answers.shift() }
+      if (path.startsWith('/exams/promotion'))
+        return { status: 200, body: preparing(0) }
+      return { status: 200, body: { data: [], weights: [] } }
+    })
+    renderApp('/exams')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Move up' }))
+    expect(await screen.findByText('Amina Otieno')).toBeInTheDocument()
+    // Two rounds were asked for: 0 → 3 → all 5.
+    expect(
+      calls.filter((c) => c === 'POST /exams/promotion/run1/prepare')
+    ).toHaveLength(2)
+  })
+
   it('sets must-pass subjects and prepares the list', async () => {
     const calls = server('none')
     await open()

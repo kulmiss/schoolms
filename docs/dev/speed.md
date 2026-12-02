@@ -53,3 +53,22 @@ Measured **right after the bulk insert**, before the database refreshed its tabl
 - **Overviews ask once, not once per class.** `AttendanceBook::countsFor()` and
   `SchoolCalendar::openOnDay()` keep the whole-school day and the Today page at a fixed number of
   questions (`test_the_day_overview_does_not_ask_the_database_once_per_class`).
+
+## Phase 4: year-end and printing (measured locally on SQLite)
+
+| Action | School | Time |
+|---|---|---:|
+| Make the move-up list | demo, 822 students with a full year of marks | 1.6 s |
+| Make the move-up list | big test school, 10,000 students (no marks) | 4.1 s |
+| One round of making the list | any size | about 8 s at most |
+| Save the move-up (10,000 students) | big test school | 1.3 s (was 42 s) |
+| Open the move-up list (10,000 lines) | big test school | 1.2 s, 0.2 MB compressed |
+| Give 22 letters / PDF of 22 letters | demo | 40 ms / 0.1 s |
+| 22 ID cards (front + back) / on A4 sheets | demo | 0.4 s / 0.5 s |
+
+- **Year results cost about 3.4 ms per student** (all marks of the year are read). On a
+  10,000-student school one request could take about 40 s, so the move-up list is made **class by
+  class in rounds of about 8 s** (`Promotions::prepare()`); the screen shows a progress bar and asks
+  for the next round. No request runs long, whatever the school size.
+- **The move-up save works in bulk** (a few big updates and inserts, 500 rows at a time), not one
+  student at a time: 42 s → 1.3 s for 10,000 students. Same rules and the same tests as before.

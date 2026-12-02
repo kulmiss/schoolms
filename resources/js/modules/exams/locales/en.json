@@ -285,7 +285,11 @@
       "makeCurrent": "Make {{year}} the current year",
       "madeCurrent": "{{year}} is now the current year.",
       "archive": "Archive {{year}} (read-only)",
-      "archived": "{{year}} is archived."
+      "archived": "{{year}} is archived.",
+      "preparing": "Making the list…",
+      "preparingOf": "{{done}} of {{total}} students done.",
+      "preparingCount": "{{done}} students done.",
+      "tryAgain": "Try again"
     }
   },
   "recycle": {

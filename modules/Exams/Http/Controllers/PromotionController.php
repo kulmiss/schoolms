@@ -54,8 +54,18 @@ final class PromotionController extends Controller
         }
 
         $run = $this->promotions->start($user, $from, $to);
+        $progress = $this->promotions->prepare($run);
 
-        return response()->json($this->present($from, $run), 201);
+        return response()->json($this->present($from, $run->refresh(), $progress), 201);
+    }
+
+    /** One more round of making the list (the screen asks until it is ready). */
+    public function prepare(Request $request, PromotionRun $run): JsonResponse
+    {
+        $this->allowed($request);
+        $progress = $this->promotions->prepare($run);
+
+        return response()->json($this->present(AcademicYear::query()->findOrFail($run->from_year_id), $run->refresh(), $progress));
     }
 
     public function decide(Request $request, PromotionRun $run): JsonResponse
@@ -97,7 +107,7 @@ final class PromotionController extends Controller
     {
         $this->allowed($request);
 
-        if ($run->status !== 'draft') {
+        if ($run->status === 'done') {
             throw ValidationException::withMessages(['run' => __('These students were already moved up.')]);
         }
 
@@ -119,9 +129,10 @@ final class PromotionController extends Controller
     }
 
     /**
+     * @param  array{done: int, total: int}|null  $progress
      * @return array<string, mixed>
      */
-    private function present(AcademicYear $from, ?PromotionRun $run): array
+    private function present(AcademicYear $from, ?PromotionRun $run, ?array $progress = null): array
     {
         $later = AcademicYear::query()->where('starts_on', '>', $from->starts_on->toDateString())->whereNull('archived_at')
             ->orderBy('starts_on')->get();
@@ -145,6 +156,15 @@ final class PromotionController extends Controller
         }
 
         $to = AcademicYear::query()->find($run->to_year_id);
+
+        if ($run->status === 'preparing') {
+            $result['run'] = ['id' => $run->ulid, 'status' => $run->status, 'done_at' => null, 'items' => [], 'fill' => [],
+                'to' => $to === null ? null : ['id' => $to->ulid, 'name' => $to->name, 'current' => (bool) $to->is_current, 'archived' => $to->isArchived()],
+                'progress' => $progress ?? ['done' => PromotionItem::query()->where('promotion_run_id', $run->id)->count(), 'total' => null]];
+
+            return $result;
+        }
+
         $items = PromotionItem::query()->with(['student', 'fromSection.schoolClass', 'toSection.schoolClass'])
             ->where('promotion_run_id', $run->id)->get()
             ->sortBy(fn (PromotionItem $i): string => sprintf('%05d %s %s|%s %s', $i->fromSection?->schoolClass->sort ?? 0,
