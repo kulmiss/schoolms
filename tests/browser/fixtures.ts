@@ -106,10 +106,38 @@ export async function fitsScreen(page: Page) {
       )
       if (out.length === 5) break
     }
-    return {
-      overflow: document.documentElement.scrollWidth - width,
-      out,
+    const overflow = () => document.documentElement.scrollWidth - width
+    // Nothing found by its box: hide parts of the page one by one, going deeper into the part
+    // whose hiding removes the overflow, and name the deepest such part.
+    if (out.length === 0 && overflow() > 1) {
+      let node: Element = document.body
+      for (let depth = 0; depth < 40; depth++) {
+        let culprit: Element | null = null
+        for (const child of Array.from(node.children)) {
+          if (!(child instanceof HTMLElement)) continue
+          const before = child.style.display
+          child.style.display = 'none'
+          const fixed = overflow() <= 1
+          child.style.display = before
+          if (fixed) {
+            culprit = child
+            break
+          }
+        }
+        if (!culprit) break
+        node = culprit
+      }
+      if (node !== document.body) {
+        const cls = typeof node.className === 'string' ? node.className : ''
+        const box = node.getBoundingClientRect()
+        out.push(
+          `hidden test: ${node.tagName.toLowerCase()}.${cls.split(' ').slice(0, 8).join('.')} ` +
+            `left=${Math.round(box.left)} width=${Math.round(box.width)} ` +
+            `text="${(node.textContent ?? '').trim().slice(0, 60)}"`
+        )
+      }
     }
+    return { overflow: overflow(), out }
   }, screen)
   expect(
     result.overflow,
