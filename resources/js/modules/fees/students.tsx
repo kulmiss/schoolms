@@ -151,15 +151,16 @@ function AccountView({ id }: { id: string }) {
         </h2>
         <p className='text-sm text-muted-foreground'>{data.student.number}</p>
       </div>
-      <dl className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
+      {/* As many boxes per row as fit; a very large amount may wrap instead of widening the page. */}
+      <dl className='grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2'>
         {(['charged', 'discount', 'paid', 'balance', 'overdue'] as const).map(
           (k) => (
-            <div key={k} className='rounded-md border p-2'>
+            <div key={k} className='min-w-0 rounded-md border p-2'>
               <dt className='text-xs text-muted-foreground'>
                 {t(`fees.account.${k}`)}
               </dt>
               <dd
-                className={`font-medium tabular-nums ${k === 'overdue' && data.totals.overdue !== parseMoney('0', data.currency) ? 'text-destructive' : ''}`}
+                className={`font-medium [overflow-wrap:anywhere] tabular-nums ${k === 'overdue' && data.totals.overdue !== parseMoney('0', data.currency) ? 'text-destructive' : ''}`}
               >
                 {money(data.totals[k])}
               </dd>
