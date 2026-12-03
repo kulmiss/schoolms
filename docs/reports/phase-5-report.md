@@ -37,7 +37,7 @@ real fee services, so every total adds up (the demo test checks every fee, one b
 |---|---|
 | PHP tests | **1,407 passed** on SQLite and on MariaDB (CI also: MySQL 8.0, 8.4, MariaDB 10.11) |
 | Front-end tests | **196 passed** |
-| Browser tests | 7 new (fees: payment, reports + CSV, cashier, waiting; expenses: record + void, report, principal). Run in CI on 6 setups |
+| Browser tests | 7 new (fees: payment, reports + CSV, cashier, waiting; expenses: record + void, report, principal). 244 run in CI on 6 setups; locally 42 also pass in Chrome at iPad size |
 | Larastan, Pint, ESLint, TypeScript, Prettier | 0 errors, 0 warnings |
 | Tests fail before, pass after | Every key rule was broken on purpose once and a test failed (about 40 checks) |
 | School isolation | The isolation test covers every new table (it caught a missing factory) |
@@ -64,6 +64,9 @@ Speed on a 10,000-student school (details in `docs/dev/speed.md`):
 | Debtors list included students in the recycle bin | Left out |
 | The expense log started too early (it loaded module switches before the app was ready) | Looks them up only when needed |
 | Big-school test data had all due days on one date | Each due day is its own date |
+| Tablet: a student's fee totals widened the page by 13 px (big amounts did not fit 5 boxes in a row) | As many boxes per row as fit; a huge amount wraps |
+| Phones: ID cards and Exams → Grading were wider than a 320 px screen | Fixed single columns on small screens |
+| The browser width check could miss phone problems (the phone widens the page to fit) | It now uses the real screen size and names what sticks out |
 
 ## Run steps (Laragon)
 
