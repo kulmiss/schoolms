@@ -8,16 +8,19 @@
     "features": [],
     "permissions": [
         { "key": "portal.view", "label": "permissions.portal_view" },
+        { "key": "portal.self", "label": "permissions.portal_self" },
         { "key": "portal.requests", "label": "permissions.portal_requests" }
     ],
     "role_defaults": {
         "parent": ["portal.view"],
-        "principal": ["portal.view", "portal.requests"],
-        "vice_principal": ["portal.view", "portal.requests"],
-        "registrar": ["portal.view", "portal.requests"]
+        "student": ["portal.self"],
+        "principal": ["portal.view", "portal.self", "portal.requests"],
+        "vice_principal": ["portal.view", "portal.self", "portal.requests"],
+        "registrar": ["portal.view", "portal.self", "portal.requests"]
     },
     "menu": [
         { "key": "portal", "label": "portal.menu", "path": "/portal", "icon": "family", "permission": "portal.view", "group": "general" },
+        { "key": "portal-me", "label": "portal.meMenu", "path": "/portal/me", "icon": "graduation", "permission": "portal.self", "group": "general" },
         { "key": "portal-requests", "label": "portal.requestsMenu", "path": "/portal/requests", "icon": "check", "permission": "portal.requests", "group": "people" }
     ]
 }

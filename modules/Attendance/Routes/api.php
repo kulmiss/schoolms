@@ -13,8 +13,8 @@ use Modules\Attendance\Http\Controllers\StatusController;
 use Modules\Attendance\Http\Controllers\TodayController;
 
 Route::prefix('attendance')->name('attendance.')->group(function (): void {
-    // Parent portal: own children only (checked inside).
-    Route::get('/portal/{student}', [ParentAttendanceController::class, 'show'])->middleware('can:portal.view')->name('portal.show');
+    // Portal: parents of the child or the student themself (rights and child checked inside).
+    Route::get('/portal/{student}', [ParentAttendanceController::class, 'show'])->name('portal.show');
 
     Route::middleware('can:attendance.view')->group(function (): void {
         Route::get('/sections', [SheetController::class, 'sections'])->name('sections');

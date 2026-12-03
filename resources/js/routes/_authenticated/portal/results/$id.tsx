@@ -3,7 +3,6 @@ import { ResultsPage } from '@/modules/portal/pages'
 import { requireModule } from '@/lib/route-guards'
 
 export const Route = createFileRoute('/_authenticated/portal/results/$id')({
-  beforeLoad: ({ context }) =>
-    requireModule(context.queryClient, 'portal', 'portal.view'),
+  beforeLoad: ({ context }) => requireModule(context.queryClient, 'portal'),
   component: ResultsPage,
 })

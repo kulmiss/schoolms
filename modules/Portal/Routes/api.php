@@ -12,6 +12,9 @@ Route::prefix('portal')->name('portal.')->middleware('can:portal.view')->group(f
     Route::get('/children/{student}', [PortalController::class, 'child'])->name('child');
 });
 
+// Students: their own page.
+Route::get('portal/me', [PortalController::class, 'me'])->middleware('can:portal.self')->name('portal.me');
+
 // Parent requests: parents ask (own children), the office answers (D134, D136).
 Route::prefix('portal/requests')->name('portal.requests.')->group(function (): void {
     Route::middleware('can:portal.view')->group(function (): void {

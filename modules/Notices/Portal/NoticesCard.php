@@ -22,9 +22,9 @@ final class NoticesCard implements PortalCard
         return false;
     }
 
-    public function card(User $parent, ?int $studentId): ?array
+    public function card(User $viewer, ?int $studentId, string $audience): ?array
     {
-        $mine = NoticeRecipient::query()->where('user_id', $parent->id);
+        $mine = NoticeRecipient::query()->where('user_id', $viewer->id);
         $latest = (clone $mine)->orderByDesc('notice_id')->first();
 
         if ($latest === null) {

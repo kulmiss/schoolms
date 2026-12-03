@@ -12,7 +12,7 @@ use App\Tenancy\CurrentSchool;
 use Carbon\CarbonImmutable;
 use Modules\Calendar\Models\Event;
 
-/** Parent portal: school events for parents in the next two weeks. */
+/** Portal: school events for parents (or for students, on their own page) in the next two weeks. */
 final class EventsCard implements PortalCard
 {
     public const DAYS = 14;
@@ -29,12 +29,12 @@ final class EventsCard implements PortalCard
         return false;
     }
 
-    public function card(User $parent, ?int $studentId): ?array
+    public function card(User $viewer, ?int $studentId, string $audience): ?array
     {
         $school = School::query()->findOrFail($this->context->idOrFail());
         $today = CarbonImmutable::now($school->timezone)->toDateString();
         $until = CarbonImmutable::parse($today)->addDays(self::DAYS)->toDateString();
-        $events = Event::query()->whereIn('audience', ['everyone', 'parents'])
+        $events = Event::query()->whereIn('audience', ['everyone', $audience === 'student' ? 'students' : 'parents'])
             ->whereRaw('date(ends_on) >= ?', [$today])->whereRaw('date(starts_on) <= ?', [$until])
             ->orderBy('starts_on')->orderBy('id')->limit(5)->get();
 

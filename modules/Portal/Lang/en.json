@@ -15,5 +15,6 @@
     "The last day cannot be before the first day.": "The last day cannot be before the first day.",
     "Choose days from two weeks ago to three months ahead.": "Choose days from two weeks ago to three months ahead.",
     "At most :days days in one request.": "At most :days days in one request.",
-    "Choose a letter type.": "Choose a letter type."
+    "Choose a letter type.": "Choose a letter type.",
+    "permissions.portal_self": "See my own school page (students)"
 }

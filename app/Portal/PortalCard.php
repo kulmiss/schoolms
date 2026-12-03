@@ -17,7 +17,7 @@ interface PortalCard
     /** Order on the page (lower first). */
     public function order(): int;
 
-    /** True: one card per child (the child is given). False: one card for the whole page. */
+    /** True: one card per child (the child is given). False: one card for the whole page. audience: "parent" or "student". */
     public function perChild(): bool;
 
     /**
@@ -26,5 +26,5 @@ interface PortalCard
      *
      * @return array{title: string, lines: list<array{label: string, value?: string, value_key?: string, tone?: string}>, link?: string|null, note?: string|null}|null
      */
-    public function card(User $parent, ?int $studentId): ?array;
+    public function card(User $viewer, ?int $studentId, string $audience): ?array;
 }

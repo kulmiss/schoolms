@@ -26,7 +26,7 @@ final class ExamsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        $this->app->make(PortalCards::class)->register('exams.child', 'exams', ResultsCard::class);
+        $this->app->make(PortalCards::class)->register('exams.child', 'exams', ResultsCard::class, ['parent', 'student']);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'exams');
 
         $this->app->make(RecycleBin::class)

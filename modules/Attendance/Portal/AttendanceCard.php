@@ -29,7 +29,7 @@ final class AttendanceCard implements PortalCard
         return true;
     }
 
-    public function card(User $parent, ?int $studentId): ?array
+    public function card(User $viewer, ?int $studentId, string $audience): ?array
     {
         $student = Student::query()->find($studentId);
 

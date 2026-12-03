@@ -23,7 +23,7 @@ final class AttendanceServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        $this->app->make(PortalCards::class)->register('attendance.child', 'attendance', AttendanceCard::class);
+        $this->app->make(PortalCards::class)->register('attendance.child', 'attendance', AttendanceCard::class, ['parent', 'student']);
 
         // Parents hear when their child is absent (SMS too, when the school turns SMS on) or late (D73).
         $types = $this->app->make(NotificationTypes::class);

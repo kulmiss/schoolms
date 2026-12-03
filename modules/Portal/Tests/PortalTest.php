@@ -121,7 +121,7 @@ final class BrokenCard implements PortalCard
         return true;
     }
 
-    public function card(User $parent, ?int $studentId): ?array
+    public function card(User $viewer, ?int $studentId, string $audience): ?array
     {
         throw new RuntimeException('Broken on purpose.');
     }

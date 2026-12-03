@@ -46,7 +46,7 @@ final class ParentResultsController extends Controller
 
     public function show(Request $request, Student $student): JsonResponse
     {
-        $this->families->isParentOf($this->currentUser($request)->id, $student->id) || abort(404);
+        $this->families->mayView($this->currentUser($request), $student->id) || abort(404);
         $school = School::query()->findOrFail($this->context->idOrFail());
 
         if ($this->lock->isLocked($school, $student->id)) {
@@ -80,7 +80,7 @@ final class ParentResultsController extends Controller
 
     public function reportCard(Request $request, Student $student, ReportCard $card): Response
     {
-        $this->families->isParentOf($this->currentUser($request)->id, $student->id) || abort(404);
+        $this->families->mayView($this->currentUser($request), $student->id) || abort(404);
         ($card->student_id === $student->id && $card->status === 'published') || abort(404);
         $this->lock->isLocked(School::query()->findOrFail($this->context->idOrFail()), $student->id) && abort(403, __('Results are held until the fees are paid.'));
 

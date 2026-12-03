@@ -47,6 +47,7 @@ import { Route as AuthenticatedNoticesIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedNoticesIdRouteImport } from './routes/_authenticated/notices/$id'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
+import { Route as AuthenticatedPortalMeRouteImport } from './routes/_authenticated/portal/me'
 import { Route as AuthenticatedPortalRequestsRouteImport } from './routes/_authenticated/portal/requests'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
@@ -71,6 +72,7 @@ import { Route as AuthenticatedAttendanceKioskIndexRouteImport } from './routes/
 import { Route as AuthenticatedPortalAttendanceIdRouteImport } from './routes/_authenticated/portal/attendance/$id'
 import { Route as AuthenticatedPortalFeesIdRouteImport } from './routes/_authenticated/portal/fees/$id'
 import { Route as AuthenticatedPortalResultsIdRouteImport } from './routes/_authenticated/portal/results/$id'
+import { Route as AuthenticatedPortalTimetableIdRouteImport } from './routes/_authenticated/portal/timetable/$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -276,6 +278,11 @@ const AuthenticatedPortalIndexRoute =
     path: '/portal/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalMeRoute = AuthenticatedPortalMeRouteImport.update({
+  id: '/portal/me',
+  path: '/portal/me',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPortalRequestsRoute =
   AuthenticatedPortalRequestsRouteImport.update({
     id: '/portal/requests',
@@ -412,6 +419,12 @@ const AuthenticatedPortalResultsIdRoute =
     path: '/portal/results/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalTimetableIdRoute =
+  AuthenticatedPortalTimetableIdRouteImport.update({
+    id: '/portal/timetable/$id',
+    path: '/portal/timetable/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -434,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/portal/me': typeof AuthenticatedPortalMeRoute
   '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -474,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
+  '/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
   '/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesByTo {
@@ -495,6 +510,7 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/portal/me': typeof AuthenticatedPortalMeRoute
   '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -535,6 +551,7 @@ export interface FileRoutesByTo {
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
+  '/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
   '/attendance/kiosk': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesById {
@@ -560,6 +577,7 @@ export interface FileRoutesById {
   '/(auth)/invite/$token': typeof authInviteTokenRoute
   '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/_authenticated/portal/me': typeof AuthenticatedPortalMeRoute
   '/_authenticated/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -600,6 +618,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/_authenticated/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/_authenticated/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
+  '/_authenticated/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
   '/_authenticated/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRouteTypes {
@@ -625,6 +644,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/messages/$id'
     | '/notices/$id'
+    | '/portal/me'
     | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
@@ -665,6 +685,7 @@ export interface FileRouteTypes {
     | '/portal/attendance/$id'
     | '/portal/fees/$id'
     | '/portal/results/$id'
+    | '/portal/timetable/$id'
     | '/attendance/kiosk/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -686,6 +707,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/messages/$id'
     | '/notices/$id'
+    | '/portal/me'
     | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
@@ -726,6 +748,7 @@ export interface FileRouteTypes {
     | '/portal/attendance/$id'
     | '/portal/fees/$id'
     | '/portal/results/$id'
+    | '/portal/timetable/$id'
     | '/attendance/kiosk'
   id:
     | '__root__'
@@ -750,6 +773,7 @@ export interface FileRouteTypes {
     | '/(auth)/invite/$token'
     | '/_authenticated/messages/$id'
     | '/_authenticated/notices/$id'
+    | '/_authenticated/portal/me'
     | '/_authenticated/portal/requests'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -790,6 +814,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/attendance/$id'
     | '/_authenticated/portal/fees/$id'
     | '/_authenticated/portal/results/$id'
+    | '/_authenticated/portal/timetable/$id'
     | '/_authenticated/attendance/kiosk/'
   fileRoutesById: FileRoutesById
 }
@@ -1075,6 +1100,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/me': {
+      id: '/_authenticated/portal/me'
+      path: '/portal/me'
+      fullPath: '/portal/me'
+      preLoaderRoute: typeof AuthenticatedPortalMeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/requests': {
       id: '/_authenticated/portal/requests'
       path: '/portal/requests'
@@ -1243,6 +1275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalResultsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/timetable/$id': {
+      id: '/_authenticated/portal/timetable/$id'
+      path: '/portal/timetable/$id'
+      fullPath: '/portal/timetable/$id'
+      preLoaderRoute: typeof AuthenticatedPortalTimetableIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -1282,6 +1321,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedNoticesIdRoute: typeof AuthenticatedNoticesIdRoute
+  AuthenticatedPortalMeRoute: typeof AuthenticatedPortalMeRoute
   AuthenticatedPortalRequestsRoute: typeof AuthenticatedPortalRequestsRoute
   AuthenticatedStaffIdRoute: typeof AuthenticatedStaffIdRoute
   AuthenticatedStudentsIdRoute: typeof AuthenticatedStudentsIdRoute
@@ -1311,6 +1351,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalAttendanceIdRoute: typeof AuthenticatedPortalAttendanceIdRoute
   AuthenticatedPortalFeesIdRoute: typeof AuthenticatedPortalFeesIdRoute
   AuthenticatedPortalResultsIdRoute: typeof AuthenticatedPortalResultsIdRoute
+  AuthenticatedPortalTimetableIdRoute: typeof AuthenticatedPortalTimetableIdRoute
   AuthenticatedAttendanceKioskIndexRoute: typeof AuthenticatedAttendanceKioskIndexRoute
 }
 
@@ -1319,6 +1360,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedNoticesIdRoute: AuthenticatedNoticesIdRoute,
+  AuthenticatedPortalMeRoute: AuthenticatedPortalMeRoute,
   AuthenticatedPortalRequestsRoute: AuthenticatedPortalRequestsRoute,
   AuthenticatedStaffIdRoute: AuthenticatedStaffIdRoute,
   AuthenticatedStudentsIdRoute: AuthenticatedStudentsIdRoute,
@@ -1348,6 +1390,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalAttendanceIdRoute: AuthenticatedPortalAttendanceIdRoute,
   AuthenticatedPortalFeesIdRoute: AuthenticatedPortalFeesIdRoute,
   AuthenticatedPortalResultsIdRoute: AuthenticatedPortalResultsIdRoute,
+  AuthenticatedPortalTimetableIdRoute: AuthenticatedPortalTimetableIdRoute,
   AuthenticatedAttendanceKioskIndexRoute:
     AuthenticatedAttendanceKioskIndexRoute,
 }

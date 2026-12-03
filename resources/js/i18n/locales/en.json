@@ -1134,6 +1134,12 @@
       "perWeek_other": "{{count}} a week",
       "noDoubleSubjects": "No subject of this class has 2 or more lessons a week.",
       "doublesHelp": "A double lesson uses two periods in a row, never across a break."
+    },
+    "portal": {
+      "title": "Today's lessons",
+      "today": "Today",
+      "none": "No lessons today",
+      "lesson": "Lesson"
     }
   },
   "setup": {

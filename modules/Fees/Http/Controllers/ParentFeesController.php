@@ -29,7 +29,7 @@ final class ParentFeesController extends Controller
 
     public function show(Request $request, Student $student): JsonResponse
     {
-        $this->families->isParentOf($this->currentUser($request)->id, $student->id) || abort(404);
+        $this->families->mayView($this->currentUser($request), $student->id, allowSelf: false) || abort(404);
         $school = School::query()->findOrFail($this->context->idOrFail());
         $today = now($school->timezone)->toDateString();
         $money = fn (int $minor): string => Money::toDecimal($minor, $school->currency);
@@ -50,7 +50,7 @@ final class ParentFeesController extends Controller
 
     public function receipt(Request $request, Student $student, Payment $payment): Response
     {
-        ($this->families->isParentOf($this->currentUser($request)->id, $student->id) && $payment->student_id === $student->id) || abort(404);
+        ($this->families->mayView($this->currentUser($request), $student->id, allowSelf: false) && $payment->student_id === $student->id) || abort(404);
 
         return response($this->receipts->pdf(School::query()->findOrFail($this->context->idOrFail()), $payment, 'A4'), 200, [
             'Content-Type' => 'application/pdf',

@@ -5,6 +5,7 @@ import { ArrowLeft, Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { formatMoney } from '@/lib/money'
+import { useCan } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -21,7 +22,7 @@ import {
 } from '@/components/ui/table'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
-import { childApi, type ParentExam } from './api'
+import { childApi, type ParentExam, portalApi } from './api'
 
 function Page({
   title,
@@ -31,15 +32,19 @@ function Page({
   children: React.ReactNode
 }) {
   const { t } = useTranslation()
+  const can = useCan()
+  // Parents go back to their children; students to their own page.
+  const parent = can('portal.view')
   return (
     <>
       <AppHeader />
       <Main className='flex flex-1 flex-col gap-4'>
         <Link
-          to='/portal'
+          to={parent ? '/portal' : '/portal/me'}
           className='flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline'
         >
-          <ArrowLeft className='size-4' aria-hidden /> {t('portal.title')}
+          <ArrowLeft className='size-4' aria-hidden />{' '}
+          {parent ? t('portal.title') : t('portal.meTitle')}
         </Link>
         <h1 className='text-2xl font-semibold'>{title}</h1>
         {children}
@@ -421,6 +426,60 @@ export function AttendancePage() {
           )}
         </div>
       )}
+    </Page>
+  )
+}
+
+/** /portal/timetable/:id — one student's week (electives they do not take left out). */
+export function TimetablePage() {
+  const { id } = useParams({ from: '/_authenticated/portal/timetable/$id' })
+  const { t } = useTranslation()
+  const days = useQuery({
+    queryKey: ['portal', 'week', id],
+    queryFn: () => portalApi.week(id),
+  }).data?.days
+
+  return (
+    <Page title={t('portal.week.title')}>
+      {days && days.every((d) => d.lessons.length === 0) && (
+        <p className='text-muted-foreground'>{t('portal.week.none')}</p>
+      )}
+      <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3'>
+        {days
+          ?.filter((d) => d.lessons.length > 0)
+          .map((d) => (
+            <section
+              key={d.weekday}
+              className='grid min-w-0 content-start gap-2 rounded-lg border p-3'
+              aria-label={t(`portal.week.days.${d.weekday}`)}
+            >
+              <h2 className='font-medium'>
+                {t(`portal.week.days.${d.weekday}`)}
+              </h2>
+              <ol className='grid gap-1 text-sm'>
+                {d.lessons.map((l, i) => (
+                  <li
+                    key={i}
+                    className='flex flex-wrap justify-between gap-x-3'
+                  >
+                    <span className='text-muted-foreground tabular-nums'>
+                      {l.starts_at}–{l.ends_at}
+                    </span>
+                    <span className='font-medium [overflow-wrap:anywhere]'>
+                      {l.subject}
+                      {l.teacher && (
+                        <span className='font-normal text-muted-foreground'>
+                          {' '}
+                          · {l.teacher}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+      </div>
     </Page>
   )
 }

@@ -18,7 +18,22 @@ export interface Child {
   place: string | null
 }
 
+export interface StudentWeekDay {
+  weekday: number
+  lessons: {
+    period: string
+    starts_at: string
+    ends_at: string
+    subject: string
+    teacher: string | null
+  }[]
+}
+
 export const portalApi = {
+  me: () =>
+    get<{ student: Child | null; cards: PortalCardData[] }>('/portal/me'),
+  week: (id: string) =>
+    get<{ days: StudentWeekDay[] }>(`/timetable/portal/${id}`),
   home: () => get<{ children: Child[]; cards: PortalCardData[] }>('/portal'),
   child: (id: string) =>
     get<{ id: string; cards: PortalCardData[] }>(`/portal/children/${id}`),

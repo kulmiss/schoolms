@@ -13,7 +13,7 @@ use Modules\Calendar\SchoolCalendar;
 use Modules\Students\Families;
 use Modules\Students\Models\Student;
 
-/** One child's attendance for a month, for the parent portal (own children only). */
+/** One child's attendance for a month, for the portal: their parents or the student themself. */
 final class ParentAttendanceController extends Controller
 {
     public function __construct(
@@ -24,7 +24,7 @@ final class ParentAttendanceController extends Controller
 
     public function show(Request $request, Student $student): JsonResponse
     {
-        $this->families->isParentOf($this->currentUser($request)->id, $student->id) || abort(404);
+        $this->families->mayView($this->currentUser($request), $student->id) || abort(404);
         $data = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
         $today = $this->calendar->today();
         $month = CarbonImmutable::parse(($data['month'] ?? substr($today, 0, 7)).'-01');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Students;
 
+use App\Access\Access;
+use App\Models\User;
 use Modules\Students\Models\Guardian;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentGuardian;
@@ -15,6 +17,26 @@ use Modules\Students\Models\StudentGuardian;
  */
 final class Families
 {
+    public function __construct(private readonly Access $access) {}
+
+    /** The student record of this person, when they sign in as a student (not in the recycle bin). */
+    public function selfStudentId(int $userId): ?int
+    {
+        $id = Student::query()->where('user_id', $userId)->orderBy('id')->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * May this person see this child's portal pages? A parent (portal.view) of the child, or, when
+     * allowed, the student themself (portal.self).
+     */
+    public function mayView(User $user, int $studentId, bool $allowSelf = true): bool
+    {
+        return ($this->access->can($user, 'portal.view') && $this->isParentOf($user->id, $studentId))
+            || ($allowSelf && $this->access->can($user, 'portal.self') && $this->selfStudentId($user->id) === $studentId);
+    }
+
     /**
      * @param  list<int>  $studentIds
      * @return array<int, list<int>> student id => user ids of their parents

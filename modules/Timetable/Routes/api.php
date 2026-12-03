@@ -5,10 +5,14 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Timetable\Http\Controllers\BellController;
 use Modules\Timetable\Http\Controllers\GeneratorController;
+use Modules\Timetable\Http\Controllers\PortalTimetableController;
 use Modules\Timetable\Http\Controllers\SubstitutionController;
 use Modules\Timetable\Http\Controllers\TimetableController;
 
 Route::prefix('timetable')->name('timetable.')->group(function (): void {
+    // Portal: the student themself or their parents (checked inside).
+    Route::get('/portal/{student}', [PortalTimetableController::class, 'show'])->name('portal.show');
+
     Route::middleware('can:timetable.view')->group(function (): void {
         Route::get('/bells', [BellController::class, 'index'])->name('bells.index');
         Route::get('/sections/{section}', [TimetableController::class, 'section'])->name('section');

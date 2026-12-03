@@ -22,7 +22,7 @@ final class NoticesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        $this->app->make(PortalCards::class)->register('notices.home', 'notices', NoticesCard::class);
+        $this->app->make(PortalCards::class)->register('notices.home', 'notices', NoticesCard::class, ['parent', 'student']);
 
         $types = $this->app->make(NotificationTypes::class);
         $defaults = [Channel::APP, Channel::PUSH, Channel::EMAIL];

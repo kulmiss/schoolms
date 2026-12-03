@@ -26,6 +26,6 @@ final class CalendarServiceProvider extends ModuleServiceProvider
         $bin = $this->app->make(RecycleBin::class);
         $bin->register(new RecycleType(key: 'holiday', model: Holiday::class, label: 'recycle.types.holiday', managePermission: 'calendar.manage'));
         $bin->register(new RecycleType(key: 'event', model: Event::class, label: 'recycle.types.event', managePermission: 'calendar.manage'));
-        $this->app->make(PortalCards::class)->register('calendar.home', 'calendar', EventsCard::class);
+        $this->app->make(PortalCards::class)->register('calendar.home', 'calendar', EventsCard::class, ['parent', 'student']);
     }
 }

@@ -69,3 +69,7 @@ None.
 - Simple view (D135) and the chosen child are remembered on that phone/computer only.
 - Requests: an absence is 1 to 30 days, from 2 weeks back to 3 months ahead. Issuing a letter also needs certificates.issue. A letter the school takes back (revoked) can no longer be downloaded.
 - Exam setting "parents see the position" (exams.parents_see_rank, off) only works when positions are shown at all.
+- Student portal: right portal.self (students; also the office roles, because they invite students), menu "My school" (/portal/me). Students see attendance, results, notices, events and today's lessons, not fees (the brief lists no fees for students). Fee pages stay for parents only.
+- Portal cards say who they are for (parents, students). Parents also can open the child's week timetable page; the "today's lessons" card is on the student page only.
+- The week timetable leaves out electives the student does not take.
+- Certificates template form: after a placeholder button, the cursor goes back to the text only if focus did not move elsewhere (fixed a race that sometimes put typing in the wrong box).

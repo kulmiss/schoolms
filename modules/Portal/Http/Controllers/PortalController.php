@@ -48,6 +48,28 @@ final class PortalController extends Controller
         ]);
     }
 
+    /** The student's own page: their cards (no fees, brief). */
+    public function me(Request $request): JsonResponse
+    {
+        $user = $this->currentUser($request);
+        $id = $this->families->selfStudentId($user->id);
+        $student = $id === null ? null : Student::query()->find($id);
+
+        if ($student === null) {
+            return response()->json(['student' => null, 'cards' => []]);
+        }
+
+        $year = Enrollments::currentYear();
+        $sectionId = Enrollment::query()->where('academic_year_id', $year->id ?? 0)->where('student_id', $student->id)->whereNull('ends_on')->value('section_id');
+        $section = $sectionId === null ? null : Section::query()->with('schoolClass')->whereKey((int) $sectionId)->first();
+
+        return response()->json([
+            'student' => ['id' => $student->ulid, 'name' => trim($student->first_name.' '.$student->last_name), 'number' => $student->student_no,
+                'place' => $section === null ? null : trim(($section->schoolClass->name ?? '').' '.$section->name)],
+            'cards' => [...$this->render($user, $student->id, 'student'), ...$this->render($user, null, 'student')],
+        ]);
+    }
+
     public function child(Request $request, Student $student): JsonResponse
     {
         $user = $this->currentUser($request);
@@ -59,18 +81,18 @@ final class PortalController extends Controller
     /**
      * @return list<array<string, mixed>>
      */
-    private function render(User $user, ?int $studentId): array
+    private function render(User $user, ?int $studentId, string $audience = 'parent'): array
     {
         $school = School::query()->findOrFail($this->context->idOrFail());
         $out = [];
 
-        foreach ($this->cards->for($school) as $key => $card) {
+        foreach ($this->cards->for($school, $audience) as $key => $card) {
             if ($card->perChild() !== ($studentId !== null)) {
                 continue;
             }
 
             // A card that fails must not take the whole page down.
-            $data = rescue(fn (): ?array => $card->card($user, $studentId), null);
+            $data = rescue(fn (): ?array => $card->card($user, $studentId, $audience), null);
 
             if ($data !== null) {
                 $out[] = ['key' => $key] + $data;

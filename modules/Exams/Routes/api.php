@@ -13,8 +13,8 @@ use Modules\Exams\Http\Controllers\SetupController;
 
 // Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
 Route::prefix('exams')->name('exams.')->group(function (): void {
-    // Parent portal: own children only (checked inside).
-    Route::middleware('can:portal.view')->prefix('portal')->name('portal.')->group(function (): void {
+    // Portal: parents of the child or the student themself (rights and child checked inside).
+    Route::prefix('portal')->name('portal.')->group(function (): void {
         Route::get('/{student}', [ParentResultsController::class, 'show'])->name('show');
         Route::get('/{student}/report-cards/{card}', [ParentResultsController::class, 'reportCard'])->middleware('throttle:30,1')->name('card');
     });
