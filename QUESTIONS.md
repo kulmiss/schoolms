@@ -59,3 +59,7 @@ None.
 - Rate limits: every "throttle:N,M" now counts per route (own middleware `ThrottlePerRoute`). Laravel's unnamed limits shared one count per person across all limited routes, so for example typing in a search box could block a logo upload. Found by the permission test when Notices added routes; test `RateLimitsTest` fails before, passes after.
 - Notices: a teacher's "staff too" tick is ignored (only the office may reach staff); "whole school" means parents of active students, plus staff when ticked; a class or section means students placed there now (current school year).
 - "Send again to unread" at most once an hour per notice; the list of who read it shows up to 2,000 people, unread first.
+- Messages: new rights messages.office (principal, vice principal, registrar), messages.teacher (teacher; also the office roles, because they invite teachers and may only give rights they hold), messages.view_all (principal, vice principal: read every conversation), messages.manage (principal: office hours, parent ↔ teacher switch). Parent ↔ teacher starts OFF; office hours start Mon–Fri 08:00–16:00.
+- Leadership reads every conversation but writes only where they are a side (the office inbox). When the school turns parent ↔ teacher off, those conversations stay readable but closed.
+- A message alert says who wrote and the subject only (not the text), so emails/SMS carry less private detail. Text up to 2,000 letters; a subject up to 120.
+- Students cannot use messages (no student chat, brief).

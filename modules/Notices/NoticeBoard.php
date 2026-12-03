@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Academic\Models\Section;
-use Modules\Academic\Models\TeacherAssignment;
+use Modules\Academic\Teaching;
 use Modules\Notices\Models\Notice;
 use Modules\Notices\Models\NoticeGroup;
 use Modules\Notices\Models\NoticeRecipient;
@@ -46,6 +46,7 @@ final class NoticeBoard
         private readonly Notifier $notifier,
         private readonly PrivateFiles $files,
         private readonly ActivityLog $activity,
+        private readonly Teaching $teaching,
     ) {}
 
     public function sendsToAll(User $user): bool
@@ -60,16 +61,7 @@ final class NoticeBoard
      */
     public function ownSections(User $user): array
     {
-        $membership = $this->access->membership($user);
-
-        if ($membership === null) {
-            return [];
-        }
-
-        return array_values(array_unique(array_map(intval(...), [
-            ...Section::query()->where('class_teacher_id', $membership->id)->pluck('id')->all(),
-            ...TeacherAssignment::query()->where('membership_id', $membership->id)->pluck('section_id')->all(),
-        ])));
+        return $this->teaching->sectionsOf($this->access->membership($user)?->id);
     }
 
     /**

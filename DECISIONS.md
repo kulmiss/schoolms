@@ -133,3 +133,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D127 | 2026-12-03 | Notice groups are named lists the office makes (students and/or staff, e.g. "Football team"); a notice to a group reaches those staff and the parents (and students) of those students (Q56: A) | Owner's answer | Kulmiss |
 | D128 | 2026-12-03 | Notices need no approval; they go out at once; the principal sees every notice (Q57: A) | Owner's answer | Kulmiss |
 | D129 | 2026-12-03 | A notice may have one optional private file (PDF or image, up to 5 MB); only its recipients and senders can open it (Q58: A) | Owner's answer | Kulmiss |
+| D130 | 2026-12-03 | Messages: "the office" is one shared inbox. People with the new right messages.office (principal, vice principal, registrar by default) see it and any of them answers; replies show the staff member's name (Q59: A) | Owner's answer | Kulmiss |
+| D131 | 2026-12-03 | Messages outside office hours: parents can write any time and see "We answer during office hours"; staff alerts wait until the hours start (Q60: A) | Owner's answer | Kulmiss |
+| D132 | 2026-12-03 | Both parents and staff may start a conversation (teachers only with parents of students they teach, D120) (Q61: A) | Owner's answer | Kulmiss |
+| D133 | 2026-12-03 | Messages are text only in Phase 6 (no files) (Q62: A) | Owner's answer | Kulmiss |

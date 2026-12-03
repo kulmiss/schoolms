@@ -1,0 +1,64 @@
+{
+  "messages": {
+    "menu": "Messages",
+    "title": "Messages",
+    "description": "Conversations between parents and the school.",
+    "new": "New message",
+    "tabs": {
+      "mine": "My conversations",
+      "all": "All conversations",
+      "settings": "Settings"
+    },
+    "seen": "Messages may be seen by school leadership.",
+    "hoursClosed": "The office answers {{days}}, {{from}}–{{to}}. You can write now; we answer when the office opens.",
+    "days": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "none": "No conversations yet.",
+    "unread": "New",
+    "newer": "Newer",
+    "older": "Older",
+    "between": "{{parent}} ↔ {{school}}",
+    "office": "The office",
+    "gone": "This conversation cannot be found.",
+    "thread": "Messages",
+    "reply": "Your answer",
+    "send": "Send",
+    "readOnly": "You can read this conversation, but not write in it.",
+    "notify": {
+      "toParent": "Messages from the school",
+      "toStaff": "Messages from parents"
+    },
+    "start": {
+      "to": "Write to",
+      "teacherOf": "{{name}} (teacher of {{children}})",
+      "teachersOff": "The school has not turned on messages to teachers.",
+      "parent": "Parent",
+      "parentSearch": "Type 2 letters of the name",
+      "noParent": "No parent with an account found.",
+      "parentOf": "{{name}} (parent of {{children}})",
+      "chosen": "To: {{name}}",
+      "child": "About (optional)",
+      "noChild": "No child in particular",
+      "subject": "Subject",
+      "body": "Message",
+      "needTo": "Choose who to write to.",
+      "needText": "Write a subject and a message."
+    },
+    "settings": {
+      "teachers": "Parents and teachers may write to each other (teachers: only parents of their students)",
+      "hours": "Office hours",
+      "from": "From",
+      "to": "To",
+      "hoursHelp": "Staff are told about parent messages during these hours. No days ticked = always.",
+      "save": "Save",
+      "saved": "Saved."
+    }
+  }
+}

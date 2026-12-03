@@ -41,6 +41,8 @@ import { Route as AuthenticatedFinanceIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedIdCardsIndexRouteImport } from './routes/_authenticated/id-cards/index'
 import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
+import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authenticated/messages/$id'
 import { Route as AuthenticatedNoticesIndexRouteImport } from './routes/_authenticated/notices/index'
 import { Route as AuthenticatedNoticesIdRouteImport } from './routes/_authenticated/notices/$id'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
@@ -235,6 +237,17 @@ const AuthenticatedMembersIndexRoute =
     path: '/members/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMessagesIdRoute = AuthenticatedMessagesIdRouteImport.update({
+  id: '/messages/$id',
+  path: '/messages/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNoticesIndexRoute =
   AuthenticatedNoticesIndexRouteImport.update({
     id: '/notices/',
@@ -384,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AdminSecurityRoute
   '/admin/': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
+  '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -408,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/import/': typeof AuthenticatedImportIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/notices/': typeof AuthenticatedNoticesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -438,6 +453,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
+  '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -462,6 +478,7 @@ export interface FileRoutesByTo {
   '/id-cards': typeof AuthenticatedIdCardsIndexRoute
   '/import': typeof AuthenticatedImportIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
+  '/messages': typeof AuthenticatedMessagesIndexRoute
   '/notices': typeof AuthenticatedNoticesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
@@ -496,6 +513,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/(auth)/invite/$token': typeof authInviteTokenRoute
+  '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/notices/$id': typeof AuthenticatedNoticesIdRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -520,6 +538,7 @@ export interface FileRoutesById {
   '/_authenticated/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/notices/': typeof AuthenticatedNoticesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -554,6 +573,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/'
     | '/invite/$token'
+    | '/messages/$id'
     | '/notices/$id'
     | '/settings/account'
     | '/settings/appearance'
@@ -578,6 +598,7 @@ export interface FileRouteTypes {
     | '/id-cards/'
     | '/import/'
     | '/members/'
+    | '/messages/'
     | '/notices/'
     | '/notifications/'
     | '/recycle-bin/'
@@ -608,6 +629,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/invite/$token'
+    | '/messages/$id'
     | '/notices/$id'
     | '/settings/account'
     | '/settings/appearance'
@@ -632,6 +654,7 @@ export interface FileRouteTypes {
     | '/id-cards'
     | '/import'
     | '/members'
+    | '/messages'
     | '/notices'
     | '/notifications'
     | '/recycle-bin'
@@ -665,6 +688,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/admin/'
     | '/(auth)/invite/$token'
+    | '/_authenticated/messages/$id'
     | '/_authenticated/notices/$id'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -689,6 +713,7 @@ export interface FileRouteTypes {
     | '/_authenticated/id-cards/'
     | '/_authenticated/import/'
     | '/_authenticated/members/'
+    | '/_authenticated/messages/'
     | '/_authenticated/notices/'
     | '/_authenticated/notifications/'
     | '/_authenticated/recycle-bin/'
@@ -943,6 +968,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMembersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messages/$id': {
+      id: '/_authenticated/messages/$id'
+      path: '/messages/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof AuthenticatedMessagesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notices/': {
       id: '/_authenticated/notices/'
       path: '/notices'
@@ -1141,6 +1180,7 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedNoticesIdRoute: typeof AuthenticatedNoticesIdRoute
   AuthenticatedStaffIdRoute: typeof AuthenticatedStaffIdRoute
   AuthenticatedStudentsIdRoute: typeof AuthenticatedStudentsIdRoute
@@ -1156,6 +1196,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIdCardsIndexRoute: typeof AuthenticatedIdCardsIndexRoute
   AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedNoticesIndexRoute: typeof AuthenticatedNoticesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
@@ -1171,6 +1212,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedNoticesIdRoute: AuthenticatedNoticesIdRoute,
   AuthenticatedStaffIdRoute: AuthenticatedStaffIdRoute,
   AuthenticatedStudentsIdRoute: AuthenticatedStudentsIdRoute,
@@ -1186,6 +1228,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIdCardsIndexRoute: AuthenticatedIdCardsIndexRoute,
   AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedNoticesIndexRoute: AuthenticatedNoticesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
