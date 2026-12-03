@@ -152,3 +152,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D146 | 2026-12-03 | Parents are told about a behaviour record only when the school turns it on (off at first); the writer can untick "tell parents" for one record (Q75: A) | Owner's answer | Kulmiss |
 | D147 | 2026-12-03 | Parents and students see only records marked "shared with family"; the staff-only note is never shown to them (Q76: A) | Owner's answer | Kulmiss |
 | D148 | 2026-12-03 | Behaviour categories: a ready list to start; the school adds, renames or hides them; each is an incident or a merit (Q77: A) | Owner's answer | Kulmiss |
+| D149 | 2026-12-03 | Surveys for parents are made and sent by the office (principal, vice principal, registrar) to the whole school, classes or sections (Q78: A) | Owner's answer | Kulmiss |
+| D150 | 2026-12-03 | Each survey is either anonymous or "with names"; for an anonymous survey staff see only totals and texts, never who answered what (Q79: A) | Owner's answer | Kulmiss |
+| D151 | 2026-12-03 | One answer per parent account, however many children (Q80: A) | Owner's answer | Kulmiss |
+| D152 | 2026-12-03 | Survey questions: one choice, several choices, rating 1–5, free text (Q81: A) | Owner's answer | Kulmiss |

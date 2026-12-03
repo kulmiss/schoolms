@@ -1,0 +1,20 @@
+{
+    "permissions.surveys_manage": "Make surveys for parents, send them and see the answers",
+    "recycle.types.survey": "Surveys",
+    "surveys.notify.title": "New survey: :title",
+    "surveys.notify.body": "Please answer by :date.",
+    "A survey cannot be changed after it is sent.": "A survey cannot be changed after it is sent.",
+    "This survey was already sent.": "This survey was already sent.",
+    "No parents would get this survey. Choose other classes.": "No parents would get this survey. Choose other classes.",
+    "This survey is closed.": "This survey is closed.",
+    "You have already answered this survey.": "You have already answered this survey.",
+    "Choose who gets the survey.": "Choose who gets the survey.",
+    "Add 1 to 30 questions.": "Add 1 to 30 questions.",
+    "Question :n: choose its kind.": "Question :n: choose its kind.",
+    "Question :n: write the question (up to 500 letters).": "Question :n: write the question (up to 500 letters).",
+    "Question :n: write 2 to 10 different choices.": "Question :n: write 2 to 10 different choices.",
+    "Check your answer to “:q”.": "Check your answer to “:q”.",
+    "Please answer “:q”.": "Please answer “:q”.",
+    "The last day must be from today to 90 days ahead.": "The last day must be from today to 90 days ahead.",
+    "Write a title.": "Write a title."
+}

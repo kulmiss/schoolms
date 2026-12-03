@@ -1,0 +1,82 @@
+{
+  "surveys": {
+    "menu": "Surveys",
+    "title": "Surveys",
+    "description": "Ask parents. Each family answers once.",
+    "new": "New survey",
+    "none": "No surveys yet.",
+    "more": "Show more",
+    "draft": "Not sent",
+    "open": "Open",
+    "closed": "Closed",
+    "anonymous": "Anonymous",
+    "withNames": "With names",
+    "to": "To: {{list}}",
+    "lastDay": "Last day: {{date}}",
+    "answeredCount": "{{answered}} of {{total}} answered",
+    "edit": "Change",
+    "send": "Send",
+    "sendTitle": "Send this survey?",
+    "sendDesc": "Parents are told now. After sending, the survey cannot be changed.",
+    "sent_one": "Sent to {{count}} parent.",
+    "sent_other": "Sent to {{count}} parents.",
+    "results": "Answers",
+    "remove": "Delete",
+    "removeTitle": "Delete this survey?",
+    "removeDesc": "It goes to the recycle bin with its answers.",
+    "kinds": {
+      "one": "One choice",
+      "many": "Several choices",
+      "rating": "Rating 1–5",
+      "text": "Free text"
+    },
+    "form": {
+      "title": "Title",
+      "intro": "A few words for parents (optional)",
+      "anonymous": "Anonymous: staff see only totals, not who answered what",
+      "lastDay": "Last day to answer",
+      "who": "Who gets it (parents of these students)",
+      "whole": "Whole school",
+      "questions": "Questions",
+      "question": "Question {{n}}",
+      "kind": "Kind of question {{n}}",
+      "text": "Text of question {{n}}",
+      "choices": "Choices of question {{n}} (one per line)",
+      "required": "Must be answered",
+      "remove": "Take out question {{n}}",
+      "add": "Add a question",
+      "save": "Save",
+      "cancel": "Cancel",
+      "needTitle": "Write a title.",
+      "needTarget": "Choose who gets the survey.",
+      "needDay": "Choose the last day.",
+      "saved": "Survey saved. Send it when it is ready."
+    },
+    "totals": {
+      "average": "Average {{value}} of 5",
+      "none": "No answers yet.",
+      "count": "{{count}}",
+      "names": "Answers with names"
+    },
+    "parent": {
+      "page": "Surveys",
+      "empty": "No surveys for you.",
+      "answer": "Answer",
+      "done": "Answered — thank you",
+      "closedNote": "Closed",
+      "anonymousNote": "This survey is anonymous: the school sees only totals.",
+      "namedNote": "The school will see your name with your answers.",
+      "send": "Send my answers",
+      "thanks": "Thank you! Your answers were sent.",
+      "required": "* must be answered",
+      "rate": "{{n}} of 5"
+    },
+    "notify": {
+      "kind": "Surveys"
+    },
+    "portal": {
+      "title": "Surveys",
+      "waiting": "Waiting for your answer"
+    }
+  }
+}

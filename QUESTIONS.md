@@ -76,3 +76,6 @@ None.
 - Behaviour: a record that tells parents is always shared with the family too (a parent should be able to open what they were told about).
 - Behaviour: the ready category list is made for a school the first time its categories are needed; hidden categories stay on old records.
 - Behaviour: the day it happened is from one year back to today (not in the future).
+- Surveys: a survey can be changed only before it is sent. Once sent, the list of parents is fixed (parents who join later are not added).
+- Surveys: open until the end of a "last day" the school picks (school time), from today up to 90 days ahead.
+- Anonymous surveys: the answer is stored without the parent and without a time; the "who answered" list keeps only yes/no, and texts are shown in A–Z order, so the order cannot point to a person.
