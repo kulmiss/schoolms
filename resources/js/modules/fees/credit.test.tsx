@@ -324,8 +324,23 @@ describe('extra money, credit and the fee lock', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('turns the fee lock on and shows when results are held', async () => {
-    const calls = server(['fees.view', 'fees.manage'], false, { locked: true })
+  it('shows the fee lock to others without letting them change it', async () => {
+    server(['fees.view', 'fees.manage'])
+    renderApp('/fees')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Fee setup' }))
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Hold results when fees are overdue',
+      })
+    ).toBeDisabled()
+    expect(screen.getByLabelText('Overdue amount allowed')).toBeDisabled()
+    expect(
+      screen.queryByRole('button', { name: 'Save fee lock' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('lets the owner turn the fee lock on and shows when results are held', async () => {
+    const calls = server(['fees.view'], true, { locked: true })
     renderApp('/fees')
     await userEvent.click(await screen.findByRole('tab', { name: 'Fee setup' }))
     await userEvent.click(

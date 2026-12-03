@@ -228,6 +228,30 @@ final class CreditsTest extends TestCase
         $this->assertFalse($locked());
     }
 
+    public function test_only_the_owner_turns_the_fee_lock_on_or_off(): void
+    {
+        // Hiding results is a big decision: not the principal, not the accountant (owner's answer, D109).
+        foreach ([DefaultRoles::PRINCIPAL, DefaultRoles::ACCOUNTANT] as $role) {
+            $this->switchTo($this->withRole($this->school, $role))->fromApp();
+            $this->getJson('/api/v1/fees/lock')->assertOk();
+            $this->putJson('/api/v1/fees/lock', ['on' => true, 'minimum' => '0'])->assertForbidden();
+        }
+
+        // Even a role given the right is refused: the owner is checked inside too.
+        $this->inSchool($this->school, function (): void {
+            $role = Role::query()->where('key', DefaultRoles::PRINCIPAL)->firstOrFail();
+            $role->update(['permissions' => [...$role->permissions, 'fees.lock']]);
+        });
+        app(Access::class)->flush();
+        $this->switchTo($this->withRole($this->school, DefaultRoles::PRINCIPAL))->fromApp();
+        $this->putJson('/api/v1/fees/lock', ['on' => true, 'minimum' => '0'])->assertForbidden()
+            ->assertJsonPath('message', 'Only the owner turns the fee lock on or off.');
+
+        $this->switchTo($this->owner)->fromApp();
+        $this->getJson('/api/v1/fees/lock')->assertExactJson(['on' => false, 'minimum' => '0.00']);
+        $this->putJson('/api/v1/fees/lock', ['on' => true, 'minimum' => '0'])->assertOk();
+    }
+
     public function test_only_the_owner_imports_old_balances_and_never_twice(): void
     {
         $number = fn (string $name): string => (string) $this->book($name)['student']['number'];

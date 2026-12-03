@@ -54,6 +54,10 @@
         {
             "key": "fees.opening_balances",
             "label": "permissions.fees_opening_balances"
+        },
+        {
+            "key": "fees.lock",
+            "label": "permissions.fees_lock"
         }
     ],
     "role_defaults": {

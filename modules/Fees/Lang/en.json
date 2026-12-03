@@ -14,5 +14,6 @@
     "imports.columns.due_on": "Due on",
     "imports.help.owed": "What the student still owes from before. Leave empty when the school owes the student.",
     "imports.help.credit": "Money the school owes the student (paid in advance). Fill owed or credit, not both.",
-    "imports.help.due_on": "Only for what is owed: a day inside the current school year (YYYY-MM-DD or the school's date format). Empty = today."
+    "imports.help.due_on": "Only for what is owed: a day inside the current school year (YYYY-MM-DD or the school's date format). Empty = today.",
+    "permissions.fees_lock": "Turn the fee lock on or off (owner only)"
 }

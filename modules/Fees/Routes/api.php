@@ -25,6 +25,8 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::post('/payments/{payment}/advance/refuse', [CreditController::class, 'refuseAdvance'])->name('advance.refuse');
         Route::post('/refunds/{refund}/decide', [CreditController::class, 'decideRefund'])->name('refunds.decide');
     });
+    // The fee lock hides results: the owner decides (D109). No role has this right by default; the owner is checked inside too.
+    Route::put('/lock', [CreditController::class, 'saveLock'])->middleware('can:fees.lock')->name('lock.save');
     Route::post('/refunds/{refund}/paid', [CreditController::class, 'paidOut'])->middleware('can:fees.collect')->name('refunds.paid');
 
     Route::post('/students/{student}/payments', [PaymentController::class, 'store'])->middleware(['can:fees.collect', 'throttle:60,1'])->name('payments.store');
@@ -40,7 +42,6 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::patch('/charges/{charge}', [FeeController::class, 'moveCharge'])->name('charges.move');
         Route::post('/charges/{charge}/cancel', [FeeController::class, 'cancelCharge'])->name('charges.cancel');
         Route::post('/students/{student}/refunds', [CreditController::class, 'requestRefund'])->name('refunds.store');
-        Route::put('/lock', [CreditController::class, 'saveLock'])->name('lock.save');
     });
 
     // Discounts, scholarships, sibling rule, late fees: Basic and Pro plans (feature "fees.discounts").

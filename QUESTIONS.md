@@ -32,6 +32,6 @@ None.
 - Certificates (Phase 4 step 6) are their own module ("certificates", all plans, can be switched off). Numbers: CERT-YYYY-NNNN and LET-YYYY-NNNN, counted per school and per calendar year of the issue date (gap-free counter). The text is stored exactly as printed; a template change never changes a paper already given. Papers are never deleted, only withdrawn with a reason.
 - Placeholders are a fixed list (e.g. {student_name}, {section}, {his_her}); an unknown one is refused when the template is saved. Every value is escaped on the paper.
 - PDF maker (core): custom sizes (the CR80 card) are given tall-first because mPDF turns wide-first sizes the wrong way round; tested in tests/Unit/Pdf. A new `sheets()` puts card pages on A4/Letter to cut out (FPDI, already inside mPDF).
-- Fee lock rule is saved by anyone with `fees.manage` (principal, accountant, owner), like the late fee rule; logged as "Changed the fee lock".
+- Fee lock rule: owner only (D109); logged as "Changed the fee lock".
 - The "Waiting" tab shows extra money and refunds of the students the person may see; only the owner gets the decision buttons, people with `fees.collect` get "Mark as given back".
 - Lock order for money steps is always: student row first, then charges (no two steps wait on each other).

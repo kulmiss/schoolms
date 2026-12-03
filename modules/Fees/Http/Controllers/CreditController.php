@@ -114,6 +114,8 @@ final class CreditController extends Controller
 
     public function saveLock(Request $request): JsonResponse
     {
+        // Hiding results is a big decision: the right alone is not enough (D109).
+        $this->access->isOwner($this->currentUser($request)) || abort(403, __('Only the owner turns the fee lock on or off.'));
         $data = $request->validate(['on' => ['required', 'boolean'], 'minimum' => ['required', 'string', 'max:20']]);
         // 0 is allowed here: any overdue amount then holds the results.
         $minor = Money::parse((string) $data['minimum'], $this->school()->currency)

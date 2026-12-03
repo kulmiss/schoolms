@@ -553,10 +553,10 @@ export function WaitingTab({ currency }: { currency: string }) {
   )
 }
 
-/** The fee lock (D97): off at first; on = results are held while more than the minimum is overdue. */
+/** The fee lock (D97): off at first; on = results are held while more than the minimum is overdue. Owner only (D109). */
 export function LockCard({ currency }: { currency: string }) {
   const { t } = useTranslation()
-  const can = useCan()
+  const me = useMe()
   const client = useQueryClient()
   const lock = useQuery({ queryKey: ['fees', 'lock'], queryFn: feesApi.lock })
   if (!lock.data) return null
@@ -566,7 +566,8 @@ export function LockCard({ currency }: { currency: string }) {
       key={`${lock.data.on}-${lock.data.minimum}`}
       rule={lock.data}
       currency={currency}
-      editable={can('fees.manage')}
+      // Hiding results is the owner's decision (D109).
+      editable={me?.access?.is_owner === true}
       onSaved={(next) => {
         client.setQueryData(['fees', 'lock'], next)
         void client.invalidateQueries({ queryKey: ['fees', 'account'] })
