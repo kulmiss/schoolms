@@ -164,7 +164,11 @@ function TemplateDialog({
     const start = area?.selectionStart ?? body.length
     const end = area?.selectionEnd ?? body.length
     setBody(body.slice(0, start) + token + body.slice(end))
+    // Back to the text after the new value is drawn, unless the person already moved on.
+    const clicked = document.activeElement
     requestAnimationFrame(() => {
+      const now = document.activeElement
+      if (now !== clicked && now !== document.body) return
       area?.focus()
       area?.setSelectionRange(start + token.length, start + token.length)
     })
