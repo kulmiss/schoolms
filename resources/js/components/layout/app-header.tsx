@@ -11,7 +11,10 @@ export function AppHeader({ fixed = true }: { fixed?: boolean }) {
     <Header fixed={fixed}>
       <Search className='me-auto' />
       <NotificationBell />
-      <ThemeSwitch />
+      {/* Phones: no room for both; the theme is also in the settings drawer. */}
+      <div className='hidden sm:block'>
+        <ThemeSwitch />
+      </div>
       <ConfigDrawer />
       <ProfileDropdown />
     </Header>
