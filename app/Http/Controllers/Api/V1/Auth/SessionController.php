@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Auth\LoginIdentifier;
 use App\Auth\LoginRecorder;
 use App\Auth\MePayload;
+use App\Auth\PinLockAlert;
 use App\Auth\TwoFactor;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetSchoolContext;
@@ -43,6 +44,7 @@ final class SessionController extends Controller
         private readonly LoginRecorder $recorder,
         private readonly TwoFactor $twoFactor,
         private readonly CurrentSchool $context,
+        private readonly PinLockAlert $pinLockAlert,
     ) {}
 
     public static function pinThrottleKey(string $username): string
@@ -92,6 +94,11 @@ final class SessionController extends Controller
             RateLimiter::hit($key, self::PIN_LOCK_SECONDS);
             $locked = RateLimiter::tooManyAttempts($key, self::PIN_ATTEMPTS);
             $this->recorder->record($request, $user, 'pin', $locked ? 'locked' : 'failed');
+
+            if ($locked && $user !== null) {
+                // Telling the school must never break signing in.
+                rescue(fn () => $this->pinLockAlert->send($user));
+            }
 
             throw ValidationException::withMessages(['username' => __('auth.failed')]);
         }

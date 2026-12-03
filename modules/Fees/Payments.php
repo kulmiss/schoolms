@@ -37,6 +37,7 @@ final class Payments
         private readonly DiscountEngine $discounts,
         private readonly Credits $credits,
         private readonly Closings $closings,
+        private readonly FeeNotices $notices,
     ) {}
 
     /**
@@ -49,7 +50,7 @@ final class Payments
         $school = $this->school();
         $this->check($school, $amount, $method, $reference, $paidOn);
 
-        return DB::transaction(function () use ($school, $student, $amount, $method, $reference, $paidOn, $note, $split, $by, $extra): Payment {
+        $payment = DB::transaction(function () use ($school, $student, $amount, $method, $reference, $paidOn, $note, $split, $by, $extra): Payment {
             // Locked: two cashiers at once cannot pay the same charge twice (student first, like every money step).
             $this->credits->lockStudent($student->id);
             // A day the cashier closed takes no more money (D111).
@@ -76,6 +77,11 @@ final class Payments
 
             return $payment;
         }, Sequences::RETRIES);
+
+        // The parents get the receipt. Telling them must never undo or block a saved payment.
+        rescue(fn (): int => $this->notices->receipt($school, $student, $payment));
+
+        return $payment;
     }
 
     /** Voids a receipt: the money goes back off the charges it paid. The receipt stays, marked void. */

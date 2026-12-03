@@ -97,5 +97,8 @@
     "imports.help.staff_phone": "With + and the country code. The sign-in code is shown after the import.",
     "imports.help.role": "teacher, accountant, registrar, vice principal or principal.",
     "permissions.timetable_view": "See timetables",
-    "permissions.timetable_manage": "Change timetables and substitutions"
+    "permissions.timetable_manage": "Change timetables and substitutions",
+    "permissions.members_security_alerts": "Hear about sign-in problems (a locked PIN)",
+    "security.pin_locked_title": "PIN locked: :name",
+    "security.pin_locked_body": ":name (:username) typed a wrong PIN 5 times. Sign-in is blocked for 15 minutes. Staff can unlock it in People."
 }

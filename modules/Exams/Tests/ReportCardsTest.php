@@ -107,7 +107,7 @@ final class ReportCardsTest extends TestCase
             $this->assertSame('Works hard.', $card->snapshot['teacher_comment'] ?? null);
             $this->assertSame('Keep going.', $card->snapshot['principal_comment'] ?? null);
             $this->assertNotNull($card->published_at);
-            $this->assertNull($card->parents_told_at, 'parents are told in Phase 6');
+            $this->assertNull($card->parents_told_at, 'No parent with an account to tell.');
             $this->assertSame(['report_cards.prepared', 'report_cards.approved', 'report_cards.reopened', 'report_cards.approved', 'report_cards.published'],
                 ActivityEntry::query()->where('action', 'like', 'report_cards.%')->orderBy('id')->pluck('action')->all());
         });

@@ -51,3 +51,8 @@ None.
 - Sending is off on test servers (`SCHOOLMS_NOTIFICATIONS_FAKE=true` by default) and always off on the demo school; skipped items are marked "Not sent" and credits are given back.
 - Email: at most `SCHOOLMS_EMAIL_PER_HOUR` per school per hour (default 100), the rest wait; failed items are tried 3 times; a stuck item is retried after 30 minutes.
 - SMS credits: one part = 1 credit (160 letters, or 70 with non-Latin letters; longer texts are split into 153/67), one WhatsApp message = 1 credit.
+- Default channels (a person can change them): absent = app + push + email + SMS; late, receipts, results, report cards = app + push + email; fee reminders = app + push + email + SMS; PIN locked = app + push + email. SMS only goes out when the school turns SMS on and has credits (or its own account).
+- A fee reminder covers only the fees due a reminder that day (same as the Phase 5 "due a reminder today" list), with the earliest due day in the text.
+- Parents are found through guardians who have an account; students and guardians in the recycle bin are left out. Brothers and sisters: each child is its own notification.
+- Parents of students whose results are held by the fee lock are still told results are ready (they see "held" when they open them).
+- A wrong PIN lock for an unknown username tells nobody (there is no school to tell).

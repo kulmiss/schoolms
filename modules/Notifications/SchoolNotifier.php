@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Notifications;
 
 use App\Models\Membership;
+use App\Models\School;
 use App\Models\User;
 use App\Notify\Channel;
 use App\Notify\Message;
@@ -38,17 +39,22 @@ final class SchoolNotifier implements Notifier
         $members = Membership::query()->where('status', Membership::STATUS_ACTIVE)->whereIn('user_id', array_values(array_unique($userIds)))
             ->pluck('user_id')->map(fn ($id): int => (int) $id)->unique()->values()->all();
 
-        if ($members === []) {
+        if ($members === [] || ! $this->preferences->isOn($kind)) {
             return 0;
         }
 
         $count = 0;
 
+        $schoolLocale = (string) (School::query()->whereKey($school)->value('locale') ?? config('app.locale'));
+        /** @var array<string, array{title: string, body: string}> $texts */
+        $texts = [];
+
         foreach (array_chunk($members, self::CHUNK) as $chunk) {
             $channels = $this->preferences->channelsFor($kind, $chunk);
             $reach = $this->reach($chunk);
+            $locales = User::query()->whereIn('id', $chunk)->pluck('locale', 'id');
 
-            DB::transaction(function () use ($chunk, $channels, $reach, $kind, $message, $school, &$count): void {
+            DB::transaction(function () use ($chunk, $channels, $reach, $kind, $message, $school, $locales, $schoolLocale, &$texts, &$count): void {
                 $now = now()->format('Y-m-d H:i:s');
                 $rows = [];
                 $ulids = [];
@@ -56,8 +62,11 @@ final class SchoolNotifier implements Notifier
                 foreach ($chunk as $userId) {
                     $ulid = strtolower((string) Str::ulid());
                     $ulids[$ulid] = $userId;
-                    $rows[] = ['school_id' => $school, 'ulid' => $ulid, 'user_id' => $userId, 'type' => $kind->key, 'title' => $message->title,
-                        'body' => $message->body, 'url' => $message->url, 'created_at' => $now, 'updated_at' => $now];
+                    // Each person reads it in their own language (else the school's).
+                    $locale = (string) ($locales[$userId] ?? $schoolLocale);
+                    $text = $texts[$locale] ??= $message->render($locale);
+                    $rows[] = ['school_id' => $school, 'ulid' => $ulid, 'user_id' => $userId, 'type' => $kind->key, 'title' => $text['title'],
+                        'body' => $text['body'], 'url' => $message->url, 'created_at' => $now, 'updated_at' => $now];
                 }
 
                 DB::table('user_notifications')->insert($rows);

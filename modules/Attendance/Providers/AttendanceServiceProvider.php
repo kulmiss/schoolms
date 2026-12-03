@@ -5,11 +5,35 @@ declare(strict_types=1);
 namespace Modules\Attendance\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Notify\Channel;
+use App\Notify\NotificationType;
+use App\Notify\NotificationTypes;
+use Illuminate\Console\Scheduling\Schedule;
+use Modules\Attendance\Console\SendAttendanceAlerts;
 
 final class AttendanceServiceProvider extends ModuleServiceProvider
 {
     protected function moduleKey(): string
     {
         return 'attendance';
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // Parents hear when their child is absent (SMS too, when the school turns SMS on) or late (D73).
+        $types = $this->app->make(NotificationTypes::class);
+        $types->register(new NotificationType('attendance.absent', 'attendance.notify.absent', 'parent',
+            [Channel::APP, Channel::PUSH, Channel::EMAIL, Channel::SMS]));
+        $types->register(new NotificationType('attendance.late', 'attendance.notify.late', 'parent', [Channel::APP, Channel::PUSH]));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SendAttendanceAlerts::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('attendance:send-alerts')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+        });
     }
 }

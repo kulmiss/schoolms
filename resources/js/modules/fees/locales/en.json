@@ -325,6 +325,10 @@
       "charged": "Charged",
       "collected": "Collected",
       "rate": "Collected %"
+    },
+    "notify": {
+      "receipt": "Payment received for my child",
+      "reminder": "Fee reminders"
     }
   },
   "activity": {

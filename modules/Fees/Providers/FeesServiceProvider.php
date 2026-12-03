@@ -9,12 +9,17 @@ use App\Finance\IncomeSources;
 use App\Imports\ImportRegistry;
 use App\Modules\ModuleServiceProvider;
 use App\Money\MoneyInUse;
+use App\Notify\Channel;
+use App\Notify\NotificationType;
+use App\Notify\NotificationTypes;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Fees\Charges;
 use Modules\Fees\Console\AddLateFees;
+use Modules\Fees\Console\SendFeeReminders;
 use Modules\Fees\DiscountEngine;
+use Modules\Fees\FeeNotices;
 use Modules\Fees\FeesFeeLock;
 use Modules\Fees\FeesIncome;
 use Modules\Fees\FeesMoneyInUse;
@@ -44,10 +49,18 @@ final class FeesServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'fees');
-        $this->commands([AddLateFees::class]);
+        $this->commands([AddLateFees::class, SendFeeReminders::class]);
+        // Parents hear about receipts and fee reminders (D96, D113).
+        $types = $this->app->make(NotificationTypes::class);
+        $types->register(new NotificationType(FeeNotices::RECEIPT, 'fees.notify.receipt', 'parent', [Channel::APP, Channel::PUSH, Channel::EMAIL],
+            feature: 'fees'));
+        $types->register(new NotificationType(FeeNotices::REMINDER, 'fees.notify.reminder', 'parent',
+            [Channel::APP, Channel::PUSH, Channel::EMAIL, Channel::SMS], feature: 'fees'));
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // Hourly: every school passes midnight in its own time zone.
             $schedule->command('fees:late-fees')->hourly()->withoutOverlapping()->onOneServer();
+            // Hourly too: each school gets its reminders once, in its own morning.
+            $schedule->command('fees:send-reminders')->hourly()->withoutOverlapping()->onOneServer();
         });
 
         $this->app->make(RecycleBin::class)

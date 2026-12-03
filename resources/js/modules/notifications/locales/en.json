@@ -73,6 +73,9 @@
         "used": "Used",
         "returned": "Given back"
       }
+    },
+    "types": {
+      "pin_locked": "A student PIN is locked"
     }
   },
   "activity": {

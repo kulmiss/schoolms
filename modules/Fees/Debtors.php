@@ -76,10 +76,11 @@ final class Debtors
     /**
      * Fees due a reminder on that day, per student (D113). A fee is due one when the day is one of
      * the school's reminder days before or after its due day and something is still owed on it.
+     * No person = every student (the automatic sending); else the students that person may see.
      *
      * @return list<array{student: Student, place: string, total: int, items: list<array{charge: StudentCharge, balance: int, offset: int}>}>
      */
-    public function reminders(User $user, string $day): array
+    public function reminders(?User $user, string $day): array
     {
         $offsets = $this->schedule();
 
@@ -178,10 +179,10 @@ final class Debtors
      * @param  array{class?: int|null, section?: int|null}  $filters
      * @return Builder<Student>
      */
-    private function visible(User $user, array $filters = []): Builder
+    private function visible(?User $user, array $filters = []): Builder
     {
         // Students in the recycle bin are left out, like everywhere else.
-        $query = $this->scope->apply(Student::query(), $user)->select('students.id');
+        $query = ($user === null ? Student::query() : $this->scope->apply(Student::query(), $user))->select('students.id');
         $class = $filters['class'] ?? null;
         $section = $filters['section'] ?? null;
 

@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Modules\Exams\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Notify\Channel;
+use App\Notify\NotificationType;
+use App\Notify\NotificationTypes;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use Modules\Exams\ExamNotices;
 use Modules\Exams\Models\Exam;
 
 /** Loads the Exams module: migrations, texts and routes (see docs/modules.md). */
@@ -24,5 +28,12 @@ final class ExamsServiceProvider extends ModuleServiceProvider
 
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'exam', model: Exam::class, label: 'recycle.types.exam', managePermission: 'exams.manage'));
+
+        // Parents hear when results and report cards of their children are published.
+        $types = $this->app->make(NotificationTypes::class);
+        $types->register(new NotificationType(ExamNotices::RESULTS, 'exams.notify.results', 'parent', [Channel::APP, Channel::PUSH, Channel::EMAIL],
+            feature: 'exams'));
+        $types->register(new NotificationType(ExamNotices::REPORT_CARD, 'exams.notify.report_card', 'parent', [Channel::APP, Channel::PUSH, Channel::EMAIL],
+            feature: 'exams'));
     }
 }

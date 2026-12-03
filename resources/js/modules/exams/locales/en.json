@@ -290,6 +290,10 @@
       "preparingOf": "{{done}} of {{total}} students done.",
       "preparingCount": "{{done}} students done.",
       "tryAgain": "Try again"
+    },
+    "notify": {
+      "results": "Results are ready",
+      "report_card": "Report card is ready"
     }
   },
   "recycle": {

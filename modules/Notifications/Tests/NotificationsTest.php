@@ -6,6 +6,8 @@ namespace Modules\Notifications\Tests;
 
 use App\Access\Access;
 use App\Access\DefaultRoles;
+use App\Features\Features;
+use App\Features\SwitchScope;
 use App\Models\Membership;
 use App\Models\Role;
 use App\Models\School;
@@ -21,6 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use InvalidArgumentException;
 use Minishlink\WebPush\MessageSentReport;
 use Minishlink\WebPush\WebPush;
 use Mockery;
@@ -109,8 +112,12 @@ final class NotificationsTest extends TestCase
         $this->switchTo($this->parent)->fromApp();
         $table = $this->getJson('/api/v1/notifications/preferences')->assertOk()->json();
         // A parent sees only the kinds for parents; the defaults are ticked.
-        $this->assertSame(['test.child'], array_column($table['data'], 'type'));
-        $this->assertSame(['app' => true, 'push' => false, 'email' => true, 'sms' => true, 'whatsapp' => false], $table['data'][0]['channels']);
+        $kinds = array_column($table['data'], 'type');
+        $this->assertContains('test.child', $kinds);
+        $this->assertNotContains('test.news', $kinds);
+        $this->assertNotContains('security.pin_locked', $kinds);
+        $child = collect($table['data'])->firstWhere('type', 'test.child');
+        $this->assertSame(['app' => true, 'push' => false, 'email' => true, 'sms' => true, 'whatsapp' => false], $child['channels']);
 
         $this->putJson('/api/v1/notifications/preferences', ['type' => 'test.child', 'channel' => 'email', 'enabled' => false])->assertOk();
         $this->putJson('/api/v1/notifications/preferences', ['type' => 'test.child', 'channel' => 'app', 'enabled' => false])->assertUnprocessable();
@@ -304,5 +311,50 @@ final class NotificationsTest extends TestCase
     {
         $this->assertSame([1, 1, 2, 1, 2, 1, 1, 2, 3], array_map(fn (string $t): int => Credits::smsParts($t), ['hi', str_repeat('a', 160), str_repeat('a', 161),
             str_repeat('^', 80), str_repeat('^', 81), 'ሰላም', str_repeat('ሰ', 70), str_repeat('ሰ', 71), str_repeat('a', 307)]));
+    }
+
+    public function test_each_person_reads_it_in_their_own_language(): void
+    {
+        app('translator')->addLines(['notify.title' => 'Hello :name', 'notify.body' => ':name was absent on :date.'], 'en', '*');
+        app('translator')->addLines(['notify.title' => 'Bonjour :name', 'notify.body' => ':name était absent le :date.'], 'fr', '*');
+        $this->parent->update(['locale' => 'fr']);
+        $this->owner->update(['locale' => null]);
+        $long = str_repeat('x', 200);
+
+        $count = $this->inSchool($this->school, fn (): int => app(Notifier::class)->send('test.child', [$this->owner->id, $this->parent->id],
+            Message::lang('notify.title', 'notify.body', ['name' => 'Amina', 'date' => '03/12/2026'], '/today')));
+        $this->inSchool($this->school, fn () => app(Notifier::class)->send('test.child', [$this->owner->id],
+            Message::lang('notify.title', 'notify.body', ['name' => $long, 'date' => 'x'])));
+
+        $this->assertSame(2, $count);
+        $texts = $this->inSchool($this->school, fn (): array => UserNotification::query()->orderBy('id')->get()
+            ->map(fn (UserNotification $n): array => [$n->user_id, $n->title, $n->body])->all());
+        // No language of their own: the school's (en).
+        $this->assertSame([$this->owner->id, 'Hello Amina', 'Amina was absent on 03/12/2026.'], $texts[0]);
+        $this->assertSame([$this->parent->id, 'Bonjour Amina', 'Amina était absent le 03/12/2026.'], $texts[1]);
+        // A long name never breaks sending: the title is cut to 120 characters.
+        $this->assertSame(120, mb_strlen($texts[2][1]));
+        $this->assertStringEndsWith('…', $texts[2][1]);
+    }
+
+    public function test_a_translated_message_needs_its_keys(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Message::lang('', 'notify.body');
+    }
+
+    public function test_kinds_of_a_switched_off_module_are_not_shown_or_sent(): void
+    {
+        app(NotificationTypes::class)->register(new NotificationType('test.gate', 'test.gate', 'parent', [Channel::APP], feature: 'fees'));
+        $this->switchTo($this->parent)->fromApp();
+        $kinds = fn (): array => array_column($this->getJson('/api/v1/notifications/preferences')->assertOk()->json('data'), 'type');
+        $this->assertContains('test.gate', $kinds());
+        $this->assertSame(1, $this->tell('test.gate', [$this->parent]));
+
+        app(Features::class)->set(SwitchScope::School, $this->school->id, 'fees', false);
+        $this->assertNotContains('test.gate', $kinds());
+        $this->assertContains('test.child', $kinds());
+        $this->assertSame(0, $this->tell('test.gate', [$this->parent]));
+        $this->assertSame(1, $this->tell('test.child', [$this->parent]));
     }
 }

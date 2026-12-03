@@ -37,6 +37,7 @@ final class Publishing
         private readonly ActivityLog $activity,
         private readonly Grading $grading,
         private readonly MarkBook $book,
+        private readonly ExamNotices $notices,
     ) {}
 
     /**
@@ -65,6 +66,8 @@ final class Publishing
         }
 
         $exam->update(['status' => 'published', 'published_at' => now(), 'published_by' => $this->access->membership($user)?->id]);
+        // Parents hear; telling them must never stop publishing.
+        rescue(fn (): int => $this->notices->results($exam));
 
         return $exam;
     }

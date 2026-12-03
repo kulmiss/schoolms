@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Notifications;
 
+use App\Features\Features;
+use App\Models\School;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
 use App\Settings\SchoolSettings;
+use App\Tenancy\CurrentSchool;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Modules\Notifications\Models\NotificationPreference;
@@ -22,6 +25,8 @@ final class Preferences
     public function __construct(
         private readonly NotificationTypes $types,
         private readonly SchoolSettings $settings,
+        private readonly Features $features,
+        private readonly CurrentSchool $context,
     ) {}
 
     /**
@@ -85,7 +90,7 @@ final class Preferences
         $rows = [];
 
         foreach ($this->types->all() as $type) {
-            if (! in_array($type->audience, $audiences, true)) {
+            if (! in_array($type->audience, $audiences, true) || ! $this->isOn($type)) {
                 continue;
             }
 
@@ -100,6 +105,12 @@ final class Preferences
         }
 
         return $rows;
+    }
+
+    /** A kind of a module (or feature) the school has switched off is not shown and not sent. */
+    public function isOn(NotificationType $type): bool
+    {
+        return $type->feature === null || $this->features->enabled($type->feature, School::query()->findOrFail($this->context->idOrFail()));
     }
 
     public function set(int $userId, string $typeKey, string $channel, bool $enabled): void

@@ -6,6 +6,7 @@ namespace App\Access;
 
 use App\Models\Membership;
 use App\Models\MembershipRole;
+use App\Models\Role;
 use App\Models\User;
 use App\Tenancy\CurrentSchool;
 
@@ -156,6 +157,30 @@ final class Access
     {
         return array_intersect($this->roleKeys($user), DefaultRoles::STAFF) !== []
             || $this->hasCustomRole($user);
+    }
+
+    /**
+     * People of the current school who hold a right (any branch), the owner included.
+     *
+     * @return list<int> user ids
+     */
+    public function holders(string $permission): array
+    {
+        $school = $this->context->get();
+
+        if ($school === null || ! $this->catalog->hasPermission($permission)) {
+            return [];
+        }
+
+        $roles = Role::query()->get(['id', 'permissions'])
+            ->filter(fn (Role $role): bool => in_array($permission, $role->permissions ?? [], true))->pluck('id');
+        $memberships = MembershipRole::query()->whereIn('role_id', $roles)->select('membership_id');
+
+        $users = Membership::query()->where('status', Membership::STATUS_ACTIVE)
+            ->where(fn ($q) => $q->whereIn('id', $memberships)->orWhere('user_id', $school->owner_id))
+            ->orderBy('user_id')->pluck('user_id')->map(fn ($id): int => (int) $id)->all();
+
+        return array_values(array_unique($users));
     }
 
     public function flush(): void

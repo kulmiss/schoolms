@@ -16,5 +16,10 @@
     "imports.help.credit": "Money the school owes the student (paid in advance). Fill owed or credit, not both.",
     "imports.help.due_on": "Only for what is owed: a day inside the current school year (YYYY-MM-DD or the school's date format). Empty = today.",
     "permissions.fees_lock": "Turn the fee lock on or off (owner only)",
-    "permissions.fees_reopen_day": "Reopen a cashier's closed day"
+    "permissions.fees_reopen_day": "Reopen a cashier's closed day",
+    "fees.notify.receipt_title": "Payment received: :name",
+    "fees.notify.receipt_body": ":amount received for :name. Receipt :receipt. Still to pay: :balance.",
+    "fees.notify.reminder_title": "Fee reminder: :name",
+    "fees.notify.reminder_body": ":amount to pay for :name by :date.",
+    "fees.notify.overdue_body": ":amount to pay for :name. It was due on :date."
 }

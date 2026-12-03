@@ -9,6 +9,7 @@ use App\Access\Catalog;
 use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
+use App\Auth\PinLockAlert;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
 use App\Finance\IncomeSources;
@@ -23,6 +24,8 @@ use App\Models\User;
 use App\Modules\ModuleInstaller;
 use App\Money\MoneyInUse;
 use App\Money\NoMoneyInUse;
+use App\Notify\Channel;
+use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
 use App\Notify\Notifier;
 use App\Notify\NullNotifier;
@@ -72,6 +75,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // The school hears when a PIN locks (D60).
+        $this->app->make(NotificationTypes::class)->register(new NotificationType(PinLockAlert::TYPE, 'notifications.types.pin_locked', 'staff',
+            [Channel::APP, Channel::PUSH, Channel::EMAIL], [Channel::APP, Channel::PUSH, Channel::EMAIL]));
 
         // Permissions from the catalog are answered by Access (roles in the current school).
         Gate::before(function (mixed $user, string $ability): ?bool {

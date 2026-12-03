@@ -51,6 +51,7 @@ final class ReportCards
         private readonly Results $results,
         private readonly SchoolBrand $brand,
         private readonly SchoolSettings $settings,
+        private readonly ExamNotices $notices,
     ) {}
 
     public static function period(?Term $term): string
@@ -170,9 +171,15 @@ final class ReportCards
             throw ValidationException::withMessages(['cards' => __('Approve every report card first.')]);
         }
 
-        $count = ReportCard::query()->where('section_id', $section->id)->where('academic_year_id', $year->id)->where('period', self::period($term))
-            ->where('status', 'approved')->update(['status' => 'published', 'published_by' => $this->access->membership($user)?->id, 'published_at' => now()]);
+        $approved = ReportCard::query()->where('section_id', $section->id)->where('academic_year_id', $year->id)->where('period', self::period($term))
+            ->where('status', 'approved');
+        $students = array_values((clone $approved)->pluck('student_id')->map(fn ($id): int => (int) $id)->all());
+        $count = $approved->update(['status' => 'published', 'published_by' => $this->access->membership($user)?->id, 'published_at' => now()]);
         $this->record('report_cards.published', $section, $year, $term, $count);
+        // Parents hear; telling them must never stop publishing.
+        $told = rescue(fn (): array => $this->notices->reportCards($students, $year, $term), []);
+        ReportCard::query()->where('section_id', $section->id)->where('academic_year_id', $year->id)->where('period', self::period($term))
+            ->whereIn('student_id', $told)->update(['parents_told_at' => now()]);
 
         return $count;
     }

@@ -218,7 +218,11 @@
       "closedBranch": "Closed (holiday)",
       "lessons": "{{taken}} of {{planned}} lessons taken"
     },
-    "sentLate": "Sent late: saved on the phone without internet at {{time}}."
+    "sentLate": "Sent late: saved on the phone without internet at {{time}}.",
+    "notify": {
+      "absent": "My child was absent",
+      "late": "My child came late"
+    }
   },
   "activity": {
     "actions": {

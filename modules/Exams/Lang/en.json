@@ -4,5 +4,10 @@
     "recycle.types.exam": "Exams",
     "permissions.exams_enter": "Enter marks for the subjects they teach",
     "permissions.exams_publish": "Publish results and approve mark changes",
-    "permissions.exams_promote": "Move students up to the next year"
+    "permissions.exams_promote": "Move students up to the next year",
+    "exams.notify.results_title": "Results ready: :name",
+    "exams.notify.results_body": "The :exam results of :name are ready.",
+    "exams.notify.report_card_title": "Report card ready: :name",
+    "exams.notify.report_card_term_body": "The report card of :name for :term (:year) is ready.",
+    "exams.notify.report_card_year_body": "The report card of :name for the school year :year is ready."
 }

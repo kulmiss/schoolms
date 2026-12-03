@@ -17,6 +17,7 @@ final readonly class NotificationType
     /**
      * @param  list<string>  $defaults  channels used until the person chooses
      * @param  list<string>  $allowed  channels the person may choose from
+     * @param  string|null  $feature  module or feature that must be on in the school (else nothing is sent or shown)
      */
     public function __construct(
         public string $key,
@@ -24,6 +25,7 @@ final readonly class NotificationType
         public string $audience,
         public array $defaults,
         public array $allowed = Channel::ALL,
+        public ?string $feature = null,
     ) {
         if (preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_.]*$/', $key) !== 1) {
             throw new InvalidArgumentException("Notification type [$key] must look like \"module.name\".");
