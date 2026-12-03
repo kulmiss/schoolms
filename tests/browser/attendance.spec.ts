@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test'
-import { expect, go, settle, signIn, test } from './fixtures'
+import { expect, fitsScreen, go, signIn, test } from './fixtures'
 
 type Sheet = {
   closed: string | null
@@ -17,15 +17,6 @@ async function api<T>(page: Page, path: string): Promise<T> {
   })
   expect(res.ok(), `${path}: ${res.status()}`).toBe(true)
   return (await res.json()) as T
-}
-
-/** The page never scrolls sideways (phones and tablets included). */
-async function fitsScreen(page: Page) {
-  await settle(page)
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
-  )
-  expect(overflow, 'page wider than the screen').toBeLessThanOrEqual(1)
 }
 
 async function sectionId(page: Page, label: string): Promise<string> {

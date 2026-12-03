@@ -55,7 +55,7 @@ export function Grading({ setup }: { setup: Setup }) {
   const refresh = () => client.invalidateQueries({ queryKey: ['exams'] })
 
   return (
-    <div className='grid gap-4'>
+    <div className='grid grid-cols-1 gap-4'>
       <p className='text-sm text-muted-foreground'>{t('exams.grading.help')}</p>
       {manage && (
         <div>
@@ -64,7 +64,7 @@ export function Grading({ setup }: { setup: Setup }) {
           </Button>
         </div>
       )}
-      <div className='grid gap-4 lg:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
         {setup.scales.map((scale) => (
           <Card key={scale.id}>
             <CardHeader className='flex flex-row flex-wrap items-center justify-between gap-2'>
@@ -146,13 +146,13 @@ export function Grading({ setup }: { setup: Setup }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ul className='grid gap-2 sm:grid-cols-2'>
+          <ul className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
             {setup.classes.map((c) => (
               <li
                 key={c.id}
                 className='flex items-center justify-between gap-2 rounded-md border px-3 py-2'
               >
-                <span>{c.name}</span>
+                <span className='shrink-0'>{c.name}</span>
                 {manage ? (
                   <Select
                     value={c.scale}
@@ -168,7 +168,7 @@ export function Grading({ setup }: { setup: Setup }) {
                     }
                   >
                     <SelectTrigger
-                      className='w-48'
+                      className='w-48 max-w-full min-w-0 shrink'
                       aria-label={t('exams.grading.scaleFor', { name: c.name })}
                     >
                       <SelectValue />
