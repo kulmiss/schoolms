@@ -37,6 +37,7 @@ import { SchoolDateField } from '@/components/school-date-field'
 import { type FeeSetup, type FeeType, feesApi, type Instalment } from './api'
 import { LockCard } from './credit'
 import { RulesSection } from './discounts'
+import { ReminderScheduleCard } from './reports'
 
 const failed = (e: unknown, fallback: string) =>
   toast.error(e instanceof ApiError ? e.message : fallback)
@@ -190,6 +191,7 @@ export function SetupTab() {
       {moduleOn(me, 'fees.discounts') && <RulesSection setup={data} />}
       <section className='grid gap-4 md:grid-cols-2'>
         <LockCard currency={data.currency} />
+        <ReminderScheduleCard />
       </section>
       {editing && (
         <PlanDialog

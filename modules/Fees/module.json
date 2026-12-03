@@ -1,7 +1,7 @@
 {
     "key": "fees",
     "name": "Fees",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "core": false,
     "depends_on": [
         "academic",
@@ -58,6 +58,10 @@
         {
             "key": "fees.lock",
             "label": "permissions.fees_lock"
+        },
+        {
+            "key": "fees.reopen_day",
+            "label": "permissions.fees_reopen_day"
         }
     ],
     "role_defaults": {
@@ -74,7 +78,8 @@
             "fees.view",
             "fees.manage",
             "fees.collect",
-            "fees.void"
+            "fees.void",
+            "fees.reopen_day"
         ]
     },
     "menu": [
@@ -123,6 +128,18 @@
                 "integer",
                 "min:0",
                 "max:999999999999"
+            ]
+        },
+        "fees.reminder_days": {
+            "default": [
+                -7,
+                0,
+                7,
+                30
+            ],
+            "rules": [
+                "array",
+                "max:8"
             ]
         }
     }

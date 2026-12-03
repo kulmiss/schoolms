@@ -56,3 +56,25 @@ export function compareMoney(a: string, b: string): -1 | 0 | 1 {
   const y = minor(b)
   return x === y ? 0 : x > y ? 1 : -1
 }
+
+/**
+ * a − b for two amounts the server sent (or parseMoney made) for the same currency, exactly:
+ * whole minor units as BigInt, the result with the same decimals ("-100.00").
+ */
+export function subtractMoney(a: string, b: string): string {
+  const decimals = a.split('.')[1]?.length ?? 0
+  const minor = (text: string): bigint => {
+    const negative = text.startsWith('-')
+    const [whole = '0', fraction = ''] = text.replace(/^-/, '').split('.')
+    const value = BigInt(`${whole}${fraction.padEnd(decimals, '0')}` || '0')
+    return negative ? -value : value
+  }
+  const d = minor(a) - minor(b)
+  const negative = d < 0n
+  const digits = (negative ? -d : d).toString().padStart(decimals + 1, '0')
+  const text =
+    decimals === 0
+      ? digits
+      : `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`
+  return negative ? `-${text}` : text
+}

@@ -28,6 +28,7 @@ final class Credits
     public function __construct(
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
+        private readonly Closings $closings,
     ) {}
 
     /** What is in the student's credit book now. */
@@ -203,6 +204,11 @@ final class Credits
         }
 
         DB::transaction(function () use ($refund, $method, $reference, $paidOn, $by): void {
+            // Cash given back belongs to the cashier's day: a closed day takes none (D111).
+            if ($method === 'cash') {
+                $this->closings->assertOpen($by, $paidOn, 'paid_on');
+            }
+
             $fresh = Refund::query()->whereKey($refund->id)->lockForUpdate()->firstOrFail();
 
             if ($fresh->status !== 'approved') {

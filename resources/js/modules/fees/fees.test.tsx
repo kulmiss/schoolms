@@ -110,6 +110,11 @@ function server(permissions: string[], paid = false, voided = false) {
         status: 200,
         body: { today: '2026-10-20', advances: [], refunds: [] },
       }
+    if (path.startsWith('/fees/reminders'))
+      return {
+        status: 200,
+        body: { day: '2026-10-20', schedule: [-7, 0, 7, 30], data: [] },
+      }
     if (path === '/fees/lock')
       return { status: 200, body: { on: false, minimum: '0.00' } }
     if (path === '/fees/plans')

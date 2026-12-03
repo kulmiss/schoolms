@@ -36,6 +36,7 @@ final class Payments
         private readonly CurrentSchool $context,
         private readonly DiscountEngine $discounts,
         private readonly Credits $credits,
+        private readonly Closings $closings,
     ) {}
 
     /**
@@ -51,6 +52,8 @@ final class Payments
         return DB::transaction(function () use ($school, $student, $amount, $method, $reference, $paidOn, $note, $split, $by, $extra): Payment {
             // Locked: two cashiers at once cannot pay the same charge twice (student first, like every money step).
             $this->credits->lockStudent($student->id);
+            // A day the cashier closed takes no more money (D111).
+            $this->closings->assertOpen($by, $paidOn, 'paid_on');
             $open = StudentCharge::query()->where('student_id', $student->id)->whereNull('cancelled_at')
                 ->whereRaw('amount > discount + paid')->orderBy('due_on')->orderBy('id')->lockForUpdate()->get();
             $parts = $split === null ? $this->oldestFirst($open, $amount, $extra) : $this->chosen($open, $split, $amount, $extra);

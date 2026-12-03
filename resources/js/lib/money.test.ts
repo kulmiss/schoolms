@@ -4,6 +4,7 @@ import {
   currencyDecimals,
   formatMoney,
   parseMoney,
+  subtractMoney,
 } from './money'
 
 describe('money', () => {
@@ -41,5 +42,17 @@ describe('money', () => {
     expect(compareMoney('-1.00', '0.00')).toBe(-1)
     expect(compareMoney('999999999999999.99', '999999999999999.98')).toBe(1)
     expect(compareMoney('1250', '125')).toBe(1)
+  })
+
+  it('subtracts amounts exactly, keeping the decimals', () => {
+    expect(subtractMoney('45900.00', '46000.00')).toBe('-100.00')
+    expect(subtractMoney('0.50', '0.00')).toBe('0.50')
+    expect(subtractMoney('46000.00', '46000.00')).toBe('0.00')
+    expect(subtractMoney('0.00', '0.01')).toBe('-0.01')
+    expect(subtractMoney('-1.00', '-3.50')).toBe('2.50')
+    expect(subtractMoney('1500', '2000')).toBe('-500')
+    expect(subtractMoney('999999999999999.99', '0.01')).toBe(
+      '999999999999999.98'
+    )
   })
 })

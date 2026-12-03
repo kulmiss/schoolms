@@ -106,6 +106,11 @@ function server(permissions: string[], owner = false, { locked = false } = {}) {
     if (path === '/auth/session') return { status: 200, body: { me: person } }
     if (path.startsWith('/fees/setup')) return { status: 200, body: setup }
     if (path === '/fees/waiting') return { status: 200, body: waiting }
+    if (path.startsWith('/fees/reminders'))
+      return {
+        status: 200,
+        body: { day: '2026-10-20', schedule: [-7, 0, 7, 30], data: [] },
+      }
     if (path === '/fees/lock')
       return {
         status: 200,

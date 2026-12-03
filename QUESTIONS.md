@@ -35,3 +35,9 @@ None.
 - Fee lock rule: owner only (D109); logged as "Changed the fee lock".
 - The "Waiting" tab shows extra money and refunds of the students the person may see; only the owner gets the decision buttons, people with `fees.collect` get "Mark as given back".
 - Lock order for money steps is always: student row first, then charges (no two steps wait on each other).
+- Closing is per cashier (the person who received the money) and school day; a cashier closes only their own day, today or up to 31 days back (like backdating). A day can be closed with nothing taken (counted 0).
+- Expected cash = cash receipts (not void) − cash given back that day by that cashier. Bank and mobile money given back do not touch the drawer, so they are still allowed on a closed day.
+- A receipt voided after closing does not change the closing (it is a snapshot); the closings list marks it "Changed after closing".
+- New right `fees.reopen_day` (default: accountant; the owner has every right). People with it see every cashier's closings; others see only their own.
+- Debtors: every fee still owed (all years), most overdue first; overdue groups by days late 1–30, 31–60, 61–90, 91+; class/section = where the student is now; CSV with formula guard. Former students who still owe are listed and marked.
+- Reminder schedule is changed by people with `fees.manage` (like the late fee rule); days from -60 to 365, at most 8.

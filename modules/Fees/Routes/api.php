@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Fees\Http\Controllers\ClosingController;
 use Modules\Fees\Http\Controllers\CreditController;
+use Modules\Fees\Http\Controllers\DebtorController;
 use Modules\Fees\Http\Controllers\DiscountController;
 use Modules\Fees\Http\Controllers\FeeController;
 use Modules\Fees\Http\Controllers\PaymentController;
@@ -17,7 +19,19 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('throttle:60,1')->name('receipt');
         Route::get('/waiting', [CreditController::class, 'waiting'])->name('waiting');
         Route::get('/lock', [CreditController::class, 'lock'])->name('lock');
+        Route::get('/debtors', [DebtorController::class, 'index'])->name('debtors');
+        Route::get('/debtors.csv', [DebtorController::class, 'csv'])->middleware('throttle:20,1')->name('debtors.csv');
+        Route::get('/reminders', [DebtorController::class, 'reminders'])->name('reminders');
+        // Everyone's closings for people who may reopen a day; otherwise only one's own (D112).
+        Route::get('/closings', [ClosingController::class, 'index'])->name('closings');
     });
+
+    // Cashier daily closing: the cashier's own day (D110, D111).
+    Route::middleware('can:fees.collect')->group(function (): void {
+        Route::get('/closing', [ClosingController::class, 'day'])->name('closing.day');
+        Route::post('/closing', [ClosingController::class, 'close'])->name('closing.close');
+    });
+    Route::post('/closings/{closing}/reopen', [ClosingController::class, 'reopen'])->middleware('can:fees.reopen_day')->name('closings.reopen');
 
     // Extra money and refunds: the owner decides (D92, D108). No role has this right by default; the owner is checked inside too.
     Route::middleware('can:fees.approve_money')->group(function (): void {
@@ -42,6 +56,7 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::patch('/charges/{charge}', [FeeController::class, 'moveCharge'])->name('charges.move');
         Route::post('/charges/{charge}/cancel', [FeeController::class, 'cancelCharge'])->name('charges.cancel');
         Route::post('/students/{student}/refunds', [CreditController::class, 'requestRefund'])->name('refunds.store');
+        Route::put('/reminders/schedule', [DebtorController::class, 'saveSchedule'])->name('reminders.schedule');
     });
 
     // Discounts, scholarships, sibling rule, late fees: Basic and Pro plans (feature "fees.discounts").

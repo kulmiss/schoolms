@@ -1,4 +1,4 @@
-import { del, get, getBlob, patch, post, put } from '@/lib/api'
+import { del, downloadFile, get, getBlob, patch, post, put } from '@/lib/api'
 
 /** Amounts are plain decimal text ("1250.50"); the server keeps whole minor units. */
 export type Amount = string
@@ -104,6 +104,136 @@ export interface Waiting {
     student: WaitingStudent
   }[]
   refunds: (RefundRow & { student: WaitingStudent })[]
+}
+
+export interface ClosingRow {
+  id: string
+  cashier: string
+  day: string
+  receipts: number
+  expected_cash: Amount
+  counted_cash: Amount
+  /** counted − expected: below 0 = short, above 0 = over. */
+  difference: Amount
+  bank: Amount
+  mobile: Amount
+  cash_out: Amount
+  reason: string | null
+  closed_at: string
+  /** The day's money changed after closing (e.g. a receipt voided later). */
+  changed_since: boolean
+  reopened: { at: string; by: string; reason: string | null } | null
+}
+
+export interface CashierDay {
+  day: string
+  today: string
+  totals: {
+    receipts: number
+    cash: Amount
+    bank: Amount
+    mobile: Amount
+    cash_out: Amount
+    expected_cash: Amount
+  }
+  receipts: {
+    id: string
+    receipt_no: string
+    student: string
+    method: PayMethod
+    reference: string | null
+    amount: Amount
+    voided: boolean
+  }[]
+  cash_out: {
+    id: string
+    student: string
+    method: PayMethod | null
+    reference: string | null
+    amount: Amount
+  }[]
+  closing: ClosingRow | null
+}
+
+export interface ClosingList {
+  from: string
+  to: string
+  /** true = every cashier (people who may reopen a day); false = only one's own. */
+  all: boolean
+  closings: ClosingRow[]
+  per_cashier: {
+    cashier: string
+    days: number
+    expected_cash: Amount
+    counted_cash: Amount
+    difference: Amount
+    bank: Amount
+    mobile: Amount
+  }[]
+  not_closed: { cashier: string; day: string; receipts: number }[]
+}
+
+export interface DebtorFilters {
+  class?: string
+  section?: string
+  overdue?: boolean
+  minimum?: string
+  page?: number
+}
+
+export interface DebtorRow {
+  id: string
+  name: string
+  number: string
+  status: string
+  place: string
+  owed: Amount
+  overdue: Amount
+  oldest_due: string | null
+  /** Overdue by days late: 1–30, 31–60, 61–90, more than 90. */
+  ages: [Amount, Amount, Amount, Amount]
+}
+
+export interface DebtorList {
+  today: string
+  count: number
+  page: number
+  per_page: number
+  totals: {
+    owed: Amount
+    overdue: Amount
+    ages: [Amount, Amount, Amount, Amount]
+  }
+  data: DebtorRow[]
+}
+
+export interface ReminderList {
+  day: string
+  /** Days from the due day: −7 = 7 days before, 0 = on it, 7 = 7 days late. */
+  schedule: number[]
+  data: {
+    id: string
+    name: string
+    number: string
+    place: string
+    total: Amount
+    items: {
+      description: string
+      due_on: string
+      balance: Amount
+      offset: number
+    }[]
+  }[]
+}
+
+function debtorQuery(f: DebtorFilters): string {
+  const q = new URLSearchParams()
+  if (f.class) q.set('class', f.class)
+  if (f.section) q.set('section', f.section)
+  if (f.overdue) q.set('overdue', '1')
+  if (f.minimum) q.set('minimum', f.minimum)
+  if (f.page && f.page > 1) q.set('page', String(f.page))
+  return q.toString()
 }
 
 export interface FeeLockRule {
@@ -256,6 +386,23 @@ export const feesApi = {
     id: string,
     body: { method: PayMethod; reference: string | null; paid_on: string }
   ) => post<RefundRow>(`/fees/refunds/${id}/paid`, body),
+  cashierDay: (day: string) => get<CashierDay>(`/fees/closing?day=${day}`),
+  closeDay: (body: { day: string; counted: Amount; reason: string | null }) =>
+    post<ClosingRow>('/fees/closing', body),
+  /** No dates: this month so far (school date). */
+  closings: (from?: string, to?: string) =>
+    get<ClosingList>(
+      `/fees/closings${from && to ? `?from=${from}&to=${to}` : ''}`
+    ),
+  reopenDay: (id: string, reason: string) =>
+    post<ClosingRow>(`/fees/closings/${id}/reopen`, { reason }),
+  debtors: (f: DebtorFilters) =>
+    get<DebtorList>(`/fees/debtors?${debtorQuery(f)}`),
+  debtorsCsv: (f: DebtorFilters, name: string) =>
+    downloadFile(`/fees/debtors.csv?${debtorQuery({ ...f, page: 1 })}`, name),
+  reminders: (day: string) => get<ReminderList>(`/fees/reminders?day=${day}`),
+  saveReminderDays: (days: number[]) =>
+    put<{ schedule: number[] }>('/fees/reminders/schedule', { days }),
   lock: () => get<FeeLockRule>('/fees/lock'),
   saveLock: (body: FeeLockRule) => put<FeeLockRule>('/fees/lock', body),
 }

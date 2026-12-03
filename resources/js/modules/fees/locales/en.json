@@ -6,7 +6,10 @@
     "tabs": {
       "students": "Students",
       "setup": "Fee setup",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "debtors": "Debtors",
+      "reminders": "Reminders",
+      "cash": "Cash"
     },
     "year": "School year",
     "noYears": "Add a school year first (Classes & years).",
@@ -227,6 +230,86 @@
       "save": "Save fee lock",
       "locked": "Results held",
       "lockedHelp": "Fees are overdue, so results and report cards are held (fee lock)."
+    },
+    "debtors": {
+      "class": "Class",
+      "allClasses": "All classes",
+      "minimum": "Owes at least",
+      "overdueOnly": "Only overdue",
+      "csv": "Download (CSV)",
+      "none": "Nobody owes money.",
+      "summary": "{{count}} students owe {{owed}}; {{overdue}} of it is overdue.",
+      "student": "Student",
+      "owed": "Owes",
+      "overdue": "Overdue",
+      "age1": "1–30 days late",
+      "age2": "31–60 days late",
+      "age3": "61–90 days late",
+      "age4": "More than 90 days late",
+      "oldest": "Oldest overdue fee",
+      "total": "Total",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}"
+    },
+    "reminders": {
+      "help": "Students due a fee reminder on this day. Sending by email, SMS or WhatsApp comes later with messages.",
+      "day": "Day",
+      "off": "Reminders are off (no days set).",
+      "none": "No reminders due on this day.",
+      "onDay": "on the due day",
+      "before_one": "{{count}} day before",
+      "before_other": "{{count}} days before",
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "title": "Fee reminders",
+      "scheduleHelp": "Days from the due day, with commas. -7 = 7 days before, 0 = on the due day, 7 = 7 days late. At most 8 days, from -60 to 365.",
+      "days": "Reminder days",
+      "badDays": "Write whole days from -60 to 365, each once, at most 8, with commas.",
+      "save": "Save reminder days"
+    },
+    "closing": {
+      "myDay": "My day",
+      "day": "Day",
+      "receipts": "Receipts",
+      "cashIn": "Cash in",
+      "cashOut": "Cash given back",
+      "expected": "Cash expected",
+      "bank": "Bank",
+      "mobile": "Mobile money",
+      "showReceipts": "Show receipts",
+      "givenBack": "Given back",
+      "counted": "Cash counted in the drawer",
+      "countedShort": "Counted",
+      "exact": "The cash is exact.",
+      "short": "Short by {{amount}}.",
+      "over": "Over by {{amount}}.",
+      "needCounted": "Enter the cash counted, like 2500.00 (no commas).",
+      "reason": "Why is it different?",
+      "needReason": "Write why the cash is different.",
+      "close": "Close the day",
+      "confirmTitle": "Close this day?",
+      "confirmHelp": "After closing you cannot take money or give cash back for this day. The accountant or owner can reopen it.",
+      "closed": "Day closed.",
+      "closedNote": "Closed. Cash counted: {{counted}}.",
+      "list": "Closings",
+      "from": "From",
+      "to": "To",
+      "perCashier": "Totals per cashier",
+      "cashier": "Cashier",
+      "days": "Days",
+      "difference": "Difference",
+      "notClosed": "Days with money that nobody closed",
+      "receiptCount_one": "{{count}} receipt",
+      "receiptCount_other": "{{count}} receipts",
+      "noneYet": "No closings in these days.",
+      "countedOf": "{{counted}} counted of {{expected}}",
+      "changed": "Changed after closing",
+      "reopenedBy": "Reopened by {{name}}",
+      "reopen": "Reopen",
+      "reopenFor": "Reopen the day of {{name}}, {{day}}",
+      "reopenHelp": "The cashier can then take money for this day again and must close it again.",
+      "reopened": "Day reopened."
     }
   },
   "activity": {
@@ -239,7 +322,8 @@
       "fees": {
         "plan_saved": "Saved a fee plan: {{label}}",
         "late_fees_added": "Added late fees",
-        "lock_saved": "Changed the fee lock"
+        "lock_saved": "Changed the fee lock",
+        "reminders_saved": "Changed the fee reminder days"
       },
       "fee_type": {
         "created": "Added a fee type: {{label}}",
@@ -264,11 +348,16 @@
         "refund_refused": "Refused giving credit back: {{label}}",
         "refund_paid": "Gave money back: {{label}}",
         "opening": "Added old credit: {{label}}"
+      },
+      "closing": {
+        "closed": "Closed a cashier day: {{label}}",
+        "reopened": "Reopened a cashier day: {{label}}"
       }
     },
     "things": {
       "fee_type": "fee type",
-      "fee_plan": "fee plan"
+      "fee_plan": "fee plan",
+      "cashier_closing": "cashier day"
     },
     "fields": {
       "what": "What",
@@ -284,7 +373,11 @@
       "fourth": "4th and more %",
       "advance": "Extra money",
       "on": "On",
-      "minimum": "Overdue amount allowed"
+      "minimum": "Overdue amount allowed",
+      "day": "Day",
+      "counted": "Counted",
+      "difference": "Difference",
+      "days": "Days"
     }
   }
 }
