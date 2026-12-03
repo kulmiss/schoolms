@@ -121,3 +121,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D115 | 2026-12-03 | A saved expense or income entry is never edited or deleted; a wrong one is voided with a reason, logged (Q48: A) | Owner's answer | Kulmiss |
 | D116 | 2026-12-03 | One optional photo or PDF of the bill per entry, always private (no public link) (Q49: A) | Owner's answer | Kulmiss |
 | D117 | 2026-12-03 | Other income (donations, uniform sales, grants…) is recorded in the same log; the report is fees + other income − expenses (Q50: A) | Owner's answer | Kulmiss |
+| D118 | 2026-12-03 | SMS and WhatsApp: Twilio is the first provider (both channels); others plug in later per country (Q51: Twilio) | Owner's answer | Kulmiss |
+| D119 | 2026-12-03 | SMS/WhatsApp credits from the platform in Phase 6, simple: a credit balance per school, the Super Admin adds credits by hand, sending stops at 0; a school may use its own Twilio keys instead; online payment for credits comes with billing in Phase 8 (Q52: A) | Owner's answer | Kulmiss |
+| D120 | 2026-12-03 | Parent ↔ teacher messages (when the school turns them on): a teacher writes only to parents of students they teach (class teacher or subject teacher); the office writes to anyone (Q53: A) | Owner's answer | Kulmiss |
+| D121 | 2026-12-03 | Online quizzes are made by teachers for classes and subjects they teach; the principal sees all; no approval step (Q54: A) | Owner's answer | Kulmiss |

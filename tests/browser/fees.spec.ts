@@ -68,7 +68,8 @@ test('fees: the owner takes a payment from a student who owes', async ({
   await dialog.getByLabel('Amount received').fill('10')
   await dialog.getByRole('button', { name: 'Save and make receipt' }).click()
   await expect(
-    page.getByText(/Receipt MAIN-\d{6}: .*10\.00 .*received\./)
+    // Branch code first: MAIN or NORTH (the North campus has its own numbers).
+    page.getByText(/Receipt [A-Z]+-\d{6}: .*10\.00 received\./)
   ).toBeVisible()
   await fitsScreen(page)
   expect(consoleErrors).toEqual([])
@@ -105,7 +106,8 @@ test('fees: the cashier sees the day to close and the closings', async ({
   await signIn(page, 'demo.accountant')
   await go(page, '/fees')
   await page.getByRole('tab', { name: 'Cash' }).click()
-  await expect(page.getByText('Cash expected')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'My day' })).toBeVisible()
+  await expect(page.getByText('Cash expected').first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Closings' })).toBeVisible()
   await expect(page.getByLabel('Cash counted in the drawer')).toBeVisible()
   await expect(
