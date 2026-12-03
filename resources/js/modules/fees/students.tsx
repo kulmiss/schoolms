@@ -57,8 +57,9 @@ export function StudentsTab() {
     queryFn: () => feesApi.setup(),
   }).data?.currency
 
+  // minmax(0, …): a wide fee table scrolls inside its column instead of widening the page.
   return (
-    <div className='grid gap-4 lg:grid-cols-[minmax(16rem,1fr)_3fr]'>
+    <div className='grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)]'>
       <div className='grid content-start gap-2'>
         <Label htmlFor='fees-find'>{t('fees.students.search')}</Label>
         <Input
@@ -137,7 +138,7 @@ function AccountView({ id }: { id: string }) {
   }
 
   return (
-    <section className='grid content-start gap-4'>
+    <section className='grid min-w-0 content-start gap-4'>
       <div>
         <h2 className='flex flex-wrap items-center gap-2 text-lg font-medium'>
           {data.student.name}
