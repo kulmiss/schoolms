@@ -1,0 +1,74 @@
+{
+  "behaviour": {
+    "menu": "Behaviour",
+    "title": "Behaviour",
+    "description": "Merits and incidents of your students, as records (no points).",
+    "new": "New record",
+    "none": "No records yet.",
+    "more": "Show more",
+    "kinds": {
+      "merit": "Merit",
+      "incident": "Incident"
+    },
+    "filter": {
+      "all": "All",
+      "merit": "Merits",
+      "incident": "Incidents"
+    },
+    "tabs": {
+      "records": "Records",
+      "settings": "Settings"
+    },
+    "staffNote": "Staff note: {{note}}",
+    "shared": "Shared with family",
+    "notShared": "Staff only",
+    "told": "Parents told",
+    "by": "By {{name}}",
+    "edit": "Change",
+    "remove": "Delete",
+    "removeTitle": "Delete this record?",
+    "removeDesc": "It goes to the recycle bin.",
+    "saved_one": "Record saved for {{count}} student.",
+    "saved_other": "Records saved for {{count}} students.",
+    "form": {
+      "class": "Class",
+      "students": "Students",
+      "noStudents": "No students in this class.",
+      "category": "Category",
+      "day": "Day it happened",
+      "details": "What happened (families see this if shared)",
+      "staffNote": "Staff-only note (never shown to families)",
+      "share": "Share with the family (parents and student see it in the portal)",
+      "tell": "Tell the parents now",
+      "save": "Save",
+      "cancel": "Cancel",
+      "needStudents": "Choose at least one student.",
+      "needCategory": "Choose a category.",
+      "needDay": "Choose the day."
+    },
+    "settings": {
+      "tell": "Tell parents about behaviour records",
+      "tellHelp": "When on, the writer chooses for each record. Off at first.",
+      "categories": "Categories",
+      "hidden": "Hidden",
+      "hide": "Hide",
+      "show": "Show",
+      "rename": "Rename",
+      "renameLabel": "New name for {{name}}",
+      "add": "Add",
+      "newName": "New category name",
+      "saved": "Saved."
+    },
+    "notify": {
+      "kind": "Behaviour (merits and incidents)"
+    },
+    "portal": {
+      "title": "Behaviour",
+      "merits": "Merits",
+      "incidents": "Incidents",
+      "last30": "Last 30 days",
+      "page": "Behaviour",
+      "empty": "Nothing shared yet."
+    }
+  }
+}

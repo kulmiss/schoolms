@@ -73,3 +73,6 @@ None.
 - Portal cards say who they are for (parents, students). Parents also can open the child's week timetable page; the "today's lessons" card is on the student page only.
 - The week timetable leaves out electives the student does not take.
 - Certificates template form: after a placeholder button, the cursor goes back to the text only if focus did not move elsewhere (fixed a race that sometimes put typing in the wrong box).
+- Behaviour: a record that tells parents is always shared with the family too (a parent should be able to open what they were told about).
+- Behaviour: the ready category list is made for a school the first time its categories are needed; hidden categories stay on old records.
+- Behaviour: the day it happened is from one year back to today (not in the future).

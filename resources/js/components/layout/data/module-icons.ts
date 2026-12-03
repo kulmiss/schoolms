@@ -17,6 +17,7 @@ import {
   QrCode,
   ReceiptText,
   Settings,
+  Smile,
   Sun,
   Users,
   UsersRound,
@@ -26,6 +27,7 @@ import {
 /** Icons that module.json files may name. Unknown names show a box. */
 const ICONS: Record<string, React.ElementType> = {
   award: Award,
+  behaviour: Smile,
   book: BookOpen,
   box: Box,
   calendar: CalendarDays,

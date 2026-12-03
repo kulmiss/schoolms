@@ -148,3 +148,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D142 | 2026-12-03 | Quiz scores stay separate: they do not count in exam marks or report cards (Q71: A) | Owner's answer | Kulmiss |
 | D143 | 2026-12-03 | Parents see their child's quiz scores in the portal and are told when a quiz is set (Q72: A) | Owner's answer | Kulmiss |
 | D144 | 2026-12-03 | Leaving the quiz tab shows the student a warning and is counted for the teacher; the timer keeps running; nothing is handed in by itself (Q73: A) | Owner's answer | Kulmiss |
+| D145 | 2026-12-03 | Behaviour: teachers write incidents and merits for students they teach; principal, vice principal and registrar write for anyone and see all (Q74: A) | Owner's answer | Kulmiss |
+| D146 | 2026-12-03 | Parents are told about a behaviour record only when the school turns it on (off at first); the writer can untick "tell parents" for one record (Q75: A) | Owner's answer | Kulmiss |
+| D147 | 2026-12-03 | Parents and students see only records marked "shared with family"; the staff-only note is never shown to them (Q76: A) | Owner's answer | Kulmiss |
+| D148 | 2026-12-03 | Behaviour categories: a ready list to start; the school adds, renames or hides them; each is an incident or a merit (Q77: A) | Owner's answer | Kulmiss |

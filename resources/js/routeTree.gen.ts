@@ -32,6 +32,7 @@ import { Route as authInviteTokenRouteImport } from './routes/(auth)/invite/$tok
 import { Route as AuthenticatedAcademicIndexRouteImport } from './routes/_authenticated/academic/index'
 import { Route as AuthenticatedActivityIndexRouteImport } from './routes/_authenticated/activity/index'
 import { Route as AuthenticatedAttendanceIndexRouteImport } from './routes/_authenticated/attendance/index'
+import { Route as AuthenticatedBehaviourIndexRouteImport } from './routes/_authenticated/behaviour/index'
 import { Route as AuthenticatedBranchesIndexRouteImport } from './routes/_authenticated/branches/index'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar/index'
 import { Route as AuthenticatedCertificatesIndexRouteImport } from './routes/_authenticated/certificates/index'
@@ -72,6 +73,7 @@ import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/in
 import { Route as AdminSchoolsIdRouteImport } from './routes/admin/schools/$id'
 import { Route as AuthenticatedAttendanceKioskIndexRouteImport } from './routes/_authenticated/attendance/kiosk/index'
 import { Route as AuthenticatedPortalAttendanceIdRouteImport } from './routes/_authenticated/portal/attendance/$id'
+import { Route as AuthenticatedPortalBehaviourIdRouteImport } from './routes/_authenticated/portal/behaviour/$id'
 import { Route as AuthenticatedPortalFeesIdRouteImport } from './routes/_authenticated/portal/fees/$id'
 import { Route as AuthenticatedPortalHomeworkIdRouteImport } from './routes/_authenticated/portal/homework/$id'
 import { Route as AuthenticatedPortalQuizzesIdRouteImport } from './routes/_authenticated/portal/quizzes/$id'
@@ -195,6 +197,12 @@ const AuthenticatedAttendanceIndexRoute =
   AuthenticatedAttendanceIndexRouteImport.update({
     id: '/attendance/',
     path: '/attendance/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBehaviourIndexRoute =
+  AuthenticatedBehaviourIndexRouteImport.update({
+    id: '/behaviour/',
+    path: '/behaviour/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedBranchesIndexRoute =
@@ -424,6 +432,12 @@ const AuthenticatedPortalAttendanceIdRoute =
     path: '/portal/attendance/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalBehaviourIdRoute =
+  AuthenticatedPortalBehaviourIdRouteImport.update({
+    id: '/portal/behaviour/$id',
+    path: '/portal/behaviour/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPortalFeesIdRoute =
   AuthenticatedPortalFeesIdRouteImport.update({
     id: '/portal/fees/$id',
@@ -498,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/academic/': typeof AuthenticatedAcademicIndexRoute
   '/activity/': typeof AuthenticatedActivityIndexRoute
   '/attendance/': typeof AuthenticatedAttendanceIndexRoute
+  '/behaviour/': typeof AuthenticatedBehaviourIndexRoute
   '/branches/': typeof AuthenticatedBranchesIndexRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/certificates/': typeof AuthenticatedCertificatesIndexRoute
@@ -523,6 +538,7 @@ export interface FileRoutesByFullPath {
   '/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/portal/behaviour/$id': typeof AuthenticatedPortalBehaviourIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
   '/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
@@ -566,6 +582,7 @@ export interface FileRoutesByTo {
   '/academic': typeof AuthenticatedAcademicIndexRoute
   '/activity': typeof AuthenticatedActivityIndexRoute
   '/attendance': typeof AuthenticatedAttendanceIndexRoute
+  '/behaviour': typeof AuthenticatedBehaviourIndexRoute
   '/branches': typeof AuthenticatedBranchesIndexRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
   '/certificates': typeof AuthenticatedCertificatesIndexRoute
@@ -591,6 +608,7 @@ export interface FileRoutesByTo {
   '/today': typeof AuthenticatedTodayIndexRoute
   '/admin/schools': typeof AdminSchoolsIndexRoute
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/portal/behaviour/$id': typeof AuthenticatedPortalBehaviourIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
   '/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
@@ -638,6 +656,7 @@ export interface FileRoutesById {
   '/_authenticated/academic/': typeof AuthenticatedAcademicIndexRoute
   '/_authenticated/activity/': typeof AuthenticatedActivityIndexRoute
   '/_authenticated/attendance/': typeof AuthenticatedAttendanceIndexRoute
+  '/_authenticated/behaviour/': typeof AuthenticatedBehaviourIndexRoute
   '/_authenticated/branches/': typeof AuthenticatedBranchesIndexRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/_authenticated/certificates/': typeof AuthenticatedCertificatesIndexRoute
@@ -663,6 +682,7 @@ export interface FileRoutesById {
   '/_authenticated/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
   '/_authenticated/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/_authenticated/portal/behaviour/$id': typeof AuthenticatedPortalBehaviourIdRoute
   '/_authenticated/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/_authenticated/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
   '/_authenticated/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
@@ -710,6 +730,7 @@ export interface FileRouteTypes {
     | '/academic/'
     | '/activity/'
     | '/attendance/'
+    | '/behaviour/'
     | '/branches/'
     | '/calendar/'
     | '/certificates/'
@@ -735,6 +756,7 @@ export interface FileRouteTypes {
     | '/today/'
     | '/admin/schools/'
     | '/portal/attendance/$id'
+    | '/portal/behaviour/$id'
     | '/portal/fees/$id'
     | '/portal/homework/$id'
     | '/portal/quizzes/$id'
@@ -778,6 +800,7 @@ export interface FileRouteTypes {
     | '/academic'
     | '/activity'
     | '/attendance'
+    | '/behaviour'
     | '/branches'
     | '/calendar'
     | '/certificates'
@@ -803,6 +826,7 @@ export interface FileRouteTypes {
     | '/today'
     | '/admin/schools'
     | '/portal/attendance/$id'
+    | '/portal/behaviour/$id'
     | '/portal/fees/$id'
     | '/portal/homework/$id'
     | '/portal/quizzes/$id'
@@ -849,6 +873,7 @@ export interface FileRouteTypes {
     | '/_authenticated/academic/'
     | '/_authenticated/activity/'
     | '/_authenticated/attendance/'
+    | '/_authenticated/behaviour/'
     | '/_authenticated/branches/'
     | '/_authenticated/calendar/'
     | '/_authenticated/certificates/'
@@ -874,6 +899,7 @@ export interface FileRouteTypes {
     | '/_authenticated/today/'
     | '/admin/schools/'
     | '/_authenticated/portal/attendance/$id'
+    | '/_authenticated/portal/behaviour/$id'
     | '/_authenticated/portal/fees/$id'
     | '/_authenticated/portal/homework/$id'
     | '/_authenticated/portal/quizzes/$id'
@@ -1058,6 +1084,13 @@ declare module '@tanstack/react-router' {
       path: '/attendance'
       fullPath: '/attendance/'
       preLoaderRoute: typeof AuthenticatedAttendanceIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/behaviour/': {
+      id: '/_authenticated/behaviour/'
+      path: '/behaviour'
+      fullPath: '/behaviour/'
+      preLoaderRoute: typeof AuthenticatedBehaviourIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/branches/': {
@@ -1340,6 +1373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAttendanceIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/behaviour/$id': {
+      id: '/_authenticated/portal/behaviour/$id'
+      path: '/portal/behaviour/$id'
+      fullPath: '/portal/behaviour/$id'
+      preLoaderRoute: typeof AuthenticatedPortalBehaviourIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/fees/$id': {
       id: '/_authenticated/portal/fees/$id'
       path: '/portal/fees/$id'
@@ -1428,6 +1468,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcademicIndexRoute: typeof AuthenticatedAcademicIndexRoute
   AuthenticatedActivityIndexRoute: typeof AuthenticatedActivityIndexRoute
   AuthenticatedAttendanceIndexRoute: typeof AuthenticatedAttendanceIndexRoute
+  AuthenticatedBehaviourIndexRoute: typeof AuthenticatedBehaviourIndexRoute
   AuthenticatedBranchesIndexRoute: typeof AuthenticatedBranchesIndexRoute
   AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
   AuthenticatedCertificatesIndexRoute: typeof AuthenticatedCertificatesIndexRoute
@@ -1451,6 +1492,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTimetableIndexRoute: typeof AuthenticatedTimetableIndexRoute
   AuthenticatedTodayIndexRoute: typeof AuthenticatedTodayIndexRoute
   AuthenticatedPortalAttendanceIdRoute: typeof AuthenticatedPortalAttendanceIdRoute
+  AuthenticatedPortalBehaviourIdRoute: typeof AuthenticatedPortalBehaviourIdRoute
   AuthenticatedPortalFeesIdRoute: typeof AuthenticatedPortalFeesIdRoute
   AuthenticatedPortalHomeworkIdRoute: typeof AuthenticatedPortalHomeworkIdRoute
   AuthenticatedPortalQuizzesIdRoute: typeof AuthenticatedPortalQuizzesIdRoute
@@ -1472,6 +1514,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcademicIndexRoute: AuthenticatedAcademicIndexRoute,
   AuthenticatedActivityIndexRoute: AuthenticatedActivityIndexRoute,
   AuthenticatedAttendanceIndexRoute: AuthenticatedAttendanceIndexRoute,
+  AuthenticatedBehaviourIndexRoute: AuthenticatedBehaviourIndexRoute,
   AuthenticatedBranchesIndexRoute: AuthenticatedBranchesIndexRoute,
   AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
   AuthenticatedCertificatesIndexRoute: AuthenticatedCertificatesIndexRoute,
@@ -1495,6 +1538,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTimetableIndexRoute: AuthenticatedTimetableIndexRoute,
   AuthenticatedTodayIndexRoute: AuthenticatedTodayIndexRoute,
   AuthenticatedPortalAttendanceIdRoute: AuthenticatedPortalAttendanceIdRoute,
+  AuthenticatedPortalBehaviourIdRoute: AuthenticatedPortalBehaviourIdRoute,
   AuthenticatedPortalFeesIdRoute: AuthenticatedPortalFeesIdRoute,
   AuthenticatedPortalHomeworkIdRoute: AuthenticatedPortalHomeworkIdRoute,
   AuthenticatedPortalQuizzesIdRoute: AuthenticatedPortalQuizzesIdRoute,

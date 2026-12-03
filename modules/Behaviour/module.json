@@ -1,0 +1,25 @@
+{
+    "key": "behaviour",
+    "name": "Behaviour",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Behaviour\\Providers\\BehaviourServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "behaviour.record", "label": "permissions.behaviour_record" },
+        { "key": "behaviour.manage", "label": "permissions.behaviour_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["behaviour.record", "behaviour.manage"],
+        "vice_principal": ["behaviour.record", "behaviour.manage"],
+        "registrar": ["behaviour.record", "behaviour.manage"],
+        "teacher": ["behaviour.record"]
+    },
+    "settings": {
+        "behaviour.tell_parents": { "default": false, "rules": ["boolean"] }
+    },
+    "menu": [
+        { "key": "behaviour", "label": "behaviour.menu", "path": "/behaviour", "icon": "behaviour", "permission": "behaviour.record", "group": "teaching" }
+    ]
+}
