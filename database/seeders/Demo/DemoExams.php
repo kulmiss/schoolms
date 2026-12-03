@@ -31,10 +31,13 @@ use Random\Randomizer;
  * Exams for a demo school (Phase 4): in every term of last year and this year,
  * CAT 1 (15%), CAT 2 (15%) and End of term (70%) for school classes, and one
  * "Term review" (100%, words only) for KG classes. Exams are open for marks from their
- * first day until 30 days after the last; then closed. Later ones are drafts.
+ * first day until 21 days after the last; then published. Later ones are drafts.
  */
 final class DemoExams
 {
+    /** Days after an exam in which teachers enter marks; then results are published. */
+    private const MARKING_DAYS = 21;
+
     public function __construct(
         private readonly ExamPlanner $planner,
         private readonly Grading $grading,
@@ -96,16 +99,17 @@ final class DemoExams
                     $exam = $this->planner->create($term, $type, [
                         'name' => $name, 'weight_bp' => $weight, 'starts_on' => $from->toDateString(), 'ends_on' => $to->toDateString(),
                     ], $forClasses);
-                    // Teachers get 30 days after an exam to enter its marks.
+                    // Teachers get three weeks after an exam to enter its marks.
                     $status = match (true) {
                         $from->toDateString() > $today => 'draft',
-                        $to->addDays(30)->toDateString() < $today => 'closed',
+                        $to->addDays(self::MARKING_DAYS)->toDateString() < $today => 'closed',
                         default => 'open',
                     };
-                    // Last year's results were published 30 days after each exam.
-                    $published = $year->id === $previous->id;
+                    // Results are published when the marking time is over: all of last year, and this year's exams whose
+                    // marking time is over (so parents see this year's results and the chart in the portal).
+                    $published = $year->id === $previous->id || $status === 'closed';
                     $exam->update($published
-                        ? ['status' => 'published', 'published_at' => $to->addDays(30)->setTime(15, 0)]
+                        ? ['status' => 'published', 'published_at' => $to->addDays(self::MARKING_DAYS)->setTime(15, 0)]
                         : ['status' => $status]);
                     $this->timetable($exam, $from, $to);
                     $count++;

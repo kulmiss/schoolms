@@ -87,11 +87,12 @@ final class DemoSchoolBuilder
         private readonly DemoPapers $papers,
         private readonly DemoFees $fees,
         private readonly DemoFinance $finance,
+        private readonly DemoCommunication $communication,
         private readonly CurrentSchool $context,
     ) {}
 
     /**
-     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int, fees: array{charges: int, payments: int}}
+     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int, fees: array{charges: int, payments: int}, communication: array{notices: int, homework: int, quizzes: int, behaviour: int, surveys: int, conversations: int}|null}
      */
     public function build(User $owner, DemoProfile $profile): array
     {
@@ -131,11 +132,15 @@ final class DemoSchoolBuilder
         $fees = $this->activity->quietly(fn (): array => $this->fees->fill($school, $current, $cashiers === [] ? [$own] : $cashiers, $own, $profile->seed));
         $this->activity->quietly(fn (): int => $this->finance->fill($school, $owner, $cashiers[0] ?? $own, $students, $profile->seed));
 
+        // Phase 6 (notices, homework, quiz, behaviour, survey, messages) for the school with the demo parent.
+        $communication = $profile->parentUser === null ? null
+            : $this->activity->quietly(fn (): array => $this->communication->fill($school, $owner, $profile->parentUser));
+
         // Last year is read-only now, as a school would have it.
         $previous->update(['archived_at' => Carbon::parse($profile->previous[2])->addDays(14)]);
 
         return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance, 'exams' => $exams, 'papers' => $papers,
-            'fees' => $fees];
+            'fees' => $fees, 'communication' => $communication];
     }
 
     /**
@@ -474,13 +479,14 @@ final class DemoSchoolBuilder
 
             foreach ($row['sections'] as $section) {
                 for ($n = 0; $n < $profile->perSection[$level]; $n++) {
-                    // The demo parent account has two children: the very first student and one two classes up.
+                    // The demo parent account has two children: the very first student, and one in primary school
+                    // (Grade 4 or up; positions count from 0) who signs in and has exam results — or, with no primary classes, two classes up.
                     $family = null;
 
                     if (! $parentLinked) {
                         if ($parentFamily === null) {
                             $family = $parentFamily = $this->newFamily($profile, $profile->parentUser);
-                        } elseif ($index >= 2) {
+                        } elseif (in_array('primary', $profile->levels, true) ? $level === 'primary' && $row['position'] >= 3 : $index >= 2) {
                             $family = $parentFamily;
                             $parentLinked = true;
                         }

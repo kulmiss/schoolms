@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
 use App\Settings\SchoolSettings as SettingsStore;
+use Database\Seeders\Demo\DemoCommunication;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Academic\Models\AcademicYear;
@@ -19,6 +20,7 @@ use Modules\Academic\Models\Term;
 use Modules\Attendance\Models\AttendanceAlert;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\StaffAttendance;
+use Modules\Behaviour\Models\BehaviourRecord;
 use Modules\Calendar\SchoolCalendar;
 use Modules\Certificates\Models\CertificateIssue;
 use Modules\Exams\ExamPlanner;
@@ -38,6 +40,11 @@ use Modules\Fees\Models\Refund;
 use Modules\Fees\Models\SiblingRule;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Finance\Models\FinanceEntry;
+use Modules\Homework\Models\Homework;
+use Modules\Messages\Models\ConversationMessage;
+use Modules\Notices\Models\Notice;
+use Modules\Quizzes\Models\Quiz;
+use Modules\Quizzes\Models\QuizItem;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
@@ -45,6 +52,8 @@ use Modules\Students\Models\Guardian;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentGuardian;
 use Modules\Students\Models\StudentMedical;
+use Modules\Surveys\Models\Survey;
+use Modules\Surveys\Models\SurveyRecipient;
 use Modules\Timetable\Models\Substitution;
 use Modules\Timetable\Models\TimetableEntry;
 use RuntimeException;
@@ -203,14 +212,28 @@ final class DemoSeederTest extends TestCase
             $this->assertGreaterThan(10, TimetableEntry::query()->where('teacher_id', $halima->id)->count());
             $this->assertTrue(Role::query()->where('name', 'Librarian')->exists());
             $this->assertTrue(Role::query()->onlyTrashed()->where('name', 'Old exam team')->exists());
+
+            // Phase 6: the older child signs in; something of each new module is there to try.
+            $child = Student::query()->whereHas('user', fn ($q) => $q->where('username', DemoCommunication::STUDENT_USERNAME))->sole();
+            $this->assertSame(1, StudentGuardian::query()->where('guardian_id', $mary->id)->where('student_id', $child->id)->count());
+            $this->assertSame(2, Notice::query()->count());
+            $this->assertSame(3, Homework::query()->count());
+            $this->assertSame(1, Quiz::query()->count());
+            $this->assertSame(5, QuizItem::query()->count());
+            $this->assertSame(['incident' => 1, 'merit' => 1], BehaviourRecord::query()->where('student_id', $child->id)->pluck('kind')->countBy()->sortKeys()->all());
+            $this->assertNotNull(BehaviourRecord::query()->where('kind', 'merit')->value('told_at'), 'the parent was told about the merit');
+            $this->assertNotNull(Survey::query()->sole()->sent_at);
+            // Only the demo parent has a sign-in, so the whole-school survey reaches her alone.
+            $this->assertSame([$mary->user_id], SurveyRecipient::query()->pluck('user_id')->all());
+            $this->assertSame(2, ConversationMessage::query()->count());
         });
 
         // Tests run as "testing", not "local": no Super Admin account is made.
         $this->assertFalse(User::query()->whereNotNull('platform_role')->exists());
 
-        foreach (['demo.teacher1' => 'Halima Noor', 'demo.hope.owner' => 'Hana Tesfaye', 'demo.skills.owner' => 'Hodan Warsame'] as $login => $name) {
+        foreach ([DemoCommunication::STUDENT_USERNAME => null, 'demo.teacher1' => 'Halima Noor', 'demo.hope.owner' => 'Hana Tesfaye', 'demo.skills.owner' => 'Hodan Warsame'] as $login => $name) {
             $this->fromApp()->postJson('/api/v1/auth/login', ['login' => $login, 'password' => DemoSeeder::PASSWORD])
-                ->assertOk()->assertJsonPath('user.name', $name);
+                ->assertOk()->assertJsonPath('user.name', $name ?? User::query()->where('username', $login)->value('name'));
             $this->postJson('/api/v1/auth/logout');
         }
     }
