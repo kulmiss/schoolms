@@ -164,3 +164,4 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D158 | 2026-12-03 | Leave is approved by the principal or vice principal (and the owner); teachers cannot approve (Q87: A) | Owner's answer | Kulmiss |
 | D159 | 2026-12-03 | Lesson plans per class, subject and week; approval is a school switch (off at first); when on, the principal or vice approves or sends back with a note (Q88: A) | Owner's answer | Kulmiss |
 | D160 | 2026-12-03 | Class diary: after each lesson the teacher writes what was taught; "parents see the diary" is a switch per class (off at first); students of that class see it too (Q89: A) | Owner's answer | Kulmiss |
+| D161 | 2026-12-04 | Unpaid absent days for the pay cut = approved unpaid leave (counted by itself) + days the owner types per person in the payroll; missing check-ins are only shown as a hint, never cut by themselves (Q90: A) | Owner's answer | Kulmiss |

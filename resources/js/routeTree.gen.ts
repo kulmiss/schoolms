@@ -42,6 +42,7 @@ import { Route as AuthenticatedFinanceIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedHomeworkIndexRouteImport } from './routes/_authenticated/homework/index'
 import { Route as AuthenticatedIdCardsIndexRouteImport } from './routes/_authenticated/id-cards/index'
 import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
+import { Route as AuthenticatedLeaveIndexRouteImport } from './routes/_authenticated/leave/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
 import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authenticated/messages/$id'
@@ -260,6 +261,11 @@ const AuthenticatedImportIndexRoute =
     path: '/import/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLeaveIndexRoute = AuthenticatedLeaveIndexRouteImport.update({
+  id: '/leave/',
+  path: '/leave/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMembersIndexRoute =
   AuthenticatedMembersIndexRouteImport.update({
     id: '/members/',
@@ -543,6 +549,7 @@ export interface FileRoutesByFullPath {
   '/homework/': typeof AuthenticatedHomeworkIndexRoute
   '/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/import/': typeof AuthenticatedImportIndexRoute
+  '/leave/': typeof AuthenticatedLeaveIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/notices/': typeof AuthenticatedNoticesIndexRoute
@@ -616,6 +623,7 @@ export interface FileRoutesByTo {
   '/homework': typeof AuthenticatedHomeworkIndexRoute
   '/id-cards': typeof AuthenticatedIdCardsIndexRoute
   '/import': typeof AuthenticatedImportIndexRoute
+  '/leave': typeof AuthenticatedLeaveIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
   '/notices': typeof AuthenticatedNoticesIndexRoute
@@ -693,6 +701,7 @@ export interface FileRoutesById {
   '/_authenticated/homework/': typeof AuthenticatedHomeworkIndexRoute
   '/_authenticated/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
+  '/_authenticated/leave/': typeof AuthenticatedLeaveIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/notices/': typeof AuthenticatedNoticesIndexRoute
@@ -770,6 +779,7 @@ export interface FileRouteTypes {
     | '/homework/'
     | '/id-cards/'
     | '/import/'
+    | '/leave/'
     | '/members/'
     | '/messages/'
     | '/notices/'
@@ -843,6 +853,7 @@ export interface FileRouteTypes {
     | '/homework'
     | '/id-cards'
     | '/import'
+    | '/leave'
     | '/members'
     | '/messages'
     | '/notices'
@@ -919,6 +930,7 @@ export interface FileRouteTypes {
     | '/_authenticated/homework/'
     | '/_authenticated/id-cards/'
     | '/_authenticated/import/'
+    | '/_authenticated/leave/'
     | '/_authenticated/members/'
     | '/_authenticated/messages/'
     | '/_authenticated/notices/'
@@ -1193,6 +1205,13 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/import/'
       preLoaderRoute: typeof AuthenticatedImportIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/leave/': {
+      id: '/_authenticated/leave/'
+      path: '/leave'
+      fullPath: '/leave/'
+      preLoaderRoute: typeof AuthenticatedLeaveIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/members/': {
@@ -1538,6 +1557,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeworkIndexRoute: typeof AuthenticatedHomeworkIndexRoute
   AuthenticatedIdCardsIndexRoute: typeof AuthenticatedIdCardsIndexRoute
   AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
+  AuthenticatedLeaveIndexRoute: typeof AuthenticatedLeaveIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedNoticesIndexRoute: typeof AuthenticatedNoticesIndexRoute
@@ -1587,6 +1607,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeworkIndexRoute: AuthenticatedHomeworkIndexRoute,
   AuthenticatedIdCardsIndexRoute: AuthenticatedIdCardsIndexRoute,
   AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,
+  AuthenticatedLeaveIndexRoute: AuthenticatedLeaveIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedNoticesIndexRoute: AuthenticatedNoticesIndexRoute,

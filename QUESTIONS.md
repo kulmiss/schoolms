@@ -79,3 +79,8 @@ None.
 - Surveys: a survey can be changed only before it is sent. Once sent, the list of parents is fixed (parents who join later are not added).
 - Surveys: open until the end of a "last day" the school picks (school time), from today up to 90 days ahead.
 - Anonymous surveys: the answer is stored without the parent and without a time; the "who answered" list keeps only yes/no, and texts are shown in A–Z order, so the order cannot point to a person.
+- Leave: the days of a request count against the school year that holds its first day (or, between two years, the next year). A request cannot run into the next school year; ask for two parts.
+- Leave: working days follow the school calendar (weekends and school-wide holidays are not counted).
+- Leave: a request may not overlap another waiting or approved request of the same person; it may not use more days than are left (types with no limit excepted).
+- Leave: the person cancels their own waiting request; an approver cancels approved leave (not their own); refused and cancelled leave gives the days back.
+- Leave: the ready list (Annual 21, Sick 10, Maternity 90, Paternity 5, Unpaid no limit) is made the first time; the school changes or hides types.
