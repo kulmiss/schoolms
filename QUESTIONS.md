@@ -46,3 +46,8 @@ None.
 - Other income and expenses are not part of the cashier daily closing (that counts fee cash only, D110).
 - Income vs expenses: fees received (receipts not void, by payment date) minus fees given back (by the date given back) + other income − expenses, per month; default the last 12 months, at most 24. Modules plug income in through the core `IncomeSources` (the core never names Fees).
 - Collected vs owed: one school year, per class (the class the student was last placed in that year); cancelled fees left out; % collected with one decimal, rounded half up. Shown on the Fees "Reports" tab above the debtors list.
+- Notifications (Phase 6 step 1) is a core module (always on). Right `notifications.manage` (principal by default) switches channels for the school; each person picks channels per notification kind; "in the app" is always on.
+- Phone numbers for SMS/WhatsApp must be in international form (E.164, e.g. +254712345678); others are skipped with a note.
+- Sending is off on test servers (`SCHOOLMS_NOTIFICATIONS_FAKE=true` by default) and always off on the demo school; skipped items are marked "Not sent" and credits are given back.
+- Email: at most `SCHOOLMS_EMAIL_PER_HOUR` per school per hour (default 100), the rest wait; failed items are tried 3 times; a stuck item is retried after 30 minutes.
+- SMS credits: one part = 1 credit (160 letters, or 70 with non-Latin letters; longer texts are split into 153/67), one WhatsApp message = 1 credit.

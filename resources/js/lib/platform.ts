@@ -7,12 +7,13 @@ const ABILITIES: Record<PlatformRole, string[]> = {
     'schools.view',
     'schools.plan',
     'schools.status',
+    'schools.credits',
     'plans.manage',
     'features.manage',
     'audit.view',
   ],
   support: ['overview', 'schools.view'],
-  billing: ['overview', 'schools.view', 'schools.plan'],
+  billing: ['overview', 'schools.view', 'schools.plan', 'schools.credits'],
 }
 
 export function platformCan(me: Me | null, ability: string): boolean {

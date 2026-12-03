@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
+import { AdminCredits } from '@/modules/notifications/admin-credits'
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -233,6 +234,8 @@ export function AdminSchoolDetail() {
               </CardContent>
             </Card>
           )}
+
+          {platformCan(me, 'schools.credits') && <AdminCredits school={id} />}
 
           {canSwitch && data.features.length > 0 && (
             <Card className='lg:col-span-2'>

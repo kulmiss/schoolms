@@ -43,4 +43,18 @@ return [
         'redirect' => env('APP_URL').'/auth/google/callback',
     ],
 
+    // SMS and WhatsApp from the platform (D118, D119). Schools may use their own Twilio keys instead.
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'sms_from' => env('TWILIO_SMS_FROM'),
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'),
+    ],
+
+    // Push notifications (PWA). Make the keys once with: php artisan notifications:vapid
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', env('APP_URL')),
+    ],
 ];

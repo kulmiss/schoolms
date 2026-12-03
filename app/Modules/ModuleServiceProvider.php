@@ -10,7 +10,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Base for a module's service provider. Loads the module's migrations, its texts (Lang/*.json) and its school
  * API routes (Routes/api.php) behind the same security as core school routes:
- * signed in, school chosen, school active, staff security, and the module's ON/OFF switch.
+ * signed in, school chosen, school active, staff security, and the module's ON/OFF switch;
+ * and its Super Admin routes (Routes/platform.php), if it has any.
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -41,6 +42,13 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 // Core modules are always on; others answer 404-style "off" when switched off.
                 ...($module->core ? [] : ['feature:'.$module->key]),
             ])->prefix('api/v1')->name('api.v1.')->group($routes);
+        }
+
+        // Super Admin routes of the module (no school chosen; every route checks its platform ability).
+        $platform = $module->path.'/Routes/platform.php';
+
+        if (is_file($platform) && ! $this->app->routesAreCached()) {
+            Route::middleware(['api', 'auth:sanctum', 'throttle:120,1'])->prefix('api/v1/platform')->name('api.v1.platform.')->group($platform);
         }
     }
 }

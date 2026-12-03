@@ -23,6 +23,9 @@ use App\Models\User;
 use App\Modules\ModuleInstaller;
 use App\Money\MoneyInUse;
 use App\Money\NoMoneyInUse;
+use App\Notify\NotificationTypes;
+use App\Notify\Notifier;
+use App\Notify\NullNotifier;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
 use App\RecycleBin\RecycleBin;
@@ -61,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(FeeLock::class, NoFeeLock::class);
         $this->app->bindIf(PdfRenderer::class, MpdfRenderer::class);
         $this->app->bindIf(MoneyInUse::class, NoMoneyInUse::class);
+        // Notifications (Phase 6): modules register their kinds; the Notifications module sends.
+        $this->app->singleton(NotificationTypes::class);
+        $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 
     public function boot(): void

@@ -17,4 +17,14 @@ return [
         // Bigger images are refused before they are opened (protects the server memory).
         'max_pixels' => 40_000_000,
     ],
+
+    // Notifications (Phase 6).
+    'notifications' => [
+        // Emails sent per hour at most, for all schools together (cPanel mail limits).
+        'email_per_hour' => (int) env('SCHOOLMS_EMAIL_PER_HOUR', 100),
+        // Deliveries handled per channel each minute.
+        'batch' => 100,
+        // true = nothing leaves the server (local work); deliveries are marked "not sent". Demo schools never send.
+        'fake' => (bool) env('SCHOOLMS_NOTIFICATIONS_FAKE', true),
+    ],
 ];

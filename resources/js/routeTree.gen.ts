@@ -41,12 +41,15 @@ import { Route as AuthenticatedFinanceIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedIdCardsIndexRouteImport } from './routes/_authenticated/id-cards/index'
 import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
+import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsLevelsRouteImport } from './routes/_authenticated/settings/levels'
+import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
+import { Route as AuthenticatedSettingsSchoolNotificationsRouteImport } from './routes/_authenticated/settings/school-notifications'
 import { Route as AuthenticatedSettingsSchoolSecurityRouteImport } from './routes/_authenticated/settings/school-security'
 import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings/security'
 import { Route as AuthenticatedSetupIndexRouteImport } from './routes/_authenticated/setup/index'
@@ -230,6 +233,12 @@ const AuthenticatedMembersIndexRoute =
     path: '/members/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNotificationsIndexRoute =
+  AuthenticatedNotificationsIndexRouteImport.update({
+    id: '/notifications/',
+    path: '/notifications/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRecycleBinIndexRoute =
   AuthenticatedRecycleBinIndexRouteImport.update({
     id: '/recycle-bin/',
@@ -263,6 +272,18 @@ const AuthenticatedSettingsLevelsRoute =
   AuthenticatedSettingsLevelsRouteImport.update({
     id: '/levels',
     path: '/levels',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedSettingsNotificationsRoute =
+  AuthenticatedSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedSettingsSchoolNotificationsRoute =
+  AuthenticatedSettingsSchoolNotificationsRouteImport.update({
+    id: '/school-notifications',
+    path: '/school-notifications',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
 const AuthenticatedSettingsSchoolSecurityRoute =
@@ -353,6 +374,8 @@ export interface FileRoutesByFullPath {
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/staff/$id': typeof AuthenticatedStaffIdRoute
@@ -371,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/import/': typeof AuthenticatedImportIndexRoute
   '/members/': typeof AuthenticatedMembersIndexRoute
+  '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -402,6 +426,8 @@ export interface FileRoutesByTo {
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
   '/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/staff/$id': typeof AuthenticatedStaffIdRoute
@@ -420,6 +446,7 @@ export interface FileRoutesByTo {
   '/id-cards': typeof AuthenticatedIdCardsIndexRoute
   '/import': typeof AuthenticatedImportIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
+  '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -455,6 +482,8 @@ export interface FileRoutesById {
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/levels': typeof AuthenticatedSettingsLevelsRoute
+  '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/_authenticated/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
   '/_authenticated/settings/school-security': typeof AuthenticatedSettingsSchoolSecurityRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/_authenticated/staff/$id': typeof AuthenticatedStaffIdRoute
@@ -473,6 +502,7 @@ export interface FileRoutesById {
   '/_authenticated/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
+  '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -508,6 +538,8 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
+    | '/settings/notifications'
+    | '/settings/school-notifications'
     | '/settings/school-security'
     | '/settings/security'
     | '/staff/$id'
@@ -526,6 +558,7 @@ export interface FileRouteTypes {
     | '/id-cards/'
     | '/import/'
     | '/members/'
+    | '/notifications/'
     | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
@@ -557,6 +590,8 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
+    | '/settings/notifications'
+    | '/settings/school-notifications'
     | '/settings/school-security'
     | '/settings/security'
     | '/staff/$id'
@@ -575,6 +610,7 @@ export interface FileRouteTypes {
     | '/id-cards'
     | '/import'
     | '/members'
+    | '/notifications'
     | '/recycle-bin'
     | '/roles'
     | '/settings'
@@ -609,6 +645,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/levels'
+    | '/_authenticated/settings/notifications'
+    | '/_authenticated/settings/school-notifications'
     | '/_authenticated/settings/school-security'
     | '/_authenticated/settings/security'
     | '/_authenticated/staff/$id'
@@ -627,6 +665,7 @@ export interface FileRouteTypes {
     | '/_authenticated/id-cards/'
     | '/_authenticated/import/'
     | '/_authenticated/members/'
+    | '/_authenticated/notifications/'
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
@@ -879,6 +918,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMembersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notifications/': {
+      id: '/_authenticated/notifications/'
+      path: '/notifications'
+      fullPath: '/notifications/'
+      preLoaderRoute: typeof AuthenticatedNotificationsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/recycle-bin/': {
       id: '/_authenticated/recycle-bin/'
       path: '/recycle-bin'
@@ -919,6 +965,20 @@ declare module '@tanstack/react-router' {
       path: '/levels'
       fullPath: '/settings/levels'
       preLoaderRoute: typeof AuthenticatedSettingsLevelsRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/settings/notifications': {
+      id: '/_authenticated/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/settings/school-notifications': {
+      id: '/_authenticated/settings/school-notifications'
+      path: '/school-notifications'
+      fullPath: '/settings/school-notifications'
+      preLoaderRoute: typeof AuthenticatedSettingsSchoolNotificationsRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
     '/_authenticated/settings/school-security': {
@@ -1012,6 +1072,8 @@ interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAppearanceRoute: typeof AuthenticatedSettingsAppearanceRoute
   AuthenticatedSettingsLevelsRoute: typeof AuthenticatedSettingsLevelsRoute
+  AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
+  AuthenticatedSettingsSchoolNotificationsRoute: typeof AuthenticatedSettingsSchoolNotificationsRoute
   AuthenticatedSettingsSchoolSecurityRoute: typeof AuthenticatedSettingsSchoolSecurityRoute
   AuthenticatedSettingsSecurityRoute: typeof AuthenticatedSettingsSecurityRoute
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
@@ -1022,6 +1084,10 @@ const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteCh
     AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
     AuthenticatedSettingsAppearanceRoute: AuthenticatedSettingsAppearanceRoute,
     AuthenticatedSettingsLevelsRoute: AuthenticatedSettingsLevelsRoute,
+    AuthenticatedSettingsNotificationsRoute:
+      AuthenticatedSettingsNotificationsRoute,
+    AuthenticatedSettingsSchoolNotificationsRoute:
+      AuthenticatedSettingsSchoolNotificationsRoute,
     AuthenticatedSettingsSchoolSecurityRoute:
       AuthenticatedSettingsSchoolSecurityRoute,
     AuthenticatedSettingsSecurityRoute: AuthenticatedSettingsSecurityRoute,
@@ -1050,6 +1116,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIdCardsIndexRoute: typeof AuthenticatedIdCardsIndexRoute
   AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
+  AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedSetupIndexRoute: typeof AuthenticatedSetupIndexRoute
@@ -1077,6 +1144,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIdCardsIndexRoute: AuthenticatedIdCardsIndexRoute,
   AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
+  AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedSetupIndexRoute: AuthenticatedSetupIndexRoute,

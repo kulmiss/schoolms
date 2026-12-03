@@ -1,0 +1,98 @@
+{
+  "notifications": {
+    "title": "Notifications",
+    "description": "Messages from the school for you, newest first.",
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications: {{count}} new",
+    "bellUnread_other": "Notifications: {{count}} new",
+    "none": "Nothing yet.",
+    "seeAll": "See all",
+    "new": "New",
+    "readAll": "Mark all as read",
+    "choose": "Choose what you get",
+    "newer": "Newer",
+    "older": "Older",
+    "channels": {
+      "app": "In the app",
+      "push": "Phone / browser",
+      "email": "Email",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    },
+    "push": {
+      "on": "Notifications on this phone or computer: on.",
+      "off": "Get notifications on this phone or computer, even when SchoolMS is closed.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "blocked": "Your browser did not allow it. You can allow it in the browser's site settings.",
+      "notHere": "This browser cannot show notifications. Add SchoolMS to your home screen, or use Chrome, Edge, Firefox or Safari.",
+      "ask": "Get school news on this phone?",
+      "askLater": "Not now"
+    },
+    "settings": {
+      "title": "My notifications",
+      "description": "Choose how you hear about each thing. The app always keeps a copy.",
+      "none": "There is nothing to choose yet.",
+      "kind": "What",
+      "cell": "{{kind}} by {{channel}}",
+      "help": "SMS and WhatsApp go to the phone number in your account (with the country code, like +254…). Email goes to your confirmed email address."
+    },
+    "school": {
+      "title": "School notifications",
+      "description": "How the school may send notifications.",
+      "channelsHelp": "Switched off = nobody in the school gets it that way. SMS and WhatsApp cost credits (or use your own Twilio account).",
+      "credits": "SMS and WhatsApp credits",
+      "balance_one": "{{count}} credit left.",
+      "balance_other": "{{count}} credits left.",
+      "creditsHelp": "One SMS part (160 letters) or one WhatsApp message = 1 credit. Ask SchoolMS for more credits.",
+      "ownAccount": "The school's own Twilio account is used: no credits needed.",
+      "provider": "The school's own SMS account (Twilio)",
+      "providerHelp": "Instead of credits, the school can pay Twilio itself. Only the owner can set this.",
+      "sid": "Account SID",
+      "token": "Auth token",
+      "tokenKept": "Kept (leave empty to keep it)",
+      "smsFrom": "SMS number (+…)",
+      "whatsappFrom": "WhatsApp number (+…)",
+      "saveProvider": "Save account",
+      "removeProvider": "Stop using this account",
+      "removeHelp": "Then SMS and WhatsApp use the school's credits again.",
+      "saved": "Saved.",
+      "ownerOnly": "Only the owner can set the school's own SMS account.",
+      "providerShown": "The school's own Twilio account {{sid}} is used."
+    },
+    "admin": {
+      "title": "SMS and WhatsApp credits",
+      "amount": "Credits (+ or −)",
+      "note": "Note (e.g. paid by M-Pesa)",
+      "add": "Add",
+      "added": "Saved.",
+      "needAmount": "Write a whole number, not 0.",
+      "needNote": "Write a note.",
+      "kinds": {
+        "added": "Added",
+        "used": "Used",
+        "returned": "Given back"
+      }
+    }
+  },
+  "activity": {
+    "actions": {
+      "notifications": {
+        "channels_saved": "Changed how the school sends notifications",
+        "provider_saved": "Saved the school's own SMS account",
+        "provider_removed": "Stopped using the school's own SMS account"
+      }
+    },
+    "things": {
+      "school_settings": "school settings"
+    },
+    "fields": {
+      "push": "Push",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp",
+      "account": "Account",
+      "sms_from": "SMS number",
+      "whatsapp_from": "WhatsApp number"
+    }
+  }
+}
