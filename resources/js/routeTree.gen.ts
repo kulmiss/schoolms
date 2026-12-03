@@ -49,6 +49,8 @@ import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNoticesIndexRouteImport } from './routes/_authenticated/notices/index'
 import { Route as AuthenticatedNoticesIdRouteImport } from './routes/_authenticated/notices/$id'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
+import { Route as AuthenticatedPayrollIndexRouteImport } from './routes/_authenticated/payroll/index'
+import { Route as AuthenticatedPayslipsIndexRouteImport } from './routes/_authenticated/payslips/index'
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedPortalMeRouteImport } from './routes/_authenticated/portal/me'
 import { Route as AuthenticatedPortalRequestsRouteImport } from './routes/_authenticated/portal/requests'
@@ -298,6 +300,18 @@ const AuthenticatedNotificationsIndexRoute =
   AuthenticatedNotificationsIndexRouteImport.update({
     id: '/notifications/',
     path: '/notifications/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPayrollIndexRoute =
+  AuthenticatedPayrollIndexRouteImport.update({
+    id: '/payroll/',
+    path: '/payroll/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPayslipsIndexRoute =
+  AuthenticatedPayslipsIndexRouteImport.update({
+    id: '/payslips/',
+    path: '/payslips/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPortalIndexRoute =
@@ -554,6 +568,8 @@ export interface FileRoutesByFullPath {
   '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/notices/': typeof AuthenticatedNoticesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
+  '/payroll/': typeof AuthenticatedPayrollIndexRoute
+  '/payslips/': typeof AuthenticatedPayslipsIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
   '/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -628,6 +644,8 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesIndexRoute
   '/notices': typeof AuthenticatedNoticesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
+  '/payroll': typeof AuthenticatedPayrollIndexRoute
+  '/payslips': typeof AuthenticatedPayslipsIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
   '/quizzes': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
@@ -706,6 +724,8 @@ export interface FileRoutesById {
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/notices/': typeof AuthenticatedNoticesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
+  '/_authenticated/payroll/': typeof AuthenticatedPayrollIndexRoute
+  '/_authenticated/payslips/': typeof AuthenticatedPayslipsIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
@@ -784,6 +804,8 @@ export interface FileRouteTypes {
     | '/messages/'
     | '/notices/'
     | '/notifications/'
+    | '/payroll/'
+    | '/payslips/'
     | '/portal/'
     | '/quizzes/'
     | '/recycle-bin/'
@@ -858,6 +880,8 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notices'
     | '/notifications'
+    | '/payroll'
+    | '/payslips'
     | '/portal'
     | '/quizzes'
     | '/recycle-bin'
@@ -935,6 +959,8 @@ export interface FileRouteTypes {
     | '/_authenticated/messages/'
     | '/_authenticated/notices/'
     | '/_authenticated/notifications/'
+    | '/_authenticated/payroll/'
+    | '/_authenticated/payslips/'
     | '/_authenticated/portal/'
     | '/_authenticated/quizzes/'
     | '/_authenticated/recycle-bin/'
@@ -1256,6 +1282,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/payroll/': {
+      id: '/_authenticated/payroll/'
+      path: '/payroll'
+      fullPath: '/payroll/'
+      preLoaderRoute: typeof AuthenticatedPayrollIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payslips/': {
+      id: '/_authenticated/payslips/'
+      path: '/payslips'
+      fullPath: '/payslips/'
+      preLoaderRoute: typeof AuthenticatedPayslipsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/': {
       id: '/_authenticated/portal/'
       path: '/portal'
@@ -1562,6 +1602,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedNoticesIndexRoute: typeof AuthenticatedNoticesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
+  AuthenticatedPayrollIndexRoute: typeof AuthenticatedPayrollIndexRoute
+  AuthenticatedPayslipsIndexRoute: typeof AuthenticatedPayslipsIndexRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedQuizzesIndexRoute: typeof AuthenticatedQuizzesIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
@@ -1612,6 +1654,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedNoticesIndexRoute: AuthenticatedNoticesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
+  AuthenticatedPayrollIndexRoute: AuthenticatedPayrollIndexRoute,
+  AuthenticatedPayslipsIndexRoute: AuthenticatedPayslipsIndexRoute,
   AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
   AuthenticatedQuizzesIndexRoute: AuthenticatedQuizzesIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,

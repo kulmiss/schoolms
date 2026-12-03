@@ -84,3 +84,9 @@ None.
 - Leave: a request may not overlap another waiting or approved request of the same person; it may not use more days than are left (types with no limit excepted).
 - Leave: the person cancels their own waiting request; an approver cancels approved leave (not their own); refused and cancelled leave gives the days back.
 - Leave: the ready list (Annual 21, Sick 10, Maternity 90, Paternity 5, Unpaid no limit) is made the first time; the school changes or hides types.
+- Payroll: the absence cut is worked out on the basic pay only (allowances stay whole); % of basic means % of the full basic pay.
+- Payroll: allowances come first, then deductions; "% of gross" deductions use the gross after the cut and allowances.
+- Payroll: a month's payroll can be made for this month or earlier months; one per month; a draft can be worked out again (days the owner typed stay) or thrown away; approved months are locked.
+- Payroll: who is on it = active members with pay set and "on the monthly payroll" ticked; people taken off disappear from a draft when it is worked out again.
+- Payroll: missing check-ins are shown only in schools where staff check in at all.
+- Payroll: amounts are typed without thousands separators (25000.00), like everywhere else in the app.
