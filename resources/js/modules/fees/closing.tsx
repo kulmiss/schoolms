@@ -132,9 +132,11 @@ function Item({
   strong?: boolean
 }) {
   return (
-    <div>
+    <div className='min-w-0'>
       <dt className='text-muted-foreground'>{label}</dt>
-      <dd className={`tabular-nums ${strong ? 'font-semibold' : ''}`}>
+      <dd
+        className={`[overflow-wrap:anywhere] tabular-nums ${strong ? 'font-semibold' : ''}`}
+      >
         {value}
       </dd>
     </div>
