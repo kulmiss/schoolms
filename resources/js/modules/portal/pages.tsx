@@ -24,7 +24,7 @@ import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { childApi, type ParentExam, portalApi } from './api'
 
-function Page({
+export function Page({
   title,
   children,
 }: {

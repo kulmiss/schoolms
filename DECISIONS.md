@@ -141,3 +141,6 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D135 | 2026-12-03 | Parent "simple mode" is a switch: bigger text and buttons, only the essentials (today, fees owed, latest results, notices); parents can switch back (Q64: A) | Owner's answer | Kulmiss |
 | D136 | 2026-12-03 | Certificate/letter requests: the parent picks a letter type, the office issues it in Certificates, the parent downloads the PDF in the portal (Q65: A) | Owner's answer | Kulmiss |
 | D137 | 2026-12-03 | Parents see their child's class position only if the school turns it on (off at first) (Q66: A) | Owner's answer | Kulmiss |
+| D138 | 2026-12-03 | Homework: a teacher posts for the sections (and subjects) they teach; principal and vice principal see all and may post for any class (Q67: A) | Owner's answer | Kulmiss |
+| D139 | 2026-12-03 | Homework may have one private file (PDF or picture, up to 5 MB) for that class's students, their parents and staff; students upload nothing (Q68: A) | Owner's answer | Kulmiss |
+| D140 | 2026-12-03 | The "due tomorrow" homework reminder goes to students and parents at an hour the school chooses (17:00 at first), on the day before the due day (Q69: C) | Owner's answer | Kulmiss |
