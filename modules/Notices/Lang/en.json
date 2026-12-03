@@ -1,0 +1,15 @@
+{
+    "permissions.notices_send": "Send notices (teachers: to the classes they teach)",
+    "permissions.notices_send_all": "Send notices to anyone and keep notice groups",
+    "permissions.notices_view_all": "See every notice and who read it",
+    "Whole school": "Whole school",
+    "All staff": "All staff",
+    "Nobody would get this notice. Choose other people.": "Nobody would get this notice. Choose other people.",
+    "It was sent again less than an hour ago. Try later.": "It was sent again less than an hour ago. Try later.",
+    "Everybody has read it.": "Everybody has read it.",
+    "You may only send notices to the classes you teach.": "You may only send notices to the classes you teach.",
+    "One of the chosen people or classes no longer exists.": "One of the chosen people or classes no longer exists.",
+    "Choose who gets the notice.": "Choose who gets the notice.",
+    "Write a title and the notice.": "Write a title and the notice.",
+    "Some of these people are not in this school (or not staff).": "Some of these people are not in this school (or not staff)."
+}

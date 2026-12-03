@@ -1,0 +1,23 @@
+{
+    "key": "notices",
+    "name": "Notices",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Notices\\Providers\\NoticesServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "notices.send", "label": "permissions.notices_send" },
+        { "key": "notices.send_all", "label": "permissions.notices_send_all" },
+        { "key": "notices.view_all", "label": "permissions.notices_view_all" }
+    ],
+    "role_defaults": {
+        "principal": ["notices.send", "notices.send_all", "notices.view_all"],
+        "vice_principal": ["notices.send", "notices.send_all", "notices.view_all"],
+        "registrar": ["notices.send", "notices.send_all"],
+        "teacher": ["notices.send"]
+    },
+    "menu": [
+        { "key": "notices", "label": "notices.menu", "path": "/notices", "icon": "megaphone", "permission": null, "group": "general" }
+    ]
+}

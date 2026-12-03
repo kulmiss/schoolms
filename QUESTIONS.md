@@ -56,3 +56,6 @@ None.
 - Parents are found through guardians who have an account; students and guardians in the recycle bin are left out. Brothers and sisters: each child is its own notification.
 - Parents of students whose results are held by the fee lock are still told results are ready (they see "held" when they open them).
 - A wrong PIN lock for an unknown username tells nobody (there is no school to tell).
+- Rate limits: every "throttle:N,M" now counts per route (own middleware `ThrottlePerRoute`). Laravel's unnamed limits shared one count per person across all limited routes, so for example typing in a search box could block a logo upload. Found by the permission test when Notices added routes; test `RateLimitsTest` fails before, passes after.
+- Notices: a teacher's "staff too" tick is ignored (only the office may reach staff); "whole school" means parents of active students, plus staff when ticked; a class or section means students placed there now (current school year).
+- "Send again to unread" at most once an hour per notice; the list of who read it shows up to 2,000 people, unread first.
