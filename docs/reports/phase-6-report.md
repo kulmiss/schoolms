@@ -27,8 +27,7 @@ Decisions this phase: **D118–D152** (all your answers of this phase are in DEC
 | Thing | What is there to try |
 |---|---|
 | New sign-in | **demo.student** (Omondi Achieng, Grade 4, child of demo.parent) — "My school", quizzes, homework |
-| Demo parent | Her second child moved from KG 3 to **Grade 4**, so she sees this year's results and the chart |
-| Results | This year's exams are published three weeks after they end (today: CAT 1 and CAT 2) |
+| Demo parent | Her second child is now in **Grade 4** (was KG 3), so the child is old enough to sign in |
 | Notices | "Mid-term break" (whole school) and "Class trip to the museum" (Grade 4) |
 | Homework | 3 pieces: due tomorrow, in 2 days and next week |
 | Quiz | "Quick number check" — open for 7 days, 15 minutes, 2 tries, 5 questions |
@@ -42,7 +41,8 @@ Decisions this phase: **D118–D152** (all your answers of this phase are in DEC
 |---|---|
 | PHP tests | **1,847 passed** on SQLite and on MariaDB (CI also: MySQL 8.0, 8.4, MariaDB 10.11) |
 | Front-end tests | **243 passed** |
-| Browser tests | 6 new (portal + cards, results chart, survey answer, quiz taken by the student, staff pages, teacher blocked from surveys). All pass locally in Chrome on a phone and a desktop |
+| Browser tests | 6 new (portal + cards, results page, survey answer, quiz taken by the student, staff pages, teacher blocked from surveys). All pass locally in Chrome on a phone and a desktop |
+| Results chart | Shown when a child has 2 or more published exams this year. Checked by eye with CAT 1 + CAT 2 published (in the demo, this year's exams wait for you to publish them) |
 | Larastan, Pint, ESLint, TypeScript, Prettier | 0 errors, 0 warnings |
 | Tests fail before, pass after | Every key rule was broken on purpose once and a test failed (about 45 checks this phase) |
 | School isolation | The isolation test covers every new table (it caught survey answers without time columns) |
@@ -64,7 +64,7 @@ Speed on the demo school (822 students), best of 3:
 | Phones: the bell made the top bar too wide at 320 px; ID cards and Grading too wide | Fixed; the width check now uses the real screen |
 | A certificates test sometimes failed | A real focus race when clicking a placeholder |
 | Behaviour: "settings" was read as a record id | Settings routes come first |
-| Demo: the parent's "older" child was in KG (no results, too young to sign in) | Second child is now in Grade 4 |
+| Demo: the parent's "older" child was in KG (too young to sign in) | Second child is now in Grade 4 |
 
 ## What I could NOT test here
 

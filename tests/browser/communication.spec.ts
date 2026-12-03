@@ -55,19 +55,15 @@ test('portal: the demo parent sees both children, cards and the detail pages', a
   expect(consoleErrors).toEqual([])
 })
 
-test('portal: results show the average chart', async ({
+test('portal: the results page opens (chart once two exams are published)', async ({
   page,
   consoleErrors,
 }) => {
   await signIn(page, 'demo.parent')
   await go(page, '/portal')
-  await pickOlderChild(page)
-  await page
-    .getByRole('region', { name: 'Results' })
-    .getByRole('link', { name: 'See more' })
-    .click()
+  const older = await pickOlderChild(page)
+  await go(page, `/portal/results/${older.id}`)
   await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible()
-  // The chart needs two published exams this year; early in the school year there may be fewer.
   const exams = await page
     .getByRole('region', { name: /^(CAT|End of term)/ })
     .count()
@@ -86,7 +82,7 @@ test('surveys: the parent answers the lunch survey once', async ({
 }) => {
   await signIn(page, 'demo.parent')
   await go(page, '/portal/surveys')
-  await expect(page.getByText('School lunch')).toBeVisible()
+  await expect(page.getByText('School lunch', { exact: true })).toBeVisible()
   const answer = page.getByRole('link', { name: 'Answer' })
   if (await answer.count()) {
     await answer.click()
@@ -94,8 +90,6 @@ test('surveys: the parent answers the lunch survey once', async ({
     await page.getByRole('radio', { name: '4 of 5' }).click()
     await fitsScreen(page)
     await page.getByRole('button', { name: 'Send my answers' }).click()
-  } else {
-    await page.getByText('School lunch').click()
   }
   await go(page, '/portal/surveys')
   await expect(page.getByText('Answered — thank you')).toBeVisible()
@@ -112,7 +106,12 @@ test('quizzes: the student takes the open quiz', async ({
     .getByRole('region', { name: 'Quizzes' })
     .getByRole('link', { name: 'See more' })
     .click()
-  await expect(page.getByText('Quick number check')).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Quizzes', level: 1 })
+  ).toBeVisible()
+  await expect(
+    page.getByText('Quick number check', { exact: true })
+  ).toBeVisible()
   await fitsScreen(page)
 
   const start = page.getByRole('button', { name: /^(Start|Continue)$/ })

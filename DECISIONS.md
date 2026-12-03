@@ -156,3 +156,11 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D150 | 2026-12-03 | Each survey is either anonymous or "with names"; for an anonymous survey staff see only totals and texts, never who answered what (Q79: A) | Owner's answer | Kulmiss |
 | D151 | 2026-12-03 | One answer per parent account, however many children (Q80: A) | Owner's answer | Kulmiss |
 | D152 | 2026-12-03 | Survey questions: one choice, several choices, rating 1–5, free text (Q81: A) | Owner's answer | Kulmiss |
+| D153 | 2026-12-03 | Payroll is prepared and approved by the owner only; once approved a month is locked and payslips are made (Q82: B) | Owner's answer | Kulmiss |
+| D154 | 2026-12-03 | Unpaid absence cut = monthly salary ÷ that month's working days (weekends and holidays not counted) × unpaid absent days (Q83: A) | Owner's answer | Kulmiss |
+| D155 | 2026-12-03 | Taxes and pension are the school's own simple rules: fixed amount, % of basic or % of gross, with an optional cap; no country tax tables (Q84: A) | Owner's answer | Kulmiss |
+| D156 | 2026-12-03 | Staff see and download their own approved payslips (PDF, private files) (Q85: A) | Owner's answer | Kulmiss |
+| D157 | 2026-12-03 | Leave: school-set types with yearly days, each paid or unpaid; staff request and see the balance; approved unpaid leave is cut from pay (Q86: A) | Owner's answer | Kulmiss |
+| D158 | 2026-12-03 | Leave is approved by the principal or vice principal (and the owner); teachers cannot approve (Q87: A) | Owner's answer | Kulmiss |
+| D159 | 2026-12-03 | Lesson plans per class, subject and week; approval is a school switch (off at first); when on, the principal or vice approves or sends back with a note (Q88: A) | Owner's answer | Kulmiss |
+| D160 | 2026-12-03 | Class diary: after each lesson the teacher writes what was taught; "parents see the diary" is a switch per class (off at first); students of that class see it too (Q89: A) | Owner's answer | Kulmiss |
