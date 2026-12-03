@@ -57,7 +57,8 @@ export function StudentsTab() {
     queryFn: () => feesApi.setup(),
   }).data?.currency
 
-  // minmax(0, …): a wide fee table scrolls inside its column instead of widening the page.
+  // minmax(0, …) here and grid-cols-1 in the account: a wide fee table scrolls inside
+  // its column instead of widening the page (WebKit sizes an unnamed grid column by its content).
   return (
     <div className='grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)]'>
       <div className='grid content-start gap-2'>
@@ -138,7 +139,7 @@ function AccountView({ id }: { id: string }) {
   }
 
   return (
-    <section className='grid min-w-0 content-start gap-4'>
+    <section className='grid min-w-0 grid-cols-1 content-start gap-4'>
       <div>
         <h2 className='flex flex-wrap items-center gap-2 text-lg font-medium'>
           {data.student.name}
@@ -169,7 +170,7 @@ function AccountView({ id }: { id: string }) {
       {data.charges.length === 0 ? (
         <p className='text-muted-foreground'>{t('fees.account.nothing')}</p>
       ) : (
-        <div className='overflow-x-auto rounded-md border'>
+        <div className='min-w-0 overflow-x-auto rounded-md border'>
           <Table>
             <TableHeader>
               <TableRow>
