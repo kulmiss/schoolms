@@ -144,3 +144,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D138 | 2026-12-03 | Homework: a teacher posts for the sections (and subjects) they teach; principal and vice principal see all and may post for any class (Q67: A) | Owner's answer | Kulmiss |
 | D139 | 2026-12-03 | Homework may have one private file (PDF or picture, up to 5 MB) for that class's students, their parents and staff; students upload nothing (Q68: A) | Owner's answer | Kulmiss |
 | D140 | 2026-12-03 | The "due tomorrow" homework reminder goes to students and parents at an hour the school chooses (17:00 at first), on the day before the due day (Q69: C) | Owner's answer | Kulmiss |
+| D141 | 2026-12-03 | Quiz short answers are marked against 1–5 accepted answers the teacher types (capital letters and extra spaces ignored); number answers may have a ± range (Q70: A) | Owner's answer | Kulmiss |
+| D142 | 2026-12-03 | Quiz scores stay separate: they do not count in exam marks or report cards (Q71: A) | Owner's answer | Kulmiss |
+| D143 | 2026-12-03 | Parents see their child's quiz scores in the portal and are told when a quiz is set (Q72: A) | Owner's answer | Kulmiss |
+| D144 | 2026-12-03 | Leaving the quiz tab shows the student a warning and is counted for the teacher; the timer keeps running; nothing is handed in by itself (Q73: A) | Owner's answer | Kulmiss |

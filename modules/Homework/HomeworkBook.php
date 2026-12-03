@@ -21,7 +21,6 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academic\Models\ClassSubject;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Subject;
-use Modules\Academic\Models\TeacherAssignment;
 use Modules\Academic\Teaching;
 use Modules\Homework\Models\Homework;
 use Modules\Students\Enrollments;
@@ -71,20 +70,8 @@ final class HomeworkBook
             return true;
         }
 
-        $membership = $this->access->membership($user)?->id;
-
-        if ($membership === null || ! $this->access->can($user, 'homework.post')) {
-            return false;
-        }
-
-        // A class teacher: any subject of the section.
-        if ($section->class_teacher_id === $membership) {
-            return true;
-        }
-
-        return TeacherAssignment::query()->where('membership_id', $membership)->where('section_id', $section->id)
-            ->when($subject !== null, fn ($q) => $q->where(fn ($s) => $s->whereNull('subject_id')->orWhere('subject_id', $subject?->id)))
-            ->exists();
+        return $this->access->can($user, 'homework.post')
+            && $this->teaching->teaches($this->access->membership($user)?->id, $section, $subject?->id);
     }
 
     /**

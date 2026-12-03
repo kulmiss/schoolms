@@ -50,6 +50,7 @@ import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedPortalMeRouteImport } from './routes/_authenticated/portal/me'
 import { Route as AuthenticatedPortalRequestsRouteImport } from './routes/_authenticated/portal/requests'
+import { Route as AuthenticatedQuizzesIndexRouteImport } from './routes/_authenticated/quizzes/index'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
@@ -73,8 +74,10 @@ import { Route as AuthenticatedAttendanceKioskIndexRouteImport } from './routes/
 import { Route as AuthenticatedPortalAttendanceIdRouteImport } from './routes/_authenticated/portal/attendance/$id'
 import { Route as AuthenticatedPortalFeesIdRouteImport } from './routes/_authenticated/portal/fees/$id'
 import { Route as AuthenticatedPortalHomeworkIdRouteImport } from './routes/_authenticated/portal/homework/$id'
+import { Route as AuthenticatedPortalQuizzesIdRouteImport } from './routes/_authenticated/portal/quizzes/$id'
 import { Route as AuthenticatedPortalResultsIdRouteImport } from './routes/_authenticated/portal/results/$id'
 import { Route as AuthenticatedPortalTimetableIdRouteImport } from './routes/_authenticated/portal/timetable/$id'
+import { Route as AuthenticatedQuizzesTakeIdRouteImport } from './routes/_authenticated/quizzes/take/$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -297,6 +300,12 @@ const AuthenticatedPortalRequestsRoute =
     path: '/portal/requests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQuizzesIndexRoute =
+  AuthenticatedQuizzesIndexRouteImport.update({
+    id: '/quizzes/',
+    path: '/quizzes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRecycleBinIndexRoute =
   AuthenticatedRecycleBinIndexRouteImport.update({
     id: '/recycle-bin/',
@@ -427,6 +436,12 @@ const AuthenticatedPortalHomeworkIdRoute =
     path: '/portal/homework/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalQuizzesIdRoute =
+  AuthenticatedPortalQuizzesIdRouteImport.update({
+    id: '/portal/quizzes/$id',
+    path: '/portal/quizzes/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPortalResultsIdRoute =
   AuthenticatedPortalResultsIdRouteImport.update({
     id: '/portal/results/$id',
@@ -437,6 +452,12 @@ const AuthenticatedPortalTimetableIdRoute =
   AuthenticatedPortalTimetableIdRouteImport.update({
     id: '/portal/timetable/$id',
     path: '/portal/timetable/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuizzesTakeIdRoute =
+  AuthenticatedQuizzesTakeIdRouteImport.update({
+    id: '/quizzes/take/$id',
+    path: '/quizzes/take/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -491,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/notices/': typeof AuthenticatedNoticesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
+  '/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -503,8 +525,10 @@ export interface FileRoutesByFullPath {
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
+  '/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
   '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
+  '/quizzes/take/$id': typeof AuthenticatedQuizzesTakeIdRoute
   '/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesByTo {
@@ -556,6 +580,7 @@ export interface FileRoutesByTo {
   '/notices': typeof AuthenticatedNoticesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
+  '/quizzes': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -568,8 +593,10 @@ export interface FileRoutesByTo {
   '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
+  '/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
   '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
+  '/quizzes/take/$id': typeof AuthenticatedQuizzesTakeIdRoute
   '/attendance/kiosk': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesById {
@@ -625,6 +652,7 @@ export interface FileRoutesById {
   '/_authenticated/notices/': typeof AuthenticatedNoticesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
+  '/_authenticated/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -637,8 +665,10 @@ export interface FileRoutesById {
   '/_authenticated/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
   '/_authenticated/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
   '/_authenticated/portal/homework/$id': typeof AuthenticatedPortalHomeworkIdRoute
+  '/_authenticated/portal/quizzes/$id': typeof AuthenticatedPortalQuizzesIdRoute
   '/_authenticated/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/_authenticated/portal/timetable/$id': typeof AuthenticatedPortalTimetableIdRoute
+  '/_authenticated/quizzes/take/$id': typeof AuthenticatedQuizzesTakeIdRoute
   '/_authenticated/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRouteTypes {
@@ -694,6 +724,7 @@ export interface FileRouteTypes {
     | '/notices/'
     | '/notifications/'
     | '/portal/'
+    | '/quizzes/'
     | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
@@ -706,8 +737,10 @@ export interface FileRouteTypes {
     | '/portal/attendance/$id'
     | '/portal/fees/$id'
     | '/portal/homework/$id'
+    | '/portal/quizzes/$id'
     | '/portal/results/$id'
     | '/portal/timetable/$id'
+    | '/quizzes/take/$id'
     | '/attendance/kiosk/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -759,6 +792,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/notifications'
     | '/portal'
+    | '/quizzes'
     | '/recycle-bin'
     | '/roles'
     | '/settings'
@@ -771,8 +805,10 @@ export interface FileRouteTypes {
     | '/portal/attendance/$id'
     | '/portal/fees/$id'
     | '/portal/homework/$id'
+    | '/portal/quizzes/$id'
     | '/portal/results/$id'
     | '/portal/timetable/$id'
+    | '/quizzes/take/$id'
     | '/attendance/kiosk'
   id:
     | '__root__'
@@ -827,6 +863,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notices/'
     | '/_authenticated/notifications/'
     | '/_authenticated/portal/'
+    | '/_authenticated/quizzes/'
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
@@ -839,8 +876,10 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/attendance/$id'
     | '/_authenticated/portal/fees/$id'
     | '/_authenticated/portal/homework/$id'
+    | '/_authenticated/portal/quizzes/$id'
     | '/_authenticated/portal/results/$id'
     | '/_authenticated/portal/timetable/$id'
+    | '/_authenticated/quizzes/take/$id'
     | '/_authenticated/attendance/kiosk/'
   fileRoutesById: FileRoutesById
 }
@@ -1147,6 +1186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quizzes/': {
+      id: '/_authenticated/quizzes/'
+      path: '/quizzes'
+      fullPath: '/quizzes/'
+      preLoaderRoute: typeof AuthenticatedQuizzesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/recycle-bin/': {
       id: '/_authenticated/recycle-bin/'
       path: '/recycle-bin'
@@ -1308,6 +1354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalHomeworkIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/quizzes/$id': {
+      id: '/_authenticated/portal/quizzes/$id'
+      path: '/portal/quizzes/$id'
+      fullPath: '/portal/quizzes/$id'
+      preLoaderRoute: typeof AuthenticatedPortalQuizzesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portal/results/$id': {
       id: '/_authenticated/portal/results/$id'
       path: '/portal/results/$id'
@@ -1320,6 +1373,13 @@ declare module '@tanstack/react-router' {
       path: '/portal/timetable/$id'
       fullPath: '/portal/timetable/$id'
       preLoaderRoute: typeof AuthenticatedPortalTimetableIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quizzes/take/$id': {
+      id: '/_authenticated/quizzes/take/$id'
+      path: '/quizzes/take/$id'
+      fullPath: '/quizzes/take/$id'
+      preLoaderRoute: typeof AuthenticatedQuizzesTakeIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -1382,6 +1442,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNoticesIndexRoute: typeof AuthenticatedNoticesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
+  AuthenticatedQuizzesIndexRoute: typeof AuthenticatedQuizzesIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedSetupIndexRoute: typeof AuthenticatedSetupIndexRoute
@@ -1392,8 +1453,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalAttendanceIdRoute: typeof AuthenticatedPortalAttendanceIdRoute
   AuthenticatedPortalFeesIdRoute: typeof AuthenticatedPortalFeesIdRoute
   AuthenticatedPortalHomeworkIdRoute: typeof AuthenticatedPortalHomeworkIdRoute
+  AuthenticatedPortalQuizzesIdRoute: typeof AuthenticatedPortalQuizzesIdRoute
   AuthenticatedPortalResultsIdRoute: typeof AuthenticatedPortalResultsIdRoute
   AuthenticatedPortalTimetableIdRoute: typeof AuthenticatedPortalTimetableIdRoute
+  AuthenticatedQuizzesTakeIdRoute: typeof AuthenticatedQuizzesTakeIdRoute
   AuthenticatedAttendanceKioskIndexRoute: typeof AuthenticatedAttendanceKioskIndexRoute
 }
 
@@ -1423,6 +1486,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNoticesIndexRoute: AuthenticatedNoticesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
+  AuthenticatedQuizzesIndexRoute: AuthenticatedQuizzesIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedSetupIndexRoute: AuthenticatedSetupIndexRoute,
@@ -1433,8 +1497,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalAttendanceIdRoute: AuthenticatedPortalAttendanceIdRoute,
   AuthenticatedPortalFeesIdRoute: AuthenticatedPortalFeesIdRoute,
   AuthenticatedPortalHomeworkIdRoute: AuthenticatedPortalHomeworkIdRoute,
+  AuthenticatedPortalQuizzesIdRoute: AuthenticatedPortalQuizzesIdRoute,
   AuthenticatedPortalResultsIdRoute: AuthenticatedPortalResultsIdRoute,
   AuthenticatedPortalTimetableIdRoute: AuthenticatedPortalTimetableIdRoute,
+  AuthenticatedQuizzesTakeIdRoute: AuthenticatedQuizzesTakeIdRoute,
   AuthenticatedAttendanceKioskIndexRoute:
     AuthenticatedAttendanceKioskIndexRoute,
 }
