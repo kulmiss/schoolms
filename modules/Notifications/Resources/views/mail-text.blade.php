@@ -1,7 +1,0 @@
-{{ $school }}
-
-{{ $title }}
-
-{{ $body }}
-
-{{ $link }}
