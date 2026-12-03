@@ -121,3 +121,35 @@ await time('Students list, first page', () => owner.get('/api/v1/students'))
 await time('Students search by name', () =>
   owner.get('/api/v1/students?search=Student%209999')
 )
+
+// Fees and finance (Phase 5).
+const found = (
+  await (await owner.get('/api/v1/fees/students?q=BIG-09999')).json()
+).data
+const account = found[0].id
+await time('Fees: find a student', () =>
+  owner.get('/api/v1/fees/students?q=BIG-09999')
+)
+await time('Fees: one student account', () =>
+  owner.get(`/api/v1/fees/students/${account}`)
+)
+await time('Fees: debtors, first page', () => owner.get('/api/v1/fees/debtors'))
+await time('Fees: debtors, only overdue, page 50', () =>
+  owner.get('/api/v1/fees/debtors?overdue=1&page=50')
+)
+await time('Fees: debtors file (CSV, everyone)', () =>
+  owner.get('/api/v1/fees/debtors.csv')
+)
+await time('Fees: collected vs owed (year)', () =>
+  owner.get('/api/v1/fees/collection')
+)
+await time('Fees: reminders due today', () =>
+  owner.get('/api/v1/fees/reminders')
+)
+await time("Fees: cashier's day", () => owner.get('/api/v1/fees/closing'))
+await time('Fees: closings, this month', () =>
+  owner.get('/api/v1/fees/closings')
+)
+await time('Expenses: income vs expenses (12 months)', () =>
+  owner.get('/api/v1/finance/report')
+)

@@ -9,8 +9,10 @@ use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Models\Membership;
 use App\Models\Role;
+use App\Models\School;
 use App\Models\User;
 use App\Settings\SchoolSettings;
+use App\Tenancy\CurrentSchool;
 use Illuminate\Support\Carbon;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\ClassSubject;
@@ -83,10 +85,13 @@ final class DemoSchoolBuilder
         private readonly DemoAttendance $attendance,
         private readonly DemoExams $exams,
         private readonly DemoPapers $papers,
+        private readonly DemoFees $fees,
+        private readonly DemoFinance $finance,
+        private readonly CurrentSchool $context,
     ) {}
 
     /**
-     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int}
+     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int, fees: array{charges: int, payments: int}}
      */
     public function build(User $owner, DemoProfile $profile): array
     {
@@ -120,10 +125,17 @@ final class DemoSchoolBuilder
         $exams = $this->activity->quietly(fn (): array => $this->exams->fill($owner, $previous, $current, $profile->seed));
         $papers = $this->activity->quietly(fn (): int => $this->papers->fill($owner));
 
+        // Fees and the expense log (Phase 5): the accountant takes the money; without one, the owner does.
+        $school = School::query()->findOrFail($this->context->idOrFail());
+        $cashiers = array_values(array_map(fn (array $s): Membership => $s[0], array_filter($profile->otherStaff, fn (array $s): bool => $s[1] === 'Accountant')));
+        $fees = $this->activity->quietly(fn (): array => $this->fees->fill($school, $current, $cashiers === [] ? [$own] : $cashiers, $own, $profile->seed));
+        $this->activity->quietly(fn (): int => $this->finance->fill($school, $owner, $cashiers[0] ?? $own, $students, $profile->seed));
+
         // Last year is read-only now, as a school would have it.
         $previous->update(['archived_at' => Carbon::parse($profile->previous[2])->addDays(14)]);
 
-        return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance, 'exams' => $exams, 'papers' => $papers];
+        return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance, 'exams' => $exams, 'papers' => $papers,
+            'fees' => $fees];
     }
 
     /**

@@ -72,3 +72,28 @@ Measured **right after the bulk insert**, before the database refreshed its tabl
   for the next round. No request runs long, whatever the school size.
 - **The move-up save works in bulk** (a few big updates and inserts, 500 rows at a time), not one
   student at a time: 42 s → 1.3 s for 10,000 students. Same rules and the same tests as before.
+
+## Phase 5: fees and expenses (3 Dec 2026)
+
+The big test school now also has fees: tuition in three parts for all 10,000 students (30,000
+fees, all due), and 9,000 receipts (`demo:big-school` adds them in bulk with the same totals the
+fee services keep). MariaDB 11, PHP 8.3, `php artisan serve`, `APP_DEBUG=false`, no caches.
+
+| Screen                                   | Middle | Slowest |
+| ---------------------------------------- | -----: | ------: |
+| Fees: find a student                     |  48 ms |   74 ms |
+| Fees: one student account                |  47 ms |   50 ms |
+| Fees: debtors, first page                | 178 ms |  214 ms |
+| Fees: debtors, only overdue, page 50     | 184 ms |  248 ms |
+| Fees: debtors file (CSV, 10,000 lines)   | 1.25 s |  1.41 s |
+| Fees: collected vs owed (year)           | 283 ms |  373 ms |
+| Fees: reminders due today                | 109 ms |  113 ms |
+| Fees: cashier's day                      |  52 ms |   74 ms |
+| Fees: closings, this month               |  43 ms |   53 ms |
+| Expenses: income vs expenses (12 months) |  51 ms |   75 ms |
+
+- **Debtors: count and totals in one pass.** The list groups 30,000 fees by student once for the
+  page and once for the count + totals (was twice for those): 210 → 178 ms.
+- **Collected vs owed reads placements without models.** Loading 10,000 enrollments with their
+  class took 575 ms; two light `pluck()` lookups take 283 ms.
+- Every amount is summed by the database in whole minor units; nothing is added up in floats.

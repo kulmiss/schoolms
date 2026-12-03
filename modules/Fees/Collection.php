@@ -6,6 +6,8 @@ namespace Modules\Fees;
 
 use App\Models\User;
 use Modules\Academic\Models\AcademicYear;
+use Modules\Academic\Models\SchoolClass;
+use Modules\Academic\Models\Section;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
@@ -32,10 +34,12 @@ final class Collection
             ->selectRaw('student_id, sum(cast(amount as signed) - discount) as charged, sum(paid) as collected,'
                 .' sum(case when date(due_on) < ? then cast(amount as signed) - discount - paid else 0 end) as overdue', [$today])
             ->groupBy('student_id')->get();
-        // The last placement of each student in that year.
-        $classOf = Enrollment::query()->with('section.schoolClass')->where('academic_year_id', $year->id)
-            ->whereIn('student_id', $lines->pluck('student_id')->all())->orderBy('starts_on')->orderBy('id')->get()
-            ->mapWithKeys(fn (Enrollment $e): array => [$e->student_id => $e->section?->schoolClass])->all();
+        // The last placement of each student in that year (one light query, no models).
+        $sectionOf = Enrollment::query()->where('academic_year_id', $year->id)->orderBy('starts_on')->orderBy('id')
+            ->pluck('section_id', 'student_id');
+        $classOfSection = Section::query()->pluck('class_id', 'id');
+        $classes = SchoolClass::query()->get()->keyBy('id');
+        $classOf = $sectionOf->map(fn ($section): ?SchoolClass => $classes->get((int) ($classOfSection[(int) $section] ?? 0)))->all();
 
         $groups = [];
 

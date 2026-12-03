@@ -50,9 +50,9 @@ final class Debtors
     {
         $today = $this->today();
         $grouped = $this->grouped($user, $filters, $today);
-        $count = (int) DB::query()->fromSub($grouped, 'd')->count();
+        // Count and totals in one pass over the grouped lines.
         $sums = DB::query()->fromSub($grouped, 'd')
-            ->selectRaw('coalesce(sum(owed), 0) as owed, coalesce(sum(overdue), 0) as overdue, coalesce(sum(age1), 0) as age1,'
+            ->selectRaw('count(*) as n, coalesce(sum(owed), 0) as owed, coalesce(sum(overdue), 0) as overdue, coalesce(sum(age1), 0) as age1,'
                 .' coalesce(sum(age2), 0) as age2, coalesce(sum(age3), 0) as age3, coalesce(sum(age4), 0) as age4')->first();
         $ordered = (clone $grouped)->orderByDesc('overdue')->orderByDesc('owed')->orderBy('student_id');
         $lines = ($page === null ? $ordered : $ordered->forPage($page, $perPage))->get();
@@ -69,7 +69,7 @@ final class Debtors
                 'ages' => [(int) $line->getAttribute('age1'), (int) $line->getAttribute('age2'), (int) $line->getAttribute('age3'), (int) $line->getAttribute('age4')]];
         }
 
-        return ['rows' => $rows, 'count' => $count, 'totals' => ['owed' => (int) ($sums->owed ?? 0), 'overdue' => (int) ($sums->overdue ?? 0),
+        return ['rows' => $rows, 'count' => (int) ($sums->n ?? 0), 'totals' => ['owed' => (int) ($sums->owed ?? 0), 'overdue' => (int) ($sums->overdue ?? 0),
             'ages' => [(int) ($sums->age1 ?? 0), (int) ($sums->age2 ?? 0), (int) ($sums->age3 ?? 0), (int) ($sums->age4 ?? 0)]]];
     }
 

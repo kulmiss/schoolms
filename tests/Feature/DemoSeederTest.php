@@ -28,6 +28,16 @@ use Modules\Exams\Models\ExamSubject;
 use Modules\Exams\Models\Mark;
 use Modules\Exams\Models\ReportCard;
 use Modules\Exams\Results;
+use Modules\Fees\Models\CashierClosing;
+use Modules\Fees\Models\ChargeDiscount;
+use Modules\Fees\Models\CreditEntry;
+use Modules\Fees\Models\FeeType;
+use Modules\Fees\Models\Payment;
+use Modules\Fees\Models\PaymentAllocation;
+use Modules\Fees\Models\Refund;
+use Modules\Fees\Models\SiblingRule;
+use Modules\Fees\Models\StudentCharge;
+use Modules\Finance\Models\FinanceEntry;
 use Modules\Staff\Models\StaffProfile;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Family;
@@ -138,6 +148,41 @@ final class DemoSeederTest extends TestCase
                     ->countBy(fn (CertificateIssue $i): string => explode('-', $i->number)[0])->sortKeys()->all(), "$school->code papers");
                 $this->assertSame(0, CertificateIssue::query()->where('title', 'Leaving letter')
                     ->whereIn('student_id', Student::query()->where('status', 'active')->select('id'))->count());
+
+                // Fees (Phase 5): plans, charges, payments of every kind, discounts, late fees, credit, refunds, closings.
+                $this->assertSame(['ACT', 'BUS', 'LATE', 'OPEN', 'TUI'], FeeType::query()->orderBy('code')->pluck('code')->all(), "$school->code fee types");
+                $this->assertGreaterThan($active * 3, StudentCharge::query()->count(), "$school->code charges");
+                $live = Payment::query()->whereNull('voided_at');
+                $this->assertGreaterThan(intdiv($active, 2), (clone $live)->count(), "$school->code payments");
+                $this->assertSame(3, Payment::query()->whereNotNull('voided_at')->count());
+                $this->assertSame(['bank', 'cash', 'mobile'], (clone $live)->distinct()->orderBy('method')->pluck('method')->all());
+                $open = fn () => StudentCharge::query()->whereNull('cancelled_at')->whereRaw('amount > discount + paid');
+                $this->assertGreaterThan(0, $open()->where('due_on', '<', now()->toDateString())->count(), "$school->code overdue");
+                $this->assertGreaterThan(0, Student::query()->where('status', 'active')->whereNotIn('id', $open()->select('student_id'))->count(), "$school->code paid up");
+                $this->assertTrue(SiblingRule::query()->exists());
+                $this->assertGreaterThan(0, ChargeDiscount::query()->count(), "$school->code discounts");
+                $this->assertGreaterThan(0, StudentCharge::query()->whereNotNull('late_for_charge_id')->count(), "$school->code late fees");
+                $this->assertSame(['approved' => 2, 'refused' => 1, 'waiting' => 1], Payment::query()->whereNotNull('advance_status')
+                    ->selectRaw('advance_status, count(*) as n')->groupBy('advance_status')->orderBy('advance_status')->pluck('n', 'advance_status')
+                    ->map(fn ($n): int => (int) $n)->all(), "$school->code extra money");
+                $this->assertSame(['paid', 'waiting'], Refund::query()->orderBy('status')->pluck('status')->all());
+                $this->assertGreaterThan(0, CreditEntry::query()->where('kind', 'opening')->count());
+                $this->assertGreaterThanOrEqual(10, CashierClosing::query()->count(), "$school->code closings");
+                $this->assertSame(0, CashierClosing::query()->where('difference', '!=', 0)->whereNull('reason')->count());
+                // Every fee's "paid" = its live receipts + the credit that paid it, never more than it costs.
+                $given = PaymentAllocation::query()->whereIn('payment_id', Payment::query()->whereNull('voided_at')->select('id'))
+                    ->selectRaw('student_charge_id, sum(amount) as total')->groupBy('student_charge_id')->pluck('total', 'student_charge_id');
+                $credit = CreditEntry::query()->whereNotNull('student_charge_id')->selectRaw('student_charge_id, sum(amount) as total')
+                    ->groupBy('student_charge_id')->pluck('total', 'student_charge_id');
+                foreach (StudentCharge::query()->get(['id', 'amount', 'discount', 'paid']) as $c) {
+                    $this->assertSame((int) ($given[$c->id] ?? 0) - (int) ($credit[$c->id] ?? 0), $c->paid, "$school->code charge $c->id");
+                    $this->assertLessThanOrEqual($c->amount - $c->discount, $c->paid);
+                }
+
+                // A year of expenses and other income, one voided.
+                $this->assertGreaterThan(40, FinanceEntry::query()->count(), "$school->code finance");
+                $this->assertSame(1, FinanceEntry::query()->whereNotNull('voided_at')->count());
+                $this->assertTrue(FinanceEntry::query()->where('kind', 'income')->exists());
 
                 // Staff records are filled in, not empty.
                 $this->assertSame(0, StaffProfile::query()->whereNull('job_title')->count(), "$school->code staff without a job title");
