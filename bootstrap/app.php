@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsurePlatformStaff;
 use App\Http\Middleware\EnsureSchoolActive;
 use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
+use App\Http\Middleware\ThrottlePerRoute;
 use App\Tenancy\MissingSchoolContext;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -58,6 +59,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
         $middleware->alias([
+            // Each limited route keeps its own count (Laravel's unnamed limits share one).
+            'throttle' => ThrottlePerRoute::class,
             'school' => SetSchoolContext::class,
             'feature' => EnsureFeatureEnabled::class,
             'staff.security' => EnforceStaffSecurity::class,
