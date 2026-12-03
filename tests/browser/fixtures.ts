@@ -82,6 +82,19 @@ export async function fitsScreen(page: Page) {
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
       const box = el.getBoundingClientRect()
       if (box.width === 0 || box.right <= width + 1) continue
+      // Inside a box that scrolls or clips sideways: it does not widen the page.
+      let clipped = false
+      for (
+        let up = el.parentElement;
+        up && up !== document.body;
+        up = up.parentElement
+      ) {
+        if (getComputedStyle(up).overflowX !== 'visible') {
+          clipped = true
+          break
+        }
+      }
+      if (clipped) continue
       // Only the deepest: an element whose children all fit is the one that sticks out.
       const child = Array.from(el.children).some(
         (c) => c.getBoundingClientRect().right > width + 1
