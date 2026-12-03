@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Attendance\Http\Controllers\CardController;
+use Modules\Attendance\Http\Controllers\ParentAttendanceController;
 use Modules\Attendance\Http\Controllers\ReportController;
 use Modules\Attendance\Http\Controllers\ScanController;
 use Modules\Attendance\Http\Controllers\SheetController;
@@ -12,6 +13,9 @@ use Modules\Attendance\Http\Controllers\StatusController;
 use Modules\Attendance\Http\Controllers\TodayController;
 
 Route::prefix('attendance')->name('attendance.')->group(function (): void {
+    // Parent portal: own children only (checked inside).
+    Route::get('/portal/{student}', [ParentAttendanceController::class, 'show'])->middleware('can:portal.view')->name('portal.show');
+
     Route::middleware('can:attendance.view')->group(function (): void {
         Route::get('/sections', [SheetController::class, 'sections'])->name('sections');
         Route::get('/sheet', [SheetController::class, 'show'])->name('sheet.show');

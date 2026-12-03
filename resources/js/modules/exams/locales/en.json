@@ -110,7 +110,8 @@
         "modern": "Modern (coloured header)",
         "compact": "Compact (one short page)"
       },
-      "paper": "Paper size"
+      "paper": "Paper size",
+      "parentsSeeRank": "Parents see the position in the parent portal"
     },
     "marks": {
       "exam": "Exam",
@@ -294,6 +295,14 @@
     "notify": {
       "results": "Results are ready",
       "report_card": "Report card is ready"
+    },
+    "portal": {
+      "title": "Results",
+      "latest": "Latest results",
+      "none": "No results yet",
+      "average": "Average",
+      "position": "Position in class",
+      "held": "Results are held until the fees are paid."
     }
   },
   "recycle": {

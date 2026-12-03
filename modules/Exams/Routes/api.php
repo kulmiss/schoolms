@@ -6,12 +6,19 @@ use Illuminate\Support\Facades\Route;
 use Modules\Exams\Http\Controllers\ChangeRequestController;
 use Modules\Exams\Http\Controllers\ExamController;
 use Modules\Exams\Http\Controllers\MarkController;
+use Modules\Exams\Http\Controllers\ParentResultsController;
 use Modules\Exams\Http\Controllers\PromotionController;
 use Modules\Exams\Http\Controllers\ReportCardController;
 use Modules\Exams\Http\Controllers\SetupController;
 
 // Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
 Route::prefix('exams')->name('exams.')->group(function (): void {
+    // Parent portal: own children only (checked inside).
+    Route::middleware('can:portal.view')->prefix('portal')->name('portal.')->group(function (): void {
+        Route::get('/{student}', [ParentResultsController::class, 'show'])->name('show');
+        Route::get('/{student}/report-cards/{card}', [ParentResultsController::class, 'reportCard'])->middleware('throttle:30,1')->name('card');
+    });
+
     Route::middleware('can:exams.view')->group(function (): void {
         Route::get('/setup', [SetupController::class, 'show'])->name('setup');
         Route::get('/', [ExamController::class, 'index'])->name('index');

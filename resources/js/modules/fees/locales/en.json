@@ -329,6 +329,14 @@
     "notify": {
       "receipt": "Payment received for my child",
       "reminder": "Fee reminders"
+    },
+    "portal": {
+      "title": "Fees",
+      "owed": "Still to pay",
+      "late": "Late",
+      "next": "Next to pay",
+      "nothingDue": "Nothing due",
+      "locked": "Results are held until the late fees are paid."
     }
   },
   "activity": {

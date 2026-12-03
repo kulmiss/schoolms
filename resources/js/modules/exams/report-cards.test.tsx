@@ -29,6 +29,7 @@ const setupBody = {
     pass_mark: 50,
     max_failed_subjects: null,
     show_rank: true,
+    parents_see_rank: false,
     report_template: 'classic',
     paper: 'A4',
   },

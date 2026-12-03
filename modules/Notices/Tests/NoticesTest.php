@@ -277,4 +277,19 @@ final class NoticesTest extends TestCase
         $this->send([['kind' => 'school']])->assertForbidden();
         $this->getJson('/api/v1/notices')->assertForbidden();
     }
+
+    public function test_the_parent_portal_shows_new_notices(): void
+    {
+        $this->actingAs($this->parents['amina'])->fromApp();
+        $this->assertNotContains('notices.home', array_column($this->getJson('/api/v1/portal')->assertOk()->json('cards'), 'key'), 'No notices yet.');
+
+        $this->switchTo($this->principal)->fromApp();
+        $id = $this->send([['kind' => 'section', 'id' => $this->a->ulid]])->assertCreated()->json('id');
+        $this->switchTo($this->parents['amina'])->fromApp();
+        $card = fn (): ?array => collect($this->getJson('/api/v1/portal')->json('cards'))->firstWhere('key', 'notices.home');
+        $this->assertSame([['label' => 'notices.portal.unread', 'value' => '1', 'tone' => 'bad'],
+            ['label' => 'notices.portal.latest', 'value' => 'Sports day']], $card()['lines'] ?? null);
+        $this->getJson("/api/v1/notices/$id")->assertOk();
+        $this->assertSame(['label' => 'notices.portal.unread', 'value' => '0', 'tone' => 'good'], $card()['lines'][0] ?? null);
+    }
 }

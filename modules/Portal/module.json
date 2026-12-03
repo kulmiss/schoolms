@@ -1,0 +1,23 @@
+{
+    "key": "portal",
+    "name": "Parent portal",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Portal\\Providers\\PortalServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "portal.view", "label": "permissions.portal_view" },
+        { "key": "portal.requests", "label": "permissions.portal_requests" }
+    ],
+    "role_defaults": {
+        "parent": ["portal.view"],
+        "principal": ["portal.view", "portal.requests"],
+        "vice_principal": ["portal.view", "portal.requests"],
+        "registrar": ["portal.view", "portal.requests"]
+    },
+    "menu": [
+        { "key": "portal", "label": "portal.menu", "path": "/portal", "icon": "family", "permission": "portal.view", "group": "general" },
+        { "key": "portal-requests", "label": "portal.requestsMenu", "path": "/portal/requests", "icon": "check", "permission": "portal.requests", "group": "people" }
+    ]
+}

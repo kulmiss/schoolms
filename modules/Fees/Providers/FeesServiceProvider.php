@@ -12,6 +12,7 @@ use App\Money\MoneyInUse;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
+use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use Illuminate\Console\Scheduling\Schedule;
@@ -25,6 +26,7 @@ use Modules\Fees\FeesIncome;
 use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Imports\OpeningBalanceImporter;
 use Modules\Fees\Models\FeeType;
+use Modules\Fees\Portal\FeesCard;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
 
@@ -48,6 +50,7 @@ final class FeesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(PortalCards::class)->register('fees.child', 'fees', FeesCard::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'fees');
         $this->commands([AddLateFees::class, SendFeeReminders::class]);
         // Parents hear about receipts and fee reminders (D96, D113).

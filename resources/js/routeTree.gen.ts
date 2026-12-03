@@ -46,6 +46,8 @@ import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNoticesIndexRouteImport } from './routes/_authenticated/notices/index'
 import { Route as AuthenticatedNoticesIdRouteImport } from './routes/_authenticated/notices/$id'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
+import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
+import { Route as AuthenticatedPortalRequestsRouteImport } from './routes/_authenticated/portal/requests'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
@@ -66,6 +68,9 @@ import { Route as AuthenticatedTodayIndexRouteImport } from './routes/_authentic
 import { Route as AdminSchoolsIndexRouteImport } from './routes/admin/schools/index'
 import { Route as AdminSchoolsIdRouteImport } from './routes/admin/schools/$id'
 import { Route as AuthenticatedAttendanceKioskIndexRouteImport } from './routes/_authenticated/attendance/kiosk/index'
+import { Route as AuthenticatedPortalAttendanceIdRouteImport } from './routes/_authenticated/portal/attendance/$id'
+import { Route as AuthenticatedPortalFeesIdRouteImport } from './routes/_authenticated/portal/fees/$id'
+import { Route as AuthenticatedPortalResultsIdRouteImport } from './routes/_authenticated/portal/results/$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -265,6 +270,18 @@ const AuthenticatedNotificationsIndexRoute =
     path: '/notifications/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalIndexRoute =
+  AuthenticatedPortalIndexRouteImport.update({
+    id: '/portal/',
+    path: '/portal/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalRequestsRoute =
+  AuthenticatedPortalRequestsRouteImport.update({
+    id: '/portal/requests',
+    path: '/portal/requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRecycleBinIndexRoute =
   AuthenticatedRecycleBinIndexRouteImport.update({
     id: '/recycle-bin/',
@@ -377,6 +394,24 @@ const AuthenticatedAttendanceKioskIndexRoute =
     path: '/attendance/kiosk/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPortalAttendanceIdRoute =
+  AuthenticatedPortalAttendanceIdRouteImport.update({
+    id: '/portal/attendance/$id',
+    path: '/portal/attendance/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalFeesIdRoute =
+  AuthenticatedPortalFeesIdRouteImport.update({
+    id: '/portal/fees/$id',
+    path: '/portal/fees/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPortalResultsIdRoute =
+  AuthenticatedPortalResultsIdRouteImport.update({
+    id: '/portal/results/$id',
+    path: '/portal/results/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -399,6 +434,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
@@ -425,6 +461,7 @@ export interface FileRoutesByFullPath {
   '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/notices/': typeof AuthenticatedNoticesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
+  '/portal/': typeof AuthenticatedPortalIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -434,6 +471,9 @@ export interface FileRoutesByFullPath {
   '/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
+  '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
+  '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesByTo {
@@ -455,6 +495,7 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
@@ -481,6 +522,7 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesIndexRoute
   '/notices': typeof AuthenticatedNoticesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
+  '/portal': typeof AuthenticatedPortalIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -490,6 +532,9 @@ export interface FileRoutesByTo {
   '/timetable': typeof AuthenticatedTimetableIndexRoute
   '/today': typeof AuthenticatedTodayIndexRoute
   '/admin/schools': typeof AdminSchoolsIndexRoute
+  '/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
+  '/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/attendance/kiosk': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRoutesById {
@@ -515,6 +560,7 @@ export interface FileRoutesById {
   '/(auth)/invite/$token': typeof authInviteTokenRoute
   '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/notices/$id': typeof AuthenticatedNoticesIdRoute
+  '/_authenticated/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/levels': typeof AuthenticatedSettingsLevelsRoute
@@ -541,6 +587,7 @@ export interface FileRoutesById {
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/notices/': typeof AuthenticatedNoticesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
+  '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -550,6 +597,9 @@ export interface FileRoutesById {
   '/_authenticated/timetable/': typeof AuthenticatedTimetableIndexRoute
   '/_authenticated/today/': typeof AuthenticatedTodayIndexRoute
   '/admin/schools/': typeof AdminSchoolsIndexRoute
+  '/_authenticated/portal/attendance/$id': typeof AuthenticatedPortalAttendanceIdRoute
+  '/_authenticated/portal/fees/$id': typeof AuthenticatedPortalFeesIdRoute
+  '/_authenticated/portal/results/$id': typeof AuthenticatedPortalResultsIdRoute
   '/_authenticated/attendance/kiosk/': typeof AuthenticatedAttendanceKioskIndexRoute
 }
 export interface FileRouteTypes {
@@ -575,6 +625,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/messages/$id'
     | '/notices/$id'
+    | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
@@ -601,6 +652,7 @@ export interface FileRouteTypes {
     | '/messages/'
     | '/notices/'
     | '/notifications/'
+    | '/portal/'
     | '/recycle-bin/'
     | '/roles/'
     | '/settings/'
@@ -610,6 +662,9 @@ export interface FileRouteTypes {
     | '/timetable/'
     | '/today/'
     | '/admin/schools/'
+    | '/portal/attendance/$id'
+    | '/portal/fees/$id'
+    | '/portal/results/$id'
     | '/attendance/kiosk/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -631,6 +686,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/messages/$id'
     | '/notices/$id'
+    | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/levels'
@@ -657,6 +713,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notices'
     | '/notifications'
+    | '/portal'
     | '/recycle-bin'
     | '/roles'
     | '/settings'
@@ -666,6 +723,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/today'
     | '/admin/schools'
+    | '/portal/attendance/$id'
+    | '/portal/fees/$id'
+    | '/portal/results/$id'
     | '/attendance/kiosk'
   id:
     | '__root__'
@@ -690,6 +750,7 @@ export interface FileRouteTypes {
     | '/(auth)/invite/$token'
     | '/_authenticated/messages/$id'
     | '/_authenticated/notices/$id'
+    | '/_authenticated/portal/requests'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/levels'
@@ -716,6 +777,7 @@ export interface FileRouteTypes {
     | '/_authenticated/messages/'
     | '/_authenticated/notices/'
     | '/_authenticated/notifications/'
+    | '/_authenticated/portal/'
     | '/_authenticated/recycle-bin/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
@@ -725,6 +787,9 @@ export interface FileRouteTypes {
     | '/_authenticated/timetable/'
     | '/_authenticated/today/'
     | '/admin/schools/'
+    | '/_authenticated/portal/attendance/$id'
+    | '/_authenticated/portal/fees/$id'
+    | '/_authenticated/portal/results/$id'
     | '/_authenticated/attendance/kiosk/'
   fileRoutesById: FileRoutesById
 }
@@ -1003,6 +1068,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/': {
+      id: '/_authenticated/portal/'
+      path: '/portal'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof AuthenticatedPortalIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/requests': {
+      id: '/_authenticated/portal/requests'
+      path: '/portal/requests'
+      fullPath: '/portal/requests'
+      preLoaderRoute: typeof AuthenticatedPortalRequestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/recycle-bin/': {
       id: '/_authenticated/recycle-bin/'
       path: '/recycle-bin'
@@ -1143,6 +1222,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAttendanceKioskIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/attendance/$id': {
+      id: '/_authenticated/portal/attendance/$id'
+      path: '/portal/attendance/$id'
+      fullPath: '/portal/attendance/$id'
+      preLoaderRoute: typeof AuthenticatedPortalAttendanceIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/fees/$id': {
+      id: '/_authenticated/portal/fees/$id'
+      path: '/portal/fees/$id'
+      fullPath: '/portal/fees/$id'
+      preLoaderRoute: typeof AuthenticatedPortalFeesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal/results/$id': {
+      id: '/_authenticated/portal/results/$id'
+      path: '/portal/results/$id'
+      fullPath: '/portal/results/$id'
+      preLoaderRoute: typeof AuthenticatedPortalResultsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -1182,6 +1282,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedNoticesIdRoute: typeof AuthenticatedNoticesIdRoute
+  AuthenticatedPortalRequestsRoute: typeof AuthenticatedPortalRequestsRoute
   AuthenticatedStaffIdRoute: typeof AuthenticatedStaffIdRoute
   AuthenticatedStudentsIdRoute: typeof AuthenticatedStudentsIdRoute
   AuthenticatedAcademicIndexRoute: typeof AuthenticatedAcademicIndexRoute
@@ -1199,6 +1300,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedNoticesIndexRoute: typeof AuthenticatedNoticesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
+  AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedSetupIndexRoute: typeof AuthenticatedSetupIndexRoute
@@ -1206,6 +1308,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudentsIndexRoute: typeof AuthenticatedStudentsIndexRoute
   AuthenticatedTimetableIndexRoute: typeof AuthenticatedTimetableIndexRoute
   AuthenticatedTodayIndexRoute: typeof AuthenticatedTodayIndexRoute
+  AuthenticatedPortalAttendanceIdRoute: typeof AuthenticatedPortalAttendanceIdRoute
+  AuthenticatedPortalFeesIdRoute: typeof AuthenticatedPortalFeesIdRoute
+  AuthenticatedPortalResultsIdRoute: typeof AuthenticatedPortalResultsIdRoute
   AuthenticatedAttendanceKioskIndexRoute: typeof AuthenticatedAttendanceKioskIndexRoute
 }
 
@@ -1214,6 +1319,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedNoticesIdRoute: AuthenticatedNoticesIdRoute,
+  AuthenticatedPortalRequestsRoute: AuthenticatedPortalRequestsRoute,
   AuthenticatedStaffIdRoute: AuthenticatedStaffIdRoute,
   AuthenticatedStudentsIdRoute: AuthenticatedStudentsIdRoute,
   AuthenticatedAcademicIndexRoute: AuthenticatedAcademicIndexRoute,
@@ -1231,6 +1337,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedNoticesIndexRoute: AuthenticatedNoticesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
+  AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedSetupIndexRoute: AuthenticatedSetupIndexRoute,
@@ -1238,6 +1345,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudentsIndexRoute: AuthenticatedStudentsIndexRoute,
   AuthenticatedTimetableIndexRoute: AuthenticatedTimetableIndexRoute,
   AuthenticatedTodayIndexRoute: AuthenticatedTodayIndexRoute,
+  AuthenticatedPortalAttendanceIdRoute: AuthenticatedPortalAttendanceIdRoute,
+  AuthenticatedPortalFeesIdRoute: AuthenticatedPortalFeesIdRoute,
+  AuthenticatedPortalResultsIdRoute: AuthenticatedPortalResultsIdRoute,
   AuthenticatedAttendanceKioskIndexRoute:
     AuthenticatedAttendanceKioskIndexRoute,
 }

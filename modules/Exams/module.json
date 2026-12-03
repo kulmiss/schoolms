@@ -24,6 +24,7 @@
         "exams.pass_mark": { "default": 50, "rules": ["numeric", "min:0", "max:100", "decimal:0,2"] },
         "exams.max_failed_subjects": { "default": null, "rules": ["nullable", "integer", "min:0", "max:30"] },
         "exams.show_rank": { "default": true, "rules": ["boolean"] },
+        "exams.parents_see_rank": { "default": false, "rules": ["boolean"] },
         "exams.report_template": { "default": "classic", "rules": ["string", "in:classic,modern,compact"] },
         "exams.paper": { "default": "A4", "rules": ["string", "in:A4,Letter"] },
         "exams.must_pass": { "default": [], "rules": ["array", "max:30"] }

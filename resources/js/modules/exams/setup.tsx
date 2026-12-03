@@ -344,6 +344,7 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
     rules.max_failed_subjects === null ? '' : String(rules.max_failed_subjects)
   )
   const [showRank, setShowRank] = useState(rules.show_rank)
+  const [parentsRank, setParentsRank] = useState(rules.parents_see_rank)
   const [template, setTemplate] = useState(rules.report_template)
   const [paper, setPaper] = useState(rules.paper)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -356,6 +357,7 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
         pass_mark: Number(pass),
         max_failed_subjects: maxFailed === '' ? null : Number(maxFailed),
         show_rank: showRank,
+        parents_see_rank: showRank && parentsRank,
         report_template: template,
         paper,
       })
@@ -426,6 +428,14 @@ function PassRulesCard({ rules }: { rules: PassRules }) {
               onCheckedChange={setShowRank}
             />
             {t('exams.rules.showRank')}
+          </label>
+          <label className='flex items-center gap-2 text-sm'>
+            <Switch
+              checked={showRank && parentsRank}
+              disabled={!manage || !showRank}
+              onCheckedChange={setParentsRank}
+            />
+            {t('exams.rules.parentsSeeRank')}
           </label>
           <div className='grid gap-1'>
             <Label htmlFor='report-template'>{t('exams.rules.template')}</Label>

@@ -88,6 +88,11 @@
       "take": "Take {{name}} off",
       "save": "Save",
       "saved": "Group saved."
+    },
+    "portal": {
+      "title": "Notices",
+      "unread": "New",
+      "latest": "Latest"
     }
   }
 }

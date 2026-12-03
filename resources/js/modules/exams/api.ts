@@ -46,6 +46,8 @@ export interface PassRules {
   pass_mark: number
   max_failed_subjects: number | null
   show_rank: boolean
+  /** Parents see the position in the parent portal (D137). */
+  parents_see_rank: boolean
   report_template: 'classic' | 'modern' | 'compact'
   paper: 'A4' | 'Letter'
   /** Subjects a student must pass to move up. */

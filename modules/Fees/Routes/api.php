@@ -8,10 +8,17 @@ use Modules\Fees\Http\Controllers\CreditController;
 use Modules\Fees\Http\Controllers\DebtorController;
 use Modules\Fees\Http\Controllers\DiscountController;
 use Modules\Fees\Http\Controllers\FeeController;
+use Modules\Fees\Http\Controllers\ParentFeesController;
 use Modules\Fees\Http\Controllers\PaymentController;
 
 // Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
 Route::prefix('fees')->name('fees.')->group(function (): void {
+    // Parent portal: own children only (checked inside).
+    Route::middleware('can:portal.view')->prefix('portal')->name('portal.')->group(function (): void {
+        Route::get('/{student}', [ParentFeesController::class, 'show'])->name('show');
+        Route::get('/{student}/receipts/{payment}', [ParentFeesController::class, 'receipt'])->middleware('throttle:60,1')->name('receipt');
+    });
+
     Route::middleware('can:fees.view')->group(function (): void {
         Route::get('/setup', [FeeController::class, 'setup'])->name('setup');
         Route::get('/students', [FeeController::class, 'search'])->name('search');

@@ -746,7 +746,11 @@
       "parents": "Parents",
       "students": "Students"
     },
-    "allBranches": "All branches"
+    "allBranches": "All branches",
+    "portal": {
+      "title": "Coming up",
+      "event": "Event"
+    }
   },
   "students": {
     "title": "Students",

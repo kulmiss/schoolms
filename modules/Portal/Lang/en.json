@@ -1,0 +1,19 @@
+{
+    "permissions.portal_view": "See the parent portal (own children)",
+    "permissions.portal_requests": "Decide parent requests (absence, letters)",
+    "portal.notify.new_title": "New parent request",
+    "portal.notify.new_absence": ":parent asks for an absence for :name.",
+    "portal.notify.new_letter": ":parent asks for a letter for :name.",
+    "portal.notify.decided_title": "Your request was answered",
+    "portal.notify.approved": "Your request for :name was approved.",
+    "portal.notify.refused": "Your request for :name was refused.",
+    "Choose one of your children.": "Choose one of your children.",
+    "This request was already answered.": "This request was already answered.",
+    "Issuing letters needs the right to issue certificates.": "Issuing letters needs the right to issue certificates.",
+    "This letter type no longer exists.": "This letter type no longer exists.",
+    "Choose the first day.": "Choose the first day.",
+    "The last day cannot be before the first day.": "The last day cannot be before the first day.",
+    "Choose days from two weeks ago to three months ahead.": "Choose days from two weeks ago to three months ahead.",
+    "At most :days days in one request.": "At most :days days in one request.",
+    "Choose a letter type.": "Choose a letter type."
+}

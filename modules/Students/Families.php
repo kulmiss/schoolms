@@ -42,6 +42,24 @@ final class Families
     }
 
     /**
+     * The children of this person as a parent with an account (not in the recycle bin).
+     *
+     * @return list<int> student ids
+     */
+    public function childrenOf(int $userId): array
+    {
+        $guardians = Guardian::query()->where('user_id', $userId)->select('id');
+
+        return array_values(Student::query()->whereIn('id', StudentGuardian::query()->whereIn('guardian_id', $guardians)->select('student_id'))
+            ->orderBy('first_name')->orderBy('id')->pluck('id')->map(intval(...))->all());
+    }
+
+    public function isParentOf(int $userId, int $studentId): bool
+    {
+        return in_array($studentId, $this->childrenOf($userId), true);
+    }
+
+    /**
      * @param  list<int>  $studentIds
      * @return list<int> user ids of the parents of any of these students
      */

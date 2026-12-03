@@ -63,3 +63,9 @@ None.
 - Leadership reads every conversation but writes only where they are a side (the office inbox). When the school turns parent ↔ teacher off, those conversations stay readable but closed.
 - A message alert says who wrote and the subject only (not the text), so emails/SMS carry less private detail. Text up to 2,000 letters; a subject up to 120.
 - Students cannot use messages (no student chat, brief).
+- Parent portal: a new module "portal" with rights portal.view (parents; also the office roles, because they invite parents) and portal.requests (principal, vice principal, registrar). Menu "My children" (portal.view) and "Parent requests" (portal.requests).
+- Portal cards are a core plug-in point (`App\Portal\PortalCards`): each module gives its own card (attendance, fees, results, notices, events) and the screen draws every card the same way, so new modules plug in without changing the portal. A card that fails is left out; the page still shows.
+- Cards: attendance = today + absent/late in the last 30 days; fees = still to pay, late, next to pay; results = latest published exam (average + grade; position only when allowed); notices = new count + latest; events = parents' events in the next 14 days (all branches).
+- Simple view (D135) and the chosen child are remembered on that phone/computer only.
+- Requests: an absence is 1 to 30 days, from 2 weeks back to 3 months ahead. Issuing a letter also needs certificates.issue. A letter the school takes back (revoked) can no longer be downloaded.
+- Exam setting "parents see the position" (exams.parents_see_rank, off) only works when positions are shown at all.

@@ -31,6 +31,7 @@ use App\Notify\Notifier;
 use App\Notify\NullNotifier;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
+use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Schools\PlanLimits;
@@ -69,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(MoneyInUse::class, NoMoneyInUse::class);
         // Notifications (Phase 6): modules register their kinds; the Notifications module sends.
         $this->app->singleton(NotificationTypes::class);
+        // Parent portal (Phase 6): modules register their cards.
+        $this->app->singleton(PortalCards::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 

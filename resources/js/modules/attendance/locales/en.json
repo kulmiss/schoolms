@@ -222,6 +222,14 @@
     "notify": {
       "absent": "My child was absent",
       "late": "My child came late"
+    },
+    "portal": {
+      "title": "Attendance",
+      "today": "Today",
+      "notYet": "Not taken yet",
+      "noSchool": "No school today",
+      "absent30": "Absent (last 30 days)",
+      "late30": "Late (last 30 days)"
     }
   },
   "activity": {

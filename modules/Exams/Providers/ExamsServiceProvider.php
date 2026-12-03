@@ -8,10 +8,12 @@ use App\Modules\ModuleServiceProvider;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
+use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use Modules\Exams\ExamNotices;
 use Modules\Exams\Models\Exam;
+use Modules\Exams\Portal\ResultsCard;
 
 /** Loads the Exams module: migrations, texts and routes (see docs/modules.md). */
 final class ExamsServiceProvider extends ModuleServiceProvider
@@ -24,6 +26,7 @@ final class ExamsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(PortalCards::class)->register('exams.child', 'exams', ResultsCard::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'exams');
 
         $this->app->make(RecycleBin::class)

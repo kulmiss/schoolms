@@ -8,18 +8,15 @@ use App\Access\Access;
 use App\Fees\FeeLock;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Pdf\PdfRenderer;
-use App\Schools\SchoolDates;
-use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
 use Modules\Exams\Models\ReportCard;
+use Modules\Exams\ReportCardPdf;
 use Modules\Exams\ReportCards;
 use Modules\Students\StudentScope;
 
@@ -37,8 +34,7 @@ final class ReportCardController extends Controller
         private readonly StudentScope $scope,
         private readonly CurrentSchool $context,
         private readonly FeeLock $feeLock,
-        private readonly PdfRenderer $pdf,
-        private readonly SchoolSettings $settings,
+        private readonly ReportCardPdf $reportPdf,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -105,20 +101,8 @@ final class ReportCardController extends Controller
             abort(404);
         }
 
-        $school = $this->context->get() ?? abort(403);
-        $template = (string) $this->settings->get('exams.report_template');
-        $paper = (string) $this->settings->get('exams.paper');
-        $dates = fn (string $iso): string => SchoolDates::day($school, $iso);
-        $pages = array_values($cards->map(fn (ReportCard $card): string => view('exams::report-cards.card',
-            ['c' => $this->cards->content($card), 'template' => $template, 'dates' => $dates])->render())->all());
-        $name = Str::slug(str_replace('/', ' ', ($cards->count() === 1 ? ($cards->first()?->student?->fullName() ?? 'card') : $section->label()).' '.$this->cards->periodName($year, $term)));
-
-        return response($this->pdf->render($pages, $paper === 'Letter' ? 'Letter' : 'A4', (string) __('Report cards')), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$name.'.pdf"',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $this->reportPdf->response($cards, ($cards->count() === 1 ? ($cards->first()?->student?->fullName() ?? 'card') : $section->label())
+            .' '.$this->cards->periodName($year, $term));
     }
 
     /**

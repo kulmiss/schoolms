@@ -89,7 +89,12 @@ const setupBody = {
       ],
     },
   ],
-  settings: { pass_mark: 50, max_failed_subjects: null, show_rank: true },
+  settings: {
+    pass_mark: 50,
+    max_failed_subjects: null,
+    show_rank: true,
+    parents_see_rank: false,
+  },
 }
 
 const exam = {
@@ -284,6 +289,7 @@ describe('exams page', () => {
         pass_mark: 50,
         max_failed_subjects: 2,
         show_rank: true,
+        parents_see_rank: false,
       })
     )
   })

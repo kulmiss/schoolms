@@ -8,6 +8,8 @@ use App\Modules\ModuleServiceProvider;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
+use App\Portal\PortalCards;
+use Modules\Notices\Portal\NoticesCard;
 
 /** Loads the Notices module and its notification kinds (one per audience, so each person chooses). */
 final class NoticesServiceProvider extends ModuleServiceProvider
@@ -20,6 +22,7 @@ final class NoticesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(PortalCards::class)->register('notices.home', 'notices', NoticesCard::class);
 
         $types = $this->app->make(NotificationTypes::class);
         $defaults = [Channel::APP, Channel::PUSH, Channel::EMAIL];

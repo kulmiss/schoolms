@@ -79,7 +79,12 @@ const setupBody = {
       ],
     },
   ],
-  settings: { pass_mark: 50, max_failed_subjects: null, show_rank: true },
+  settings: {
+    pass_mark: 50,
+    max_failed_subjects: null,
+    show_rank: true,
+    parents_see_rank: false,
+  },
   sections: [{ id: 'sa', label: 'Grade 1 A', class: 'c1' }],
 }
 

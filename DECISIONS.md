@@ -137,3 +137,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D131 | 2026-12-03 | Messages outside office hours: parents can write any time and see "We answer during office hours"; staff alerts wait until the hours start (Q60: A) | Owner's answer | Kulmiss |
 | D132 | 2026-12-03 | Both parents and staff may start a conversation (teachers only with parents of students they teach, D120) (Q61: A) | Owner's answer | Kulmiss |
 | D133 | 2026-12-03 | Messages are text only in Phase 6 (no files) (Q62: A) | Owner's answer | Kulmiss |
+| D134 | 2026-12-03 | Parent absence/leave requests are decided by the office only; attendance is not changed by itself (Q63: B) | Owner's answer | Kulmiss |
+| D135 | 2026-12-03 | Parent "simple mode" is a switch: bigger text and buttons, only the essentials (today, fees owed, latest results, notices); parents can switch back (Q64: A) | Owner's answer | Kulmiss |
+| D136 | 2026-12-03 | Certificate/letter requests: the parent picks a letter type, the office issues it in Certificates, the parent downloads the PDF in the portal (Q65: A) | Owner's answer | Kulmiss |
+| D137 | 2026-12-03 | Parents see their child's class position only if the school turns it on (off at first) (Q66: A) | Owner's answer | Kulmiss |
