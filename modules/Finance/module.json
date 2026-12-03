@@ -1,0 +1,21 @@
+{
+    "key": "finance",
+    "name": "Finance",
+    "version": "1.0.0",
+    "core": true,
+    "provider": "Modules\\Finance\\Providers\\FinanceServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "finance.view", "label": "permissions.finance_view" },
+        { "key": "finance.record", "label": "permissions.finance_record" },
+        { "key": "finance.void", "label": "permissions.finance_void" }
+    ],
+    "role_defaults": {
+        "principal": ["finance.view"],
+        "accountant": ["finance.view", "finance.record", "finance.void"]
+    },
+    "menu": [
+        { "key": "finance", "label": "finance.menu", "path": "/finance", "icon": "receipt", "permission": "finance.view", "group": "money" }
+    ]
+}

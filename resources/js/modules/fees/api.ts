@@ -207,6 +207,24 @@ export interface DebtorList {
   data: DebtorRow[]
 }
 
+export interface CollectionLine {
+  students: number
+  charged: Amount
+  collected: Amount
+  owed: Amount
+  overdue: Amount
+  /** Percent collected, one decimal ("66.7"); null when nothing was charged. */
+  rate: string | null
+}
+
+export interface CollectionReport {
+  year: { id: string; name: string }
+  years: { id: string; name: string; current: boolean }[]
+  /** name null = students with no class in that year. */
+  classes: (CollectionLine & { name: string | null })[]
+  totals: CollectionLine
+}
+
 export interface ReminderList {
   day: string
   /** Days from the due day: −7 = 7 days before, 0 = on it, 7 = 7 days late. */
@@ -400,6 +418,8 @@ export const feesApi = {
     get<DebtorList>(`/fees/debtors?${debtorQuery(f)}`),
   debtorsCsv: (f: DebtorFilters, name: string) =>
     downloadFile(`/fees/debtors.csv?${debtorQuery({ ...f, page: 1 })}`, name),
+  collection: (year?: string) =>
+    get<CollectionReport>(`/fees/collection${year ? `?year=${year}` : ''}`),
   reminders: (day: string) => get<ReminderList>(`/fees/reminders?day=${day}`),
   saveReminderDays: (days: number[]) =>
     put<{ schedule: number[] }>('/fees/reminders/schedule', { days }),

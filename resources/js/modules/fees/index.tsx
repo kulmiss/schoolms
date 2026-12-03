@@ -46,7 +46,7 @@ export function FeesPage() {
                 </Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value='debtors'>{t('fees.tabs.debtors')}</TabsTrigger>
+            <TabsTrigger value='debtors'>{t('fees.tabs.reports')}</TabsTrigger>
             <TabsTrigger value='reminders'>
               {t('fees.tabs.reminders')}
             </TabsTrigger>

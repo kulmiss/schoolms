@@ -41,3 +41,8 @@ None.
 - New right `fees.reopen_day` (default: accountant; the owner has every right). People with it see every cashier's closings; others see only their own.
 - Debtors: every fee still owed (all years), most overdue first; overdue groups by days late 1–30, 31–60, 61–90, 91+; class/section = where the student is now; CSV with formula guard. Former students who still owe are listed and marked.
 - Reminder schedule is changed by people with `fees.manage` (like the late fee rule); days from -60 to 365, at most 8.
+- Expenses and other income are a core module "finance" (always on, like the brief's "expense log in the core"); menu "Expenses" in the Money group. Rights: finance.view (principal, accountant), finance.record and finance.void (accountant; the owner has all).
+- Entries: dated today or up to 366 days back; bank and mobile money need a reference; starting categories (8 expense, 4 income) are made the first time a school opens the log, and can be added, renamed and deleted (recycle bin; entries keep their category).
+- Other income and expenses are not part of the cashier daily closing (that counts fee cash only, D110).
+- Income vs expenses: fees received (receipts not void, by payment date) minus fees given back (by the date given back) + other income − expenses, per month; default the last 12 months, at most 24. Modules plug income in through the core `IncomeSources` (the core never names Fees).
+- Collected vs owed: one school year, per class (the class the student was last placed in that year); cancelled fees left out; % collected with one decimal, rounded half up. Shown on the Fees "Reports" tab above the debtors list.

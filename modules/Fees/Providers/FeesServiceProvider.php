@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Fees\Providers;
 
 use App\Fees\FeeLock;
+use App\Finance\IncomeSources;
 use App\Imports\ImportRegistry;
 use App\Modules\ModuleServiceProvider;
 use App\Money\MoneyInUse;
@@ -15,6 +16,7 @@ use Modules\Fees\Charges;
 use Modules\Fees\Console\AddLateFees;
 use Modules\Fees\DiscountEngine;
 use Modules\Fees\FeesFeeLock;
+use Modules\Fees\FeesIncome;
 use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Imports\OpeningBalanceImporter;
 use Modules\Fees\Models\FeeType;
@@ -51,6 +53,8 @@ final class FeesServiceProvider extends ModuleServiceProvider
         $this->app->make(RecycleBin::class)
             ->register(new RecycleType(key: 'fee_type', model: FeeType::class, label: 'recycle.types.fee_type', managePermission: 'fees.manage'));
         $this->app->make(ImportRegistry::class)->register('opening_balances', OpeningBalanceImporter::class, 60);
+        // Fees in the income vs expenses report (D117).
+        $this->app->make(IncomeSources::class)->register('fees', FeesIncome::class);
 
         // A student placed in a class gets the fees of its plan (only instalments not yet due, D94).
         Enrollment::created(function (Enrollment $enrollment): void {

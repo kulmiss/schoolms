@@ -28,8 +28,128 @@ import { type DebtorFilters, feesApi } from './api'
 
 const ALL = 'all'
 
-/** Who owes, most overdue first, with how late the overdue part is. */
+/** Collected vs owed for a school year, per class. */
+function CollectionSection({ currency }: { currency: string }) {
+  const { t, i18n } = useTranslation()
+  const [year, setYear] = useState<string | undefined>(undefined)
+  const report = useQuery({
+    queryKey: ['fees', 'collection', year ?? 'current'],
+    queryFn: () => feesApi.collection(year),
+    placeholderData: keepPreviousData,
+  })
+  const data = report.data
+  if (!data) return null
+  const money = (a: string) => formatMoney(a, currency, i18n.language)
+  const rate = (r: string | null) => (r === null ? '—' : `${r}%`)
+  const lines = [
+    ...data.classes.map((c, i) => ({
+      key: `c${i}`,
+      name: c.name ?? t('fees.collection.noClass'),
+      line: c,
+    })),
+    { key: 'total', name: t('fees.debtors.total'), line: data.totals },
+  ]
+
+  return (
+    <section className='grid gap-3'>
+      <div className='flex flex-wrap items-end gap-3'>
+        <h3 className='me-auto font-medium'>{t('fees.collection.title')}</h3>
+        <div className='grid gap-1'>
+          <Label htmlFor='collection-year'>{t('fees.collection.year')}</Label>
+          <Select value={data.year.id} onValueChange={setYear}>
+            <SelectTrigger id='collection-year' className='w-40'>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {data.years.map((y) => (
+                <SelectItem key={y.id} value={y.id}>
+                  {y.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {data.classes.length === 0 ? (
+        <p className='text-muted-foreground'>{t('fees.collection.none')}</p>
+      ) : (
+        <div className='overflow-x-auto rounded-md border'>
+          <table className='w-full border-collapse text-sm'>
+            <caption className='sr-only'>{t('fees.collection.title')}</caption>
+            <thead>
+              <tr className='border-b text-left'>
+                <th scope='col' className='p-2'>
+                  {t('fees.debtors.class')}
+                </th>
+                <th scope='col' className='hidden p-2 text-right sm:table-cell'>
+                  {t('fees.collection.students')}
+                </th>
+                <th scope='col' className='p-2 text-right'>
+                  {t('fees.collection.charged')}
+                </th>
+                <th scope='col' className='p-2 text-right'>
+                  {t('fees.collection.collected')}
+                </th>
+                <th scope='col' className='p-2 text-right'>
+                  {t('fees.debtors.owed')}
+                </th>
+                <th scope='col' className='hidden p-2 text-right md:table-cell'>
+                  {t('fees.debtors.overdue')}
+                </th>
+                <th scope='col' className='p-2 text-right'>
+                  {t('fees.collection.rate')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map(({ key, name, line }) => (
+                <tr
+                  key={key}
+                  className={`border-b last:border-0 ${key === 'total' ? 'font-medium' : ''}`}
+                >
+                  <th scope='row' className='p-2 text-left font-normal'>
+                    {name}
+                  </th>
+                  <td className='hidden p-2 text-right sm:table-cell'>
+                    {line.students}
+                  </td>
+                  <td className='p-2 text-right tabular-nums'>
+                    {money(line.charged)}
+                  </td>
+                  <td className='p-2 text-right tabular-nums'>
+                    {money(line.collected)}
+                  </td>
+                  <td className='p-2 text-right tabular-nums'>
+                    {money(line.owed)}
+                  </td>
+                  <td className='hidden p-2 text-right tabular-nums md:table-cell'>
+                    {money(line.overdue)}
+                  </td>
+                  <td className='p-2 text-right tabular-nums'>
+                    {rate(line.rate)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Fee reports: collected vs owed per class, then the debtors list. */
 export function DebtorsTab({ currency }: { currency: string }) {
+  return (
+    <div className='grid gap-8'>
+      <CollectionSection currency={currency} />
+      <DebtorsSection currency={currency} />
+    </div>
+  )
+}
+
+/** Who owes, most overdue first, with how late the overdue part is. */
+function DebtorsSection({ currency }: { currency: string }) {
   const { t, i18n } = useTranslation()
   const dates = useDates()
   const [classId, setClassId] = useState(ALL)
@@ -80,7 +200,8 @@ export function DebtorsTab({ currency }: { currency: string }) {
   }
 
   return (
-    <div className='grid gap-4'>
+    <section className='grid gap-4'>
+      <h3 className='font-medium'>{t('fees.tabs.debtors')}</h3>
       <div className='flex flex-wrap items-end gap-3'>
         <div className='grid gap-1'>
           <Label htmlFor='debtors-class'>{t('fees.debtors.class')}</Label>
@@ -278,7 +399,7 @@ export function DebtorsTab({ currency }: { currency: string }) {
           )}
         </>
       )}
-    </div>
+    </section>
   )
 }
 

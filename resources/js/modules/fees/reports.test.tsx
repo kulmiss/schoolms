@@ -91,6 +91,45 @@ function server(permissions: string[], { closed = false } = {}) {
       }
     if (path === '/fees/lock')
       return { status: 200, body: { on: false, minimum: '0.00' } }
+    if (path.startsWith('/fees/collection'))
+      return {
+        status: 200,
+        body: {
+          year: { id: path.includes('y0') ? 'y0' : 'y1', name: '2026/2027' },
+          years: [
+            { id: 'y1', name: '2026/2027', current: true },
+            { id: 'y0', name: '2025/2026', current: false },
+          ],
+          classes: [
+            {
+              name: 'Grade 1',
+              students: 2,
+              charged: '90000.00',
+              collected: '60000.00',
+              owed: '30000.00',
+              overdue: '0.00',
+              rate: '66.7',
+            },
+            {
+              name: null,
+              students: 1,
+              charged: '0.00',
+              collected: '0.00',
+              owed: '0.00',
+              overdue: '0.00',
+              rate: null,
+            },
+          ],
+          totals: {
+            students: 3,
+            charged: '90000.00',
+            collected: '60000.00',
+            owed: '30000.00',
+            overdue: '0.00',
+            rate: '66.7',
+          },
+        },
+      }
     if (path.startsWith('/fees/debtors?'))
       return {
         status: 200,
@@ -171,11 +210,28 @@ describe('debtors, reminders and cashier closing', () => {
   it('lists debtors with totals and filters them', async () => {
     const calls = server(['fees.view'])
     renderApp('/fees')
-    await userEvent.click(await screen.findByRole('tab', { name: 'Debtors' }))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Reports' }))
     expect(
       await screen.findByText(/2 students owe .*90,000\.00/)
     ).toBeInTheDocument()
-    const table = screen.getByRole('table')
+    // Collected vs owed first: per class, students with no class, and the total.
+    const collection = screen.getByRole('table', { name: 'Collected vs owed' })
+    expect(
+      within(collection).getByRole('row', { name: /Grade 1 2 .*66\.7%/ })
+    ).toBeInTheDocument()
+    expect(
+      within(collection).getByRole('row', { name: /No class 1 .*—/ })
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('combobox', { name: 'School year' }))
+    await userEvent.click(
+      await screen.findByRole('option', { name: '2025/2026' })
+    )
+    await waitFor(() =>
+      expect(calls.some((c) => c.path === '/fees/collection?year=y0')).toBe(
+        true
+      )
+    )
+    const table = screen.getByRole('table', { name: 'Debtors' })
     expect(within(table).getByText('Amina Otieno')).toBeInTheDocument()
     expect(within(table).getByText('former student')).toBeInTheDocument()
 
@@ -334,7 +390,7 @@ describe('debtors, reminders and cashier closing', () => {
   it('hides the Cash tab from people who neither take money nor reopen days', async () => {
     server(['fees.view'])
     renderApp('/fees')
-    await screen.findByRole('tab', { name: 'Debtors' })
+    await screen.findByRole('tab', { name: 'Reports' })
     expect(screen.queryByRole('tab', { name: 'Cash' })).not.toBeInTheDocument()
   })
 })

@@ -22,6 +22,7 @@ Route::prefix('fees')->name('fees.')->group(function (): void {
         Route::get('/debtors', [DebtorController::class, 'index'])->name('debtors');
         Route::get('/debtors.csv', [DebtorController::class, 'csv'])->middleware('throttle:20,1')->name('debtors.csv');
         Route::get('/reminders', [DebtorController::class, 'reminders'])->name('reminders');
+        Route::get('/collection', [DebtorController::class, 'collection'])->name('collection');
         // Everyone's closings for people who may reopen a day; otherwise only one's own (D112).
         Route::get('/closings', [ClosingController::class, 'index'])->name('closings');
     });

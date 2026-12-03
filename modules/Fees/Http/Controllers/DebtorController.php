@@ -13,8 +13,10 @@ use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\SchoolClass;
 use Modules\Academic\Models\Section;
+use Modules\Fees\Collection;
 use Modules\Fees\Debtors;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,6 +25,7 @@ final class DebtorController extends Controller
 {
     public function __construct(
         private readonly Debtors $debtors,
+        private readonly Collection $collection,
         private readonly SchoolSettings $settings,
         private readonly ActivityLog $activity,
         private readonly CurrentSchool $context,
@@ -74,6 +77,36 @@ final class DebtorController extends Controller
                 ...array_map($money, $list['totals']['ages'])], escape: '');
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Collected vs owed for a school year (default the current one), per class. */
+    public function collection(Request $request): JsonResponse
+    {
+        $data = $request->validate(['year' => ['nullable', 'string', 'max:30']]);
+        $year = isset($data['year']) ? AcademicYear::query()->where('ulid', $data['year'])->first() : AcademicYear::query()->where('is_current', true)->first();
+        $year ?? abort(404);
+        $report = $this->collection->forYear($this->currentUser($request), $year, $this->debtors->today());
+        $money = $this->money();
+        // Percent collected with one decimal, rounded half up, in integers only.
+        $rate = function (int $collected, int $charged): ?string {
+            if ($charged <= 0) {
+                return null;
+            }
+
+            $tenths = intdiv($collected * 2000 + $charged, 2 * $charged);
+
+            return intdiv($tenths, 10).'.'.($tenths % 10);
+        };
+        $present = fn (array $l): array => ['students' => $l['students'], 'charged' => $money($l['charged']), 'collected' => $money($l['collected']),
+            'owed' => $money($l['owed']), 'overdue' => $money($l['overdue']), 'rate' => $rate($l['collected'], $l['charged'])];
+
+        return response()->json([
+            'year' => ['id' => $year->ulid, 'name' => $year->name],
+            'years' => AcademicYear::query()->orderByDesc('starts_on')->get()->map(fn (AcademicYear $y): array => ['id' => $y->ulid, 'name' => $y->name,
+                'current' => $y->is_current])->values()->all(),
+            'classes' => array_map(fn (array $c): array => ['name' => $c['name']] + $present($c), $report['classes']),
+            'totals' => $present($report['totals']),
+        ]);
     }
 
     /** Fees due a reminder on a day (default today). Sending comes in Phase 6 (D96). */

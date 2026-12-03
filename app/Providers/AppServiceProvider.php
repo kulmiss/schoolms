@@ -11,6 +11,7 @@ use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
+use App\Finance\IncomeSources;
 use App\Imports\ImportRegistry;
 use App\Invitations\InvitationAccepted;
 use App\Models\Branch;
@@ -54,6 +55,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(RecycleBin::class);
         $this->app->singleton(ImportRegistry::class);
+        // Modules that bring money in plug into the income vs expenses report (D117).
+        $this->app->singleton(IncomeSources::class);
         // Plug-in points: the Fees module (Phase 5) replaces the fee lock; PDFs can change maker.
         $this->app->bindIf(FeeLock::class, NoFeeLock::class);
         $this->app->bindIf(PdfRenderer::class, MpdfRenderer::class);

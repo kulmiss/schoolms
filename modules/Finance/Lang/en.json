@@ -1,0 +1,6 @@
+{
+    "permissions.finance_view": "See expenses, other income and the income vs expenses report",
+    "permissions.finance_record": "Record expenses and other income",
+    "permissions.finance_void": "Void an expense or income entry (with a reason)",
+    "recycle.types.finance_category": "Expense and income categories"
+}

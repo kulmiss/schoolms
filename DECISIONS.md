@@ -117,3 +117,7 @@ Big decisions, newest last. "Owner" = Kulmiss.
 | D111 | 2026-12-03 | A closed day is locked for that cashier (no payment or cash given back dated that day). The accountant or owner may reopen it, with a reason, logged (Q44: A) | Owner's answer | Kulmiss |
 | D112 | 2026-12-03 | A short or over count needs the cashier's reason; the owner and accountant see it on the closings list; nothing else is automatic (Q45: A) | Owner's answer | Kulmiss |
 | D113 | 2026-12-03 | Fee reminder schedule for a new school: 7 days before the due day, on the due day, 7 and 30 days late; the school can change it. Sending comes in Phase 6 (Q46: A, D96) | Owner's answer | Kulmiss |
+| D114 | 2026-12-03 | Expenses and other income are recorded by the owner and accountant; the principal only views (Q47: A) | Owner's answer | Kulmiss |
+| D115 | 2026-12-03 | A saved expense or income entry is never edited or deleted; a wrong one is voided with a reason, logged (Q48: A) | Owner's answer | Kulmiss |
+| D116 | 2026-12-03 | One optional photo or PDF of the bill per entry, always private (no public link) (Q49: A) | Owner's answer | Kulmiss |
+| D117 | 2026-12-03 | Other income (donations, uniform sales, grants…) is recorded in the same log; the report is fees + other income − expenses (Q50: A) | Owner's answer | Kulmiss |

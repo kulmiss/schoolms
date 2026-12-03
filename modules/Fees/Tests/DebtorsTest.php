@@ -128,12 +128,46 @@ final class DebtorsTest extends TestCase
         $this->assertSame(['Amina Otieno'], array_column($this->getJson('/api/v1/fees/reminders?day=2026-09-12')->json('data'), 'name'));
     }
 
+    public function test_collected_vs_owed_per_class_and_fees_in_the_income_report(): void
+    {
+        $this->students['Chris'] = $this->admit('Chris', '2026-09-01', $this->grade2A);
+        $this->plan([['Fee', '1000', '2026-10-01']], $this->grade2)->assertOk();
+        $pay = fn (string $name, string $amount, array $extra = []): TestResponse => $this->postJson('/api/v1/fees/students/'.$this->students[$name].'/payments',
+            $extra + ['amount' => $amount, 'method' => 'cash', 'paid_on' => '2026-10-20'])->assertCreated();
+        $pay('Amina', '15000');
+        $wrong = (string) $pay('Amina', '1')->json('id');
+        $this->postJson("/api/v1/fees/payments/$wrong/void", ['reason' => 'Typo'])->assertOk();
+        $extra = (string) $pay('Brian', '45500', ['extra' => true])->json('id');
+        $refund = (string) $this->postJson("/api/v1/fees/payments/$extra/advance/refuse", ['reason' => 'By mistake'])->assertOk()->json('id');
+        $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'cash', 'paid_on' => '2026-10-20'])->assertOk();
+        // A cancelled fee is left out.
+        $this->addCharge('Amina', '600', '2026-10-01');
+        $this->postJson('/api/v1/fees/charges/'.$this->account('Amina')['Extra 2026-10-01']['id'].'/cancel', ['reason' => 'No trip'])->assertOk();
+
+        $report = $this->getJson('/api/v1/fees/collection')->assertOk()->json();
+        $this->assertSame('2026/2027', $report['year']['name']);
+        $this->assertSame([
+            ['name' => 'Grade 1', 'students' => 2, 'charged' => '90000.00', 'collected' => '60000.00', 'owed' => '30000.00', 'overdue' => '0.00', 'rate' => '66.7'],
+            ['name' => 'Grade 2', 'students' => 1, 'charged' => '1000.00', 'collected' => '0.00', 'owed' => '1000.00', 'overdue' => '1000.00', 'rate' => '0.0'],
+        ], $report['classes']);
+        $this->assertSame(['students' => 3, 'charged' => '91000.00', 'collected' => '60000.00', 'owed' => '31000.00', 'overdue' => '1000.00', 'rate' => '65.9'],
+            $report['totals']);
+        $this->getJson('/api/v1/fees/collection?year=nope')->assertNotFound();
+
+        // Fees in the income vs expenses report: receipts (not void) and money given back.
+        $sources = $this->getJson('/api/v1/finance/report?from=2026-09-01&to=2026-10-31')->assertOk()->json('sources');
+        $this->assertSame([['key' => 'fees_received', 'label' => 'fees.income.received', 'months' => ['0.00', '60500.00'], 'total' => '60500.00'],
+            ['key' => 'fees_given_back', 'label' => 'fees.income.givenBack', 'months' => ['0.00', '-500.00'], 'total' => '-500.00']], $sources);
+        $this->assertSame('60000.00', $this->getJson('/api/v1/finance/report?from=2026-09-01&to=2026-10-31')->json('totals.income_total'));
+    }
+
     public function test_only_people_with_fees_access_see_debtors(): void
     {
         $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
         $this->getJson('/api/v1/fees/debtors')->assertForbidden();
         $this->get('/api/v1/fees/debtors.csv')->assertForbidden();
         $this->getJson('/api/v1/fees/reminders')->assertForbidden();
+        $this->getJson('/api/v1/fees/collection')->assertForbidden();
     }
 
     public function test_reminders_follow_the_schools_schedule(): void

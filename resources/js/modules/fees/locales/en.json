@@ -9,7 +9,8 @@
       "waiting": "Waiting",
       "debtors": "Debtors",
       "reminders": "Reminders",
-      "cash": "Cash"
+      "cash": "Cash",
+      "reports": "Reports"
     },
     "year": "School year",
     "noYears": "Add a school year first (Classes & years).",
@@ -310,6 +311,20 @@
       "reopenFor": "Reopen the day of {{name}}, {{day}}",
       "reopenHelp": "The cashier can then take money for this day again and must close it again.",
       "reopened": "Day reopened."
+    },
+    "income": {
+      "received": "Fees received",
+      "givenBack": "Fees given back"
+    },
+    "collection": {
+      "title": "Collected vs owed",
+      "year": "School year",
+      "none": "No fees charged in this year.",
+      "noClass": "No class",
+      "students": "Students",
+      "charged": "Charged",
+      "collected": "Collected",
+      "rate": "Collected %"
     }
   },
   "activity": {
