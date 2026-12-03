@@ -1,14 +1,4 @@
-import { type Page } from '@playwright/test'
-import { expect, go, settle, signIn, test } from './fixtures'
-
-/** The page never scrolls sideways (phones and tablets included). */
-async function fitsScreen(page: Page) {
-  await settle(page)
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
-  )
-  expect(overflow, 'page wider than the screen').toBeLessThanOrEqual(1)
-}
+import { expect, fitsScreen, go, signIn, test } from './fixtures'
 
 test('fees: the office finds a student and sees the fee setup', async ({
   page,

@@ -68,6 +68,42 @@ export async function settle(page: Page) {
   throw new Error(`The page still had ${open.size} open request(s) after 15 s.`)
 }
 
+/**
+ * The page never scrolls sideways (phones and tablets included). When it does, the message names
+ * the elements that stick out past the right edge, deepest first, so the cause is easy to find.
+ */
+export async function fitsScreen(page: Page) {
+  await settle(page)
+  // The real screen width: on phones the page's own width grows with content that is too wide.
+  const screen = page.viewportSize()?.width ?? 0
+  const result = await page.evaluate((screenWidth) => {
+    const width = screenWidth || window.innerWidth
+    const out: string[] = []
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const box = el.getBoundingClientRect()
+      if (box.width === 0 || box.right <= width + 1) continue
+      // Only the deepest: an element whose children all fit is the one that sticks out.
+      const child = Array.from(el.children).some(
+        (c) => c.getBoundingClientRect().right > width + 1
+      )
+      if (child) continue
+      const cls = typeof el.className === 'string' ? el.className : ''
+      out.push(
+        `${el.tagName.toLowerCase()}.${cls.split(' ').slice(0, 6).join('.')} right=${Math.round(box.right)}`
+      )
+      if (out.length === 5) break
+    }
+    return {
+      overflow: document.documentElement.scrollWidth - width,
+      out,
+    }
+  }, screen)
+  expect(
+    result.overflow,
+    `page wider than the screen; sticking out: ${result.out.join(' | ') || 'nothing found'}`
+  ).toBeLessThanOrEqual(1)
+}
+
 // Shared by all test processes: the server refuses the same code twice (replay protection).
 const STEP_FILE = join(tmpdir(), 'schoolms-browser-totp-step')
 
