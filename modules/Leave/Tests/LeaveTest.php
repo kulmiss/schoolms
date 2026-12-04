@@ -151,6 +151,15 @@ final class LeaveTest extends TestCase
         $this->postJson("/api/v1/leave/$again/decide", ['approve' => false, 'note' => 'Exams week'])->assertOk();
         $this->switchTo($this->principal)->fromApp();
         $this->assertSame(21, $this->balances()['Annual leave']['left']);
+
+        // Approved leave: an approver cannot cancel their own either; another approver can.
+        $approved = $this->ask('Annual leave', '2026-10-22', '2026-10-22')->json('id');
+        $this->switchTo($this->vice)->fromApp();
+        $this->postJson("/api/v1/leave/$approved/decide", ['approve' => true])->assertOk();
+        $this->switchTo($this->principal)->fromApp();
+        $this->postJson("/api/v1/leave/$approved/cancel")->assertUnprocessable();
+        $this->switchTo($this->vice)->fromApp();
+        $this->postJson("/api/v1/leave/$approved/cancel")->assertOk();
     }
 
     public function test_unpaid_days_for_payroll(): void

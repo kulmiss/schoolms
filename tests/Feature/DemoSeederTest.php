@@ -23,6 +23,7 @@ use Modules\Attendance\Models\StaffAttendance;
 use Modules\Behaviour\Models\BehaviourRecord;
 use Modules\Calendar\SchoolCalendar;
 use Modules\Certificates\Models\CertificateIssue;
+use Modules\Diary\Models\DiaryEntry;
 use Modules\Exams\ExamPlanner;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamClass;
@@ -41,8 +42,12 @@ use Modules\Fees\Models\SiblingRule;
 use Modules\Fees\Models\StudentCharge;
 use Modules\Finance\Models\FinanceEntry;
 use Modules\Homework\Models\Homework;
+use Modules\Leave\Models\LeaveRequest;
+use Modules\LessonPlans\Models\LessonPlan;
 use Modules\Messages\Models\ConversationMessage;
 use Modules\Notices\Models\Notice;
+use Modules\Payroll\Models\PayrollRun;
+use Modules\Payroll\Models\Payslip;
 use Modules\Quizzes\Models\Quiz;
 use Modules\Quizzes\Models\QuizItem;
 use Modules\Staff\Models\StaffProfile;
@@ -226,6 +231,16 @@ final class DemoSeederTest extends TestCase
             // Only the demo parent has a sign-in, so the whole-school survey reaches her alone.
             $this->assertSame([$mary->user_id], SurveyRecipient::query()->pluck('user_id')->all());
             $this->assertSame(2, ConversationMessage::query()->count());
+
+            // Phase 7: leave, payroll (last month approved, this month a draft), lesson plans, a shared class diary.
+            $this->assertSame(['approved', 'approved', 'pending'], LeaveRequest::query()->orderBy('id')->pluck('status')->all());
+            $this->assertSame(['approved', 'draft'], PayrollRun::query()->orderBy('year')->orderBy('month')->pluck('status')->all());
+            $this->assertSame(1, Payslip::query()->where('absence_cut', '>', 0)->whereIn('payroll_run_id', PayrollRun::query()->where('status', 'approved')->select('id'))->count(),
+                'the unpaid leave day is cut');
+            $this->assertSame(0, Payslip::query()->where('net', '<', 0)->count());
+            $this->assertSame(['approved', 'submitted', 'returned'], LessonPlan::query()->orderBy('id')->pluck('status')->all());
+            $this->assertGreaterThan(5, DiaryEntry::query()->count());
+            $this->assertCount(1, app(SettingsStore::class)->get('diary.visible_classes'));
         });
 
         // Tests run as "testing", not "local": no Super Admin account is made.

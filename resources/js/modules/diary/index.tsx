@@ -131,7 +131,7 @@ function WriteForm({
 
   return (
     <form
-      className='grid max-w-2xl gap-4 rounded-lg border p-4'
+      className='grid max-w-2xl grid-cols-1 gap-4 sm:rounded-lg sm:border sm:p-4'
       onSubmit={(e) => void save(e)}
       aria-label={t('diary.write')}
     >

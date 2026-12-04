@@ -88,11 +88,12 @@ final class DemoSchoolBuilder
         private readonly DemoFees $fees,
         private readonly DemoFinance $finance,
         private readonly DemoCommunication $communication,
+        private readonly DemoStaffTools $staffTools,
         private readonly CurrentSchool $context,
     ) {}
 
     /**
-     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int, fees: array{charges: int, payments: int}, communication: array{notices: int, homework: int, quizzes: int, behaviour: int, surveys: int, conversations: int}|null}
+     * @return array{students: int, teachers: int, lessons: int, attendance: array{sessions: int, records: int, staff_days: int}, exams: array{exams: int, marks: int, report_cards: int}, papers: int, fees: array{charges: int, payments: int}, communication: array{notices: int, homework: int, quizzes: int, behaviour: int, surveys: int, conversations: int}|null, staff_tools: array{leave: int, payslips: int, plans: int, diary: int}|null}
      */
     public function build(User $owner, DemoProfile $profile): array
     {
@@ -135,12 +136,15 @@ final class DemoSchoolBuilder
         // Phase 6 (notices, homework, quiz, behaviour, survey, messages) for the school with the demo parent.
         $communication = $profile->parentUser === null ? null
             : $this->activity->quietly(fn (): array => $this->communication->fill($school, $owner, $profile->parentUser));
+        // Phase 7 (leave, payroll, lesson plans, class diary) for the same school.
+        $staffTools = $profile->parentUser === null ? null : $this->activity->quietly(fn (): array => $this->staffTools->fill($school, $owner,
+            Student::query()->whereHas('user', fn ($q) => $q->where('username', DemoCommunication::STUDENT_USERNAME))->sole(), $profile->seed));
 
         // Last year is read-only now, as a school would have it.
         $previous->update(['archived_at' => Carbon::parse($profile->previous[2])->addDays(14)]);
 
         return ['students' => $students, 'teachers' => count($teachers), 'lessons' => $lessons, 'attendance' => $attendance, 'exams' => $exams, 'papers' => $papers,
-            'fees' => $fees, 'communication' => $communication];
+            'fees' => $fees, 'communication' => $communication, 'staff_tools' => $staffTools];
     }
 
     /**

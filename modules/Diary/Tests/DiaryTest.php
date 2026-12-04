@@ -124,6 +124,10 @@ final class DiaryTest extends TestCase
         $this->actingAs($this->teacher)->fromApp();
         $this->postJson('/api/v1/diary', ['lesson' => $this->lesson->ulid, 'on_date' => '2026-10-21', 'taught' => 'Fractions'])->assertCreated();
         $this->postJson('/api/v1/diary', ['section' => $this->a->ulid, 'subject' => $this->french->ulid, 'on_date' => '2026-10-21', 'taught' => 'Greetings'])->assertCreated();
+        // Families see the last 30 days: 21 September is in, 20 September is not.
+        foreach (['2026-09-21' => 'Counting', '2026-09-20' => 'Shapes'] as $day => $taught) {
+            $this->postJson('/api/v1/diary', ['section' => $this->a->ulid, 'subject' => $this->maths->ulid, 'on_date' => $day, 'taught' => $taught])->assertCreated();
+        }
 
         $this->switchTo($this->mother)->fromApp();
         $this->getJson('/api/v1/diary/portal/'.$this->child->ulid)->assertOk()->assertJsonPath('shown', false)->assertJsonPath('data', []);
@@ -137,11 +141,11 @@ final class DiaryTest extends TestCase
         foreach ([$this->mother, $this->amina] as $viewer) {
             $this->switchTo($viewer)->fromApp();
             $data = $this->getJson('/api/v1/diary/portal/'.$this->child->ulid)->assertOk()->assertJsonPath('shown', true)->json('data');
-            $this->assertSame([['Mathematics', 'Fractions']], array_map(fn (array $r): array => [$r['subject'], $r['taught']], $data));
+            $this->assertSame([['Mathematics', 'Fractions'], ['Mathematics', 'Counting']], array_map(fn (array $r): array => [$r['subject'], $r['taught']], $data));
             $this->assertArrayNotHasKey('by', $data[0]);
         }
 
-        $this->assertSame([['label' => 'diary.portal.latest', 'value' => 'Mathematics: Fractions']],
+        $this->assertSame([['label' => 'diary.portal.latest', 'value' => 'Mathematics: Fractions'], ['label' => 'diary.portal.latest', 'value' => 'Mathematics: Counting']],
             collect($this->getJson('/api/v1/portal/me')->json('cards'))->firstWhere('key', 'diary.child')['lines'] ?? null);
         $stranger = $this->withRole($this->school, DefaultRoles::PARENT);
         $this->switchTo($stranger)->fromApp();

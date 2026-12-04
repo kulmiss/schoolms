@@ -195,11 +195,16 @@ final class PayrollTest extends TestCase
         $this->postJson("/api/v1/payroll/runs/$run/approve")->assertUnprocessable()
             ->assertJsonPath('errors.run.0', 'Tom Teacher: deductions are more than the pay. Fix it before approving.');
 
-        // A smaller amount for this person only, then it works.
-        $this->putJson('/api/v1/payroll/staff/'.$this->member($this->teacher), ['basic' => '50000', 'on_payroll' => true,
-            'items' => [['item' => $loan, 'excluded' => false, 'value' => '10000']]])->assertOk();
+        // A smaller amount for this person only. One cent below zero is still blocked; exactly zero is fine.
+        $loanFor = fn (string $value) => $this->putJson('/api/v1/payroll/staff/'.$this->member($this->teacher), ['basic' => '50000', 'on_payroll' => true,
+            'items' => [['item' => $loan, 'excluded' => false, 'value' => $value]]])->assertOk();
+        $loanFor('50000.01');
         $this->postJson("/api/v1/payroll/runs/$run/refresh")->assertOk();
-        $this->assertSame('40000.00', $this->slips($run)['Tom Teacher']['net']);
+        $this->assertSame('-0.01', $this->slips($run)['Tom Teacher']['net']);
+        $this->postJson("/api/v1/payroll/runs/$run/approve")->assertUnprocessable();
+        $loanFor('50000');
+        $this->postJson("/api/v1/payroll/runs/$run/refresh")->assertOk();
+        $this->assertSame('0.00', $this->slips($run)['Tom Teacher']['net']);
         $this->postJson("/api/v1/payroll/runs/$run/approve")->assertOk();
     }
 

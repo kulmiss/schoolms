@@ -36,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // There is no server "login" page (the app shows /sign-in). The API answers a
+        // signed-out call with 401; other pages send the person to the sign-in screen.
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') || $request->expectsJson() ? null : '/sign-in');
         // Permission checks run BEFORE loading records from the URL, so a person without
         // the right gets 403 and never learns whether a record exists.
         // Order: session -> sign-in -> school -> module ON/OFF -> permission -> load records from the URL.

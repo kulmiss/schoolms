@@ -179,16 +179,16 @@ export function SchoolDateField({
     date_format === 'YYYY-MM-DD'
       ? {
           parts: [yearPart, monthPart, dayPart],
-          cols: 'grid-cols-[5.5rem_1fr_4.5rem]',
+          cols: 'grid-cols-[4.5rem_minmax(0,1fr)_4rem]',
         }
       : date_format === 'MM/DD/YYYY'
         ? {
             parts: [monthPart, dayPart, yearPart],
-            cols: 'grid-cols-[1fr_4.5rem_5.5rem]',
+            cols: 'grid-cols-[minmax(0,1fr)_4rem_4.5rem]',
           }
         : {
             parts: [dayPart, monthPart, yearPart],
-            cols: 'grid-cols-[4.5rem_1fr_5.5rem]',
+            cols: 'grid-cols-[4rem_minmax(0,1fr)_4.5rem]',
           }
 
   return (
