@@ -37,7 +37,7 @@ test('billing: Super Admin sets company details and opens a school', async ({
   await signIn(page, 'demo.platform')
   const code = await freshTotp('JBSWY3DPEHPK3PXP')
   await page.getByRole('textbox').first().pressSequentially(code)
-  await expect(page.getByText('Schools by plan')).toBeVisible()
+  await expect(page.getByText('Schools by plan', { exact: true })).toBeVisible()
 
   await go(page, '/admin/billing')
   await expect(page.getByRole('heading', { name: 'Billing' })).toBeVisible()

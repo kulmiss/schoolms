@@ -13,7 +13,7 @@ test('the Super Admin signs in with 2-step and opens the platform', async ({
   await page.getByRole('textbox').first().pressSequentially(code)
 
   // Staff in no school land in Super Admin.
-  await expect(page.getByText('Schools by plan')).toBeVisible()
+  await expect(page.getByText('Schools by plan', { exact: true })).toBeVisible()
   await go(page, '/admin/schools')
   await expect(
     page.getByRole('link', { name: 'Sunrise Demo School' })
@@ -46,7 +46,7 @@ test('log in as: the owner views the app as a teacher, then ends it', async ({
   await signIn(page, 'demo.platform')
   const code = await freshTotp('JBSWY3DPEHPK3PXP')
   await page.getByRole('textbox').first().pressSequentially(code)
-  await expect(page.getByText('Schools by plan')).toBeVisible()
+  await expect(page.getByText('Schools by plan', { exact: true })).toBeVisible()
 
   await go(page, '/admin/schools')
   await page.getByRole('link', { name: 'Sunrise Demo School' }).click()

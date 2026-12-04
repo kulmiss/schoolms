@@ -29,7 +29,7 @@ test('tools: Super Admin pages open and fit the screen', async ({
   await signIn(page, 'demo.platform')
   const code = await freshTotp('JBSWY3DPEHPK3PXP')
   await page.getByRole('textbox').first().pressSequentially(code)
-  await expect(page.getByText('Schools by plan')).toBeVisible()
+  await expect(page.getByText('Schools by plan', { exact: true })).toBeVisible()
   await expect(
     page.getByRole('region', { name: 'New schools per month' })
   ).toBeVisible()
