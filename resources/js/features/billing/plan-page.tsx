@@ -4,6 +4,7 @@ import { AlertTriangle, Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError, downloadFile, get, post } from '@/lib/api'
+import { useMe } from '@/lib/session'
 import { useDates } from '@/lib/use-dates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { ContentSection } from '@/features/settings/components/content-section'
+import { CloseSchool } from '@/features/tools/close-school'
 import {
   type Invoice,
   type InvoiceStatus,
@@ -68,6 +70,8 @@ export function PlanAndBilling() {
     queryFn: () => get<BillingPage>('/billing'),
   })
   const data = page.data
+  const me = useMe()
+  const code = me?.schools.find((s) => s.id === me.current_school)?.code ?? ''
 
   return (
     <ContentSection title={t('billing.title')} desc={t('billing.desc')}>
@@ -80,6 +84,12 @@ export function PlanAndBilling() {
           <AskForPlan data={data} />
           <Separator />
           <Invoices invoices={data.invoices} />
+          {!data.demo && code && (
+            <>
+              <Separator />
+              <CloseSchool code={code} />
+            </>
+          )}
         </div>
       )}
     </ContentSection>

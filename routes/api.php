@@ -11,16 +11,23 @@ use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\Auth\ViewAsEndController;
 use App\Http\Controllers\Api\V1\Platform\AuditController;
 use App\Http\Controllers\Api\V1\Platform\BillingController as PlatformBillingController;
+use App\Http\Controllers\Api\V1\Platform\ClosureController;
 use App\Http\Controllers\Api\V1\Platform\FeatureController;
+use App\Http\Controllers\Api\V1\Platform\FeedbackController;
+use App\Http\Controllers\Api\V1\Platform\MaintenanceController;
 use App\Http\Controllers\Api\V1\Platform\OverviewController;
 use App\Http\Controllers\Api\V1\Platform\PlanController;
+use App\Http\Controllers\Api\V1\Platform\PlatformChartsController;
 use App\Http\Controllers\Api\V1\Platform\SchoolController as PlatformSchoolController;
 use App\Http\Controllers\Api\V1\Platform\StaffController;
 use App\Http\Controllers\Api\V1\Platform\ViewAsController;
+use App\Http\Controllers\Api\V1\Platform\WhatsNewController;
 use App\Http\Controllers\Api\V1\School\ActivityController;
 use App\Http\Controllers\Api\V1\School\BillingController;
 use App\Http\Controllers\Api\V1\School\BranchController;
+use App\Http\Controllers\Api\V1\School\ClosureController as SchoolClosureController;
 use App\Http\Controllers\Api\V1\School\DashboardController;
+use App\Http\Controllers\Api\V1\School\FeedbackController as SchoolFeedbackController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RecycleBinController;
@@ -29,6 +36,7 @@ use App\Http\Controllers\Api\V1\School\RoleController;
 use App\Http\Controllers\Api\V1\School\SchoolController;
 use App\Http\Controllers\Api\V1\School\SchoolLogoController;
 use App\Http\Controllers\Api\V1\School\SearchController;
+use App\Http\Controllers\Api\V1\School\WhatsNewController as SchoolWhatsNewController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -82,6 +90,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/reports/{key}', [ReportController::class, 'show'])->middleware('throttle:60,1')->name('reports.show');
         Route::get('/reports/{key}/download', [ReportController::class, 'download'])->middleware('throttle:30,1')->name('reports.download');
 
+        // Super Admin tools seen from the school (brief): What's new, feedback, closure request.
+        Route::get('/whats-new', [SchoolWhatsNewController::class, 'index'])->name('whats-new.index');
+        Route::post('/whats-new/seen', [SchoolWhatsNewController::class, 'seen'])->name('whats-new.seen');
+        Route::post('/feedback', [SchoolFeedbackController::class, 'store'])->middleware('throttle:10,60')->name('feedback.store');
+        Route::get('/closure', [SchoolClosureController::class, 'show'])->name('closure.show');
+        Route::post('/closure', [SchoolClosureController::class, 'store'])->middleware('throttle:5,60')->name('closure.store');
+        Route::delete('/closure', [SchoolClosureController::class, 'withdraw'])->name('closure.withdraw');
+
         // Plan & billing (owner only). Still open when the school is read-only (EnsureSchoolActive).
         Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
         Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class, 'pdf'])->middleware('throttle:30,1')->name('billing.pdf');
@@ -126,6 +142,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Super Admin (SchoolMS staff). No school context: these routes work across schools.
     Route::middleware(['auth:sanctum', 'throttle:120,1'])->prefix('platform')->name('platform.')->group(function (): void {
         Route::get('/overview', OverviewController::class)->middleware('platform:overview')->name('overview');
+        Route::get('/overview/charts', PlatformChartsController::class)->middleware('platform:overview')->name('overview.charts');
 
         Route::get('/schools', [PlatformSchoolController::class, 'index'])->middleware('platform:schools.view')->name('schools.index');
         Route::get('/schools/{school}', [PlatformSchoolController::class, 'show'])->middleware('platform:schools.view')->name('schools.show');
@@ -150,6 +167,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/schools/{school}/billing', [PlatformBillingController::class, 'school'])->middleware('platform:billing.manage')->name('schools.billing');
         Route::post('/schools/{school}/billing/quote', [PlatformBillingController::class, 'quote'])->middleware('platform:billing.manage')->name('schools.billing.quote');
         Route::post('/schools/{school}/billing/activate', [PlatformBillingController::class, 'activate'])->middleware('platform:billing.manage')->name('schools.billing.activate');
+
+        // Super Admin tools (brief, D170, D171).
+        Route::get('/maintenance', [MaintenanceController::class, 'show'])->middleware('platform:maintenance.manage')->name('maintenance.show');
+        Route::put('/maintenance', [MaintenanceController::class, 'updateAll'])->middleware('platform:maintenance.manage')->name('maintenance.update');
+        Route::put('/schools/{school}/maintenance', [MaintenanceController::class, 'updateSchool'])->middleware('platform:maintenance.manage')->name('schools.maintenance');
+        Route::get('/whats-new', [WhatsNewController::class, 'index'])->middleware('platform:posts.manage')->name('whats-new.index');
+        Route::post('/whats-new', [WhatsNewController::class, 'store'])->middleware('platform:posts.manage')->name('whats-new.store');
+        Route::put('/whats-new/{post}', [WhatsNewController::class, 'update'])->middleware('platform:posts.manage')->name('whats-new.update');
+        Route::delete('/whats-new/{post}', [WhatsNewController::class, 'destroy'])->middleware('platform:posts.manage')->name('whats-new.destroy');
+        Route::get('/feedback', [FeedbackController::class, 'index'])->middleware('platform:feedback.view')->name('feedback.index');
+        Route::patch('/feedback/{feedback}', [FeedbackController::class, 'update'])->middleware('platform:feedback.view')->name('feedback.update');
+        Route::get('/feedback/{feedback}/screenshot', [FeedbackController::class, 'screenshot'])->middleware('platform:feedback.view')->name('feedback.screenshot');
+        Route::get('/closures', [ClosureController::class, 'index'])->middleware('platform:schools.status')->name('closures.index');
+        Route::post('/closures/{closure}', [ClosureController::class, 'answer'])->middleware('platform:schools.status')->name('closures.answer');
+        Route::put('/schools/{school}/retention', [ClosureController::class, 'retention'])->middleware('platform:schools.status')->name('schools.retention');
 
         // Helpers and "log in as" (owner only, D162).
         Route::get('/staff', [StaffController::class, 'index'])->middleware('platform:staff.manage')->name('staff.index');

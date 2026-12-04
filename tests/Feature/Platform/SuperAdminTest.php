@@ -160,9 +160,13 @@ final class SuperAdminTest extends TestCase
         $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')
             ->assertForbidden()->assertJsonPath('code', 'school_suspended');
 
-        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'closed', 'reason' => 'Bye'])->assertStatus(422);
-        $this->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Sorted'])->assertOk();
+        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Sorted'])->assertOk();
         $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')->assertOk();
+
+        // Closing is final (D170): nothing can change a closed school any more.
+        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'closed', 'reason' => 'Bye'])->assertOk();
+        $this->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Back'])->assertStatus(409);
+        $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')->assertForbidden();
     }
 
     public function test_plans_limits_are_edited_and_logged(): void

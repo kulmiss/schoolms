@@ -14,8 +14,11 @@ const ABILITIES: Record<PlatformRole, string[]> = {
     'audit.view',
     'staff.manage',
     'view_as',
+    'maintenance.manage',
+    'posts.manage',
+    'feedback.view',
   ],
-  support: ['overview', 'schools.view'],
+  support: ['overview', 'schools.view', 'feedback.view'],
   billing: [
     'overview',
     'schools.view',

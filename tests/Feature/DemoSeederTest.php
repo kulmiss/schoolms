@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Activity\ChainVerifier;
+use App\Files\PrivateFiles;
 use App\Models\Branch;
 use App\Models\Membership;
+use App\Models\PlatformAuditEntry;
+use App\Models\PlatformInvoice;
 use App\Models\Role;
 use App\Models\School;
+use App\Models\StoredFile;
 use App\Models\User;
+use App\Platform\SchoolDataPurge;
 use App\Settings\SchoolSettings as SettingsStore;
 use Database\Seeders\Demo\DemoCommunication;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use LogicException;
 use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Academic\Models\Term;
@@ -251,6 +260,76 @@ final class DemoSeederTest extends TestCase
                 ->assertOk()->assertJsonPath('user.name', $name ?? User::query()->where('username', $login)->value('name'));
             $this->postJson('/api/v1/auth/logout');
         }
+
+        $this->assertPurgeTakesOneSchoolOnly();
+    }
+
+    /** Phase 8 (D170): deleting one closed school's data takes all of it, and nothing of the others. */
+    private function assertPurgeTakesOneSchoolOnly(): void
+    {
+        $purge = app(SchoolDataPurge::class);
+        // Hope Primary goes; the other two must stay exactly as they are.
+        [$gone, $demo, $skill] = [School::query()->where('code', 'HOPE')->sole(), School::query()->where('code', 'DEMO')->sole(), School::query()->where('code', 'SKILL')->sole()];
+
+        // A person in two schools keeps their account; our invoice to the school stays.
+        $shared = $this->context()->bypass(fn (): User => Membership::query()->where('school_id', $gone->id)->with('user')->orderBy('id')->firstOrFail()->user ?? throw new LogicException);
+        $this->memberOf($skill, $shared);
+        $invoice = $this->context()->runAs($gone, fn (): PlatformInvoice => PlatformInvoice::factory()->create());
+        // Its logo is a private file: the school row lets go of it, the file goes.
+        $file = $this->context()->runAs($gone, fn (): StoredFile => app(PrivateFiles::class)->storeDocument(UploadedFile::fake()->image('logo.png', 20, 20), 'school.logo', null));
+        $gone->forceFill(['logo_file_id' => $file->id])->save();
+        $otherFile = $this->context()->runAs($demo, fn (): StoredFile => app(PrivateFiles::class)->storeDocument(UploadedFile::fake()->image('note.png', 20, 20), 'test', null));
+        $people = $this->context()->bypass(fn () => Membership::query()->where('school_id', $gone->id)->distinct()->pluck('user_id')->all());
+
+        // Closing writes to the school's own log, so close before counting.
+        $gone->forceFill(['status' => School::STATUS_CLOSED])->save();
+        $before = $this->purgeRowsOf($gone, $purge);
+        $beforeDemo = $this->purgeRowsOf($demo, $purge);
+        $beforeSkill = $this->purgeRowsOf($skill, $purge);
+        $this->assertGreaterThan(5000, array_sum($before), 'The demo school has a lot of data to delete.');
+
+        $done = $purge->run($gone->refresh());
+
+        $this->assertSame(array_sum($before), $done['rows']);
+        $this->assertSame([], array_filter($this->purgeRowsOf($gone, $purge)), 'No row of the school is left.');
+        $this->assertSame($beforeDemo, $this->purgeRowsOf($demo, $purge));
+        $this->assertSame($beforeSkill, $this->purgeRowsOf($skill, $purge));
+
+        $gone->refresh();
+        $this->assertNotNull($gone->data_deleted_at);
+        $this->assertNull($gone->logo_file_id);
+        $this->assertSame(1, PlatformInvoice::query()->withoutGlobalScopes()->whereKey($invoice->id)->count());
+
+        // Accounts: the shared person stays as they were; nobody else keeps personal details.
+        $this->assertSame($shared->name, User::query()->find($shared->id)?->name);
+        $left = User::query()->whereIn('id', $people)->whereKeyNot($shared->id)->get();
+        $this->assertTrue($left->every(fn (User $u): bool => $u->email === null && $u->username === null && $u->name === 'Deleted user'), 'Kept accounts are emptied.');
+        $this->assertSame($done['accounts_deleted'] + $done['accounts_cleared'], count($people) - 1);
+        $this->assertGreaterThan(0, $done['accounts_deleted']);
+
+        $this->assertGreaterThan(0, $done['files']);
+        $this->assertFalse(Storage::disk($file->disk)->exists($file->path));
+        $this->assertTrue(Storage::disk($otherFile->disk)->exists($otherFile->path));
+
+        $log = PlatformAuditEntry::query()->where('action', 'school.data_deleted')->sole();
+        $this->assertSame($done['rows'], $log->changes['rows']['new']);
+
+        // A second run changes nothing.
+        $this->assertSame(['rows' => 0, 'files' => 0, 'accounts_deleted' => 0, 'accounts_cleared' => 0], $purge->run($gone));
+    }
+
+    /**
+     * @return array<string, int> table => rows of this school
+     */
+    private function purgeRowsOf(School $school, SchoolDataPurge $purge): array
+    {
+        $rows = [];
+
+        foreach ($purge->tenantTables() as $table) {
+            $rows[$table] = DB::table($table)->where('school_id', $school->id)->count();
+        }
+
+        return $rows;
     }
 
     public function test_it_refuses_to_run_on_a_real_server(): void

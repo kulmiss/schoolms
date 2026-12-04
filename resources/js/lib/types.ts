@@ -43,6 +43,10 @@ export interface Me {
   modules: string[]
   /** Menu items of ON modules that this person may open. */
   menu: ModuleMenuItem[]
+  /** "What's new" posts not seen yet. */
+  whats_new?: number
+  /** Maintenance (D171): nothing can be changed until the end time. */
+  maintenance?: { message: string; until: string | null } | null
   /** Set while the platform owner views the app as this person (D162). */
   view_as?: { name: string; school: string; ends_at: string } | null
   /** Plan end, for the school owner only (null for others, or no end date). */

@@ -35,6 +35,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property list<string>|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_slot
+ * @property Carbon|null $whats_new_seen_at the newest "What's new" post this person has seen
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -58,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_slot' => 'integer',
+            'whats_new_seen_at' => 'datetime',
         ];
     }
 

@@ -7,6 +7,7 @@ import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { MaintenanceBanner } from '@/components/layout/maintenance-banner'
 import { SchoolStatusBanner } from '@/components/layout/school-status-banner'
 import { ViewAsBanner } from '@/components/layout/view-as-banner'
 import { SkipToMain } from '@/components/skip-to-main'
@@ -47,6 +48,7 @@ export function AuthenticatedLayout({
             >
               <ViewAsBanner />
               {area === 'school' && <SchoolStatusBanner />}
+              {area === 'school' && <MaintenanceBanner />}
               {children ?? <Outlet />}
             </SidebarInset>
           </SidebarProvider>

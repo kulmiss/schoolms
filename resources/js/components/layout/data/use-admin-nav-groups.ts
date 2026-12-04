@@ -9,6 +9,10 @@ import {
   ShieldCheck,
   ToggleRight,
   UserCog,
+  MessageSquareWarning,
+  DoorClosed,
+  Megaphone,
+  Wrench,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { platformCan } from '@/lib/platform'
@@ -51,6 +55,30 @@ export function useAdminNavGroups(): NavGroup[] {
       url: '/admin/features',
       icon: ToggleRight,
       ability: 'features.manage',
+    },
+    {
+      title: t('admin.nav.feedback'),
+      url: '/admin/feedback',
+      icon: MessageSquareWarning,
+      ability: 'feedback.view',
+    },
+    {
+      title: t('admin.nav.closures'),
+      url: '/admin/closures',
+      icon: DoorClosed,
+      ability: 'schools.status',
+    },
+    {
+      title: t('admin.nav.whatsNew'),
+      url: '/admin/whats-new',
+      icon: Megaphone,
+      ability: 'posts.manage',
+    },
+    {
+      title: t('admin.nav.maintenance'),
+      url: '/admin/maintenance',
+      icon: Wrench,
+      ability: 'maintenance.manage',
     },
     {
       title: t('admin.nav.staff'),

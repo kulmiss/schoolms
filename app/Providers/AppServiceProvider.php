@@ -42,6 +42,7 @@ use App\Notify\Notifier;
 use App\Notify\NullNotifier;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
+use App\Platform\Maintenance;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
@@ -72,6 +73,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Catalog::class);
         $this->app->scoped(SchoolSettings::class);
         $this->app->scoped(ActivityLog::class);
+        // Reads the "all schools" maintenance once per request (D171).
+        $this->app->scoped(Maintenance::class);
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(RecycleBin::class);
         $this->app->singleton(ImportRegistry::class);

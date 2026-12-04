@@ -20,15 +20,20 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authTwoFactorRouteImport } from './routes/(auth)/two-factor'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AuthenticatedWhatsNewRouteImport } from './routes/_authenticated/whats-new'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
 import { Route as AdminAppearanceRouteImport } from './routes/admin/appearance'
 import { Route as AdminBillingRouteImport } from './routes/admin/billing'
+import { Route as AdminClosuresRouteImport } from './routes/admin/closures'
 import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
+import { Route as AdminFeedbackRouteImport } from './routes/admin/feedback'
 import { Route as AdminLogRouteImport } from './routes/admin/log'
+import { Route as AdminMaintenanceRouteImport } from './routes/admin/maintenance'
 import { Route as AdminPlansRouteImport } from './routes/admin/plans'
 import { Route as AdminSecurityRouteImport } from './routes/admin/security'
 import { Route as AdminStaffRouteImport } from './routes/admin/staff'
+import { Route as AdminWhatsNewRouteImport } from './routes/admin/whats-new'
 import { Route as authInviteIndexRouteImport } from './routes/(auth)/invite/index'
 import { Route as authInviteTokenRouteImport } from './routes/(auth)/invite/$token'
 import { Route as AuthenticatedAcademicIndexRouteImport } from './routes/_authenticated/academic/index'
@@ -150,6 +155,11 @@ const AuthenticatedSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWhatsNewRoute = AuthenticatedWhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -170,14 +180,29 @@ const AdminBillingRoute = AdminBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminClosuresRoute = AdminClosuresRouteImport.update({
+  id: '/closures',
+  path: '/closures',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
   id: '/features',
   path: '/features',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminLogRoute = AdminLogRouteImport.update({
   id: '/log',
   path: '/log',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminMaintenanceRoute = AdminMaintenanceRouteImport.update({
+  id: '/maintenance',
+  path: '/maintenance',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminPlansRoute = AdminPlansRouteImport.update({
@@ -193,6 +218,11 @@ const AdminSecurityRoute = AdminSecurityRouteImport.update({
 const AdminStaffRoute = AdminStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminWhatsNewRoute = AdminWhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const authInviteIndexRoute = authInviteIndexRouteImport.update({
@@ -579,14 +609,19 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
+  '/whats-new': typeof AuthenticatedWhatsNewRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/billing': typeof AdminBillingRoute
+  '/admin/closures': typeof AdminClosuresRoute
   '/admin/features': typeof AdminFeaturesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/whats-new': typeof AdminWhatsNewRoute
   '/admin/': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
@@ -662,14 +697,19 @@ export interface FileRoutesByTo {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
+  '/whats-new': typeof AuthenticatedWhatsNewRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/billing': typeof AdminBillingRoute
+  '/admin/closures': typeof AdminClosuresRoute
   '/admin/features': typeof AdminFeaturesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/whats-new': typeof AdminWhatsNewRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
@@ -750,14 +790,19 @@ export interface FileRoutesById {
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
   '/(auth)/two-factor': typeof authTwoFactorRoute
+  '/_authenticated/whats-new': typeof AuthenticatedWhatsNewRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/billing': typeof AdminBillingRoute
+  '/admin/closures': typeof AdminClosuresRoute
   '/admin/features': typeof AdminFeaturesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/whats-new': typeof AdminWhatsNewRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/(auth)/invite/$token': typeof authInviteTokenRoute
@@ -839,14 +884,19 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/two-factor'
+    | '/whats-new'
     | '/admin/account'
     | '/admin/appearance'
     | '/admin/billing'
+    | '/admin/closures'
     | '/admin/features'
+    | '/admin/feedback'
     | '/admin/log'
+    | '/admin/maintenance'
     | '/admin/plans'
     | '/admin/security'
     | '/admin/staff'
+    | '/admin/whats-new'
     | '/admin/'
     | '/invite/$token'
     | '/messages/$id'
@@ -922,14 +972,19 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/two-factor'
+    | '/whats-new'
     | '/admin/account'
     | '/admin/appearance'
     | '/admin/billing'
+    | '/admin/closures'
     | '/admin/features'
+    | '/admin/feedback'
     | '/admin/log'
+    | '/admin/maintenance'
     | '/admin/plans'
     | '/admin/security'
     | '/admin/staff'
+    | '/admin/whats-new'
     | '/'
     | '/admin'
     | '/invite/$token'
@@ -1009,14 +1064,19 @@ export interface FileRouteTypes {
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
     | '/(auth)/two-factor'
+    | '/_authenticated/whats-new'
     | '/admin/account'
     | '/admin/appearance'
     | '/admin/billing'
+    | '/admin/closures'
     | '/admin/features'
+    | '/admin/feedback'
     | '/admin/log'
+    | '/admin/maintenance'
     | '/admin/plans'
     | '/admin/security'
     | '/admin/staff'
+    | '/admin/whats-new'
     | '/_authenticated/'
     | '/admin/'
     | '/(auth)/invite/$token'
@@ -1179,6 +1239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/whats-new': {
+      id: '/_authenticated/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof AuthenticatedWhatsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -1207,6 +1274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBillingRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/closures': {
+      id: '/admin/closures'
+      path: '/closures'
+      fullPath: '/admin/closures'
+      preLoaderRoute: typeof AdminClosuresRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/features': {
       id: '/admin/features'
       path: '/features'
@@ -1214,11 +1288,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeaturesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/feedback': {
+      id: '/admin/feedback'
+      path: '/feedback'
+      fullPath: '/admin/feedback'
+      preLoaderRoute: typeof AdminFeedbackRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/log': {
       id: '/admin/log'
       path: '/log'
       fullPath: '/admin/log'
       preLoaderRoute: typeof AdminLogRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/maintenance': {
+      id: '/admin/maintenance'
+      path: '/maintenance'
+      fullPath: '/admin/maintenance'
+      preLoaderRoute: typeof AdminMaintenanceRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/plans': {
@@ -1240,6 +1328,13 @@ declare module '@tanstack/react-router' {
       path: '/staff'
       fullPath: '/admin/staff'
       preLoaderRoute: typeof AdminStaffRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/whats-new': {
+      id: '/admin/whats-new'
+      path: '/whats-new'
+      fullPath: '/admin/whats-new'
+      preLoaderRoute: typeof AdminWhatsNewRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/(auth)/invite/': {
@@ -1735,6 +1830,7 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
+  AuthenticatedWhatsNewRoute: typeof AuthenticatedWhatsNewRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedNoticesIdRoute: typeof AuthenticatedNoticesIdRoute
@@ -1792,6 +1888,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
+  AuthenticatedWhatsNewRoute: AuthenticatedWhatsNewRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedNoticesIdRoute: AuthenticatedNoticesIdRoute,
@@ -1855,11 +1952,15 @@ interface AdminRouteRouteChildren {
   AdminAccountRoute: typeof AdminAccountRoute
   AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminBillingRoute: typeof AdminBillingRoute
+  AdminClosuresRoute: typeof AdminClosuresRoute
   AdminFeaturesRoute: typeof AdminFeaturesRoute
+  AdminFeedbackRoute: typeof AdminFeedbackRoute
   AdminLogRoute: typeof AdminLogRoute
+  AdminMaintenanceRoute: typeof AdminMaintenanceRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminSecurityRoute: typeof AdminSecurityRoute
   AdminStaffRoute: typeof AdminStaffRoute
+  AdminWhatsNewRoute: typeof AdminWhatsNewRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminSchoolsIdRoute: typeof AdminSchoolsIdRoute
   AdminSchoolsIndexRoute: typeof AdminSchoolsIndexRoute
@@ -1869,11 +1970,15 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAccountRoute: AdminAccountRoute,
   AdminAppearanceRoute: AdminAppearanceRoute,
   AdminBillingRoute: AdminBillingRoute,
+  AdminClosuresRoute: AdminClosuresRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
+  AdminFeedbackRoute: AdminFeedbackRoute,
   AdminLogRoute: AdminLogRoute,
+  AdminMaintenanceRoute: AdminMaintenanceRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminSecurityRoute: AdminSecurityRoute,
   AdminStaffRoute: AdminStaffRoute,
+  AdminWhatsNewRoute: AdminWhatsNewRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminSchoolsIdRoute: AdminSchoolsIdRoute,
   AdminSchoolsIndexRoute: AdminSchoolsIndexRoute,

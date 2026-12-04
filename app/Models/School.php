@@ -41,6 +41,12 @@ use Illuminate\Support\Carbon;
  * @property int $plan_packs extra 500-student packs
  * @property int|null $plan_reminded last reminder sent for this end date (14, 7 or 1)
  * @property Carbon|null $billing_lapsed_at the grace ended and the school became read-only
+ * @property Carbon|null $maintenance_at maintenance for this school is on since (D171)
+ * @property string|null $maintenance_message
+ * @property Carbon|null $maintenance_until
+ * @property Carbon|null $delete_data_on a closed school's data is deleted on this day (D170)
+ * @property bool $delete_warning_sent
+ * @property Carbon|null $data_deleted_at
  */
 class School extends Model
 {
@@ -71,6 +77,11 @@ class School extends Model
             'plan_packs' => 'integer',
             'plan_reminded' => 'integer',
             'billing_lapsed_at' => 'datetime',
+            'maintenance_at' => 'datetime',
+            'maintenance_until' => 'datetime',
+            'delete_data_on' => 'date',
+            'delete_warning_sent' => 'boolean',
+            'data_deleted_at' => 'datetime',
         ];
     }
 

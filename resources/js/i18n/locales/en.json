@@ -548,7 +548,11 @@
       "schoolArea": "My school",
       "backToSchool": "Back to my school",
       "billing": "Billing",
-      "staff": "Helpers"
+      "staff": "Helpers",
+      "feedback": "Feedback",
+      "closures": "Closures",
+      "whatsNew": "What's new",
+      "maintenance": "Maintenance"
     },
     "status": {
       "active": "Active",
@@ -750,6 +754,21 @@
         "billing": "Billing: sees schools, invoices and requests; activates plans, marks invoices paid, adds SMS credits.",
         "log": "Everything a helper does goes in your private log."
       }
+    },
+    "charts": {
+      "newSchools": "New schools per month",
+      "schools": "Schools",
+      "money": "Money received (paid invoices)",
+      "paid": "Paid",
+      "countries": "Schools by country",
+      "plans": "Schools by plan",
+      "health": "Use and health",
+      "activePeople": "People active (30 days)",
+      "expiring": "Plans ending in 30 days",
+      "feedback": "New feedback",
+      "requests": "Open requests",
+      "failedJobs": "Failed background jobs (7 days)",
+      "waitingJobs": "Background jobs waiting"
     }
   },
   "ethiopian": {
@@ -1419,5 +1438,117 @@
     "start": "Log in as {{name}}",
     "banner": "You are viewing as {{name}} ({{school}}) until {{time}}.",
     "end": "End"
+  },
+  "tools": {
+    "maintenance": {
+      "title": "Maintenance",
+      "desc": "While it is on, schools can look at their data but not change anything. They see your message and the end time.",
+      "all": "All schools",
+      "school": "Maintenance for this school",
+      "on": "On",
+      "off": "Off",
+      "message": "Message to the schools",
+      "messageHint": "e.g. We are updating SchoolMS. You can look, but not save.",
+      "until": "Ends at (your time; at most 7 days)",
+      "start": "Turn on",
+      "update": "Save",
+      "stop": "Turn off"
+    },
+    "retention": {
+      "title": "Data of this closed school",
+      "on": "All its data will be deleted for good on {{date}}. The owner is emailed 7 days before.",
+      "kept": "The data is kept. It is not deleted.",
+      "deleted": "The data was deleted.",
+      "day": "Delete on (at least 7 days from today)",
+      "set": "Set the day",
+      "keep": "Keep the data",
+      "keepFor": "Keep the data for",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "forever": "Keep it (do not delete)",
+      "closeWarning": "Closing is final. Nobody can use the school after this, and its data is deleted on the day you choose.",
+      "typeCode": "Type the school code ({{code}}) to confirm"
+    },
+    "closures": {
+      "title": "Closure requests",
+      "desc": "School owners who asked to close their school.",
+      "empty": "No requests.",
+      "approve": "Close the school",
+      "decline": "Decline",
+      "status": {
+        "open": "Open",
+        "approved": "Closed",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn",
+        "all": "All"
+      }
+    },
+    "feedback": {
+      "title": "Feedback",
+      "desc": "Ideas and bug reports from schools.",
+      "empty": "Nothing here.",
+      "statusOf": "Status of report {{id}}",
+      "screenshot": "Screenshot",
+      "showScreenshot": "Show screenshot",
+      "status": {
+        "new": "New",
+        "seen": "Seen",
+        "done": "Done",
+        "all": "All"
+      }
+    },
+    "posts": {
+      "title": "What's new",
+      "desc": "News about SchoolMS, shown in every school's app.",
+      "new": "New post",
+      "empty": "No posts yet.",
+      "draft": "Draft",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteName": "Delete {{title}}",
+      "postTitle": "Title",
+      "body": "Text",
+      "for": "For",
+      "publish": "Published",
+      "audience": {
+        "everyone": "Everyone",
+        "staff": "Staff",
+        "owners": "School owners"
+      }
+    }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "desc": "Tell SchoolMS about a problem or an idea. We read every message.",
+    "kind": "Type",
+    "kinds": {
+      "bug": "Something is wrong",
+      "idea": "An idea",
+      "other": "Other"
+    },
+    "message": "Message",
+    "screenshot": "Screenshot (optional)",
+    "send": "Send",
+    "sent": "Thank you! We got your message."
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "desc": "News from SchoolMS.",
+    "empty": "Nothing new yet.",
+    "new": "New"
+  },
+  "maintenance": {
+    "until": "(until {{time}})"
+  },
+  "closure": {
+    "title": "Close the school",
+    "desc": "Ask SchoolMS to close your school. Nobody can use it after that, and its data is deleted later. We will contact you first.",
+    "reason": "Why do you want to close?",
+    "typeCode": "Type your school code ({{code}}) to confirm",
+    "send": "Ask to close",
+    "sent": "Request sent. We will contact you.",
+    "pending": "You asked to close the school on {{date}}. We will contact you.",
+    "withdraw": "I changed my mind",
+    "withdrawn": "Request withdrawn."
   }
 }

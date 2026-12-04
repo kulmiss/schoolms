@@ -27,6 +27,8 @@ final class ViewAsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Times in answers are compared to the second.
+        $this->freezeSecond();
         $this->school = $this->makeSchool(['name' => 'Hillside']);
         $this->withRole($this->school, DefaultRoles::OWNER);
         $this->teacher = $this->withRole($this->school, DefaultRoles::TEACHER, User::factory()->create(['name' => 'Tina Teacher']));

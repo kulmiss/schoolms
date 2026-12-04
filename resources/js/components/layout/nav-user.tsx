@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useMe } from '@/lib/session'
 import { useArea } from '@/context/area-provider'
 import useDialogState from '@/hooks/use-dialog-state'
+import { useFeedbackDialog } from '@/hooks/use-school-tools'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +26,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { SchoolToolsMenu } from '@/components/school-tools-menu'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { useAccountLinks } from './data/use-area-nav'
 import { UserAvatar } from './user-avatar'
@@ -38,6 +40,7 @@ export function NavUser() {
   const me = useMe()
   const name = me?.user.name ?? ''
   const detail = me?.user.email ?? me?.user.username ?? me?.user.phone ?? ''
+  const feedback = useFeedbackDialog()
 
   return (
     <>
@@ -95,6 +98,7 @@ export function NavUser() {
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
+              <SchoolToolsMenu onFeedback={feedback.open} />
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant='destructive'
@@ -109,6 +113,7 @@ export function NavUser() {
       </SidebarMenu>
 
       <SignOutDialog open={!!open} onOpenChange={setOpen} />
+      {feedback.dialog}
     </>
   )
 }
