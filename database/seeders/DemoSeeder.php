@@ -8,11 +8,13 @@ use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Models\Branch;
+use App\Models\FeedbackReport;
 use App\Models\Membership;
 use App\Models\Plan;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
+use App\Models\WhatsNewPost;
 use App\Schools\SignupService;
 use App\Settings\SchoolSettings;
 use App\Tenancy\CurrentSchool;
@@ -151,6 +153,16 @@ final class DemoSeeder extends Seeder
 
             $this->hopePrimary($signup, $roles, $activity, $context, $builder);
             $this->skillsCentre($signup, $roles, $activity, $context, $builder);
+
+            // Phase 8: "What's new" posts and one feedback report to look at.
+            WhatsNewPost::query()->create(['title' => 'Dashboards and reports', 'audience' => 'everyone', 'published_at' => now()->subDays(3),
+                'body' => "Every role now has its own dashboard with charts.\nReady-made reports download as CSV, Excel or PDF."]);
+            WhatsNewPost::query()->create(['title' => 'Plan & billing page', 'audience' => 'owners', 'published_at' => now()->subDay(),
+                'body' => 'Owners can see their plan, what they use and our invoices under Settings → Plan & billing.']);
+            $context->runAs($school, fn () => FeedbackReport::query()->create([
+                'user_id' => $owner->id, 'kind' => 'idea', 'status' => 'new', 'page' => '/attendance',
+                'message' => 'It would be nice to print the class list with photos.',
+            ]));
 
             // Local machines also get a Super Admin to try /admin. Never on the demo database.
             if (app()->environment('local')) {

@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Activity\ChainVerifier;
 use App\Files\PrivateFiles;
 use App\Models\Branch;
+use App\Models\FeedbackReport;
 use App\Models\Membership;
 use App\Models\PlatformAuditEntry;
 use App\Models\PlatformInvoice;
@@ -14,6 +15,7 @@ use App\Models\Role;
 use App\Models\School;
 use App\Models\StoredFile;
 use App\Models\User;
+use App\Models\WhatsNewPost;
 use App\Platform\SchoolDataPurge;
 use App\Settings\SchoolSettings as SettingsStore;
 use Database\Seeders\Demo\DemoCommunication;
@@ -251,6 +253,10 @@ final class DemoSeederTest extends TestCase
             $this->assertGreaterThan(5, DiaryEntry::query()->count());
             $this->assertCount(1, app(SettingsStore::class)->get('diary.visible_classes'));
         });
+
+        // Phase 8: two "What's new" posts and one feedback report.
+        $this->assertSame(['everyone', 'owners'], WhatsNewPost::query()->orderBy('id')->pluck('audience')->all());
+        $this->assertSame(1, $this->context()->bypass(fn (): int => FeedbackReport::query()->count()));
 
         // Tests run as "testing", not "local": no Super Admin account is made.
         $this->assertFalse(User::query()->whereNotNull('platform_role')->exists());
