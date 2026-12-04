@@ -2,6 +2,7 @@ import { Outlet } from '@tanstack/react-router'
 import {
   Bell,
   BellRing,
+  CreditCard,
   Layers,
   Palette,
   School,
@@ -40,6 +41,15 @@ export function Settings() {
             title: t('settings.securityTitle'),
             href: '/settings/school-security',
             icon: <Shield size={18} />,
+          },
+        ]
+      : []),
+    ...(me?.access?.is_owner
+      ? [
+          {
+            title: t('billing.title'),
+            href: '/settings/billing',
+            icon: <CreditCard size={18} />,
           },
         ]
       : []),

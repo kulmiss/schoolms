@@ -28,10 +28,15 @@ final class PlanLimits
         return $this->plan($school)?->max_branches;
     }
 
-    /** Most active students the school's plan allows (null = no limit). */
+    /** Students in one extra pack (brief: extra 500-student packs on Pro). */
+    public const PACK_STUDENTS = 500;
+
+    /** Most active students the school's plan allows, extra packs included (null = no limit). */
     public function maxStudents(School $school): ?int
     {
-        return $this->plan($school)?->max_students;
+        $max = $this->plan($school)?->max_students;
+
+        return $max === null ? null : $max + (int) $school->plan_packs * self::PACK_STUDENTS;
     }
 
     public function canAddBranch(School $school): bool

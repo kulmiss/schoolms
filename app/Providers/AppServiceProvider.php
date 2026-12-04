@@ -10,12 +10,15 @@ use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Auth\PinLockAlert;
+use App\Billing\BillingCheck;
+use App\Billing\Usage;
 use App\Dashboard\DashboardMemo;
 use App\Dashboard\DashboardWidgets;
 use App\Dashboard\InsightSources;
 use App\Dashboard\InsightsWidget;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
+use App\Files\PrivateFiles;
 use App\Finance\IncomeSources;
 use App\Fraud\FraudAlarm;
 use App\Fraud\QuietAlarm;
@@ -25,6 +28,7 @@ use App\Models\ActivityEntry;
 use App\Models\Branch;
 use App\Models\Invitation;
 use App\Models\Membership;
+use App\Models\MembershipRole;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
@@ -88,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DashboardMemo::class);
         $this->app->singleton(InsightSources::class);
         $this->app->singleton(ReportCatalog::class);
+        // Billing (Phase 8): modules add their own use counts (Students adds "students").
+        $this->app->singleton(Usage::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 
@@ -108,6 +114,11 @@ class AppServiceProvider extends ServiceProvider
         // The school hears when a PIN locks (D60).
         $this->app->make(NotificationTypes::class)->register(new NotificationType(PinLockAlert::TYPE, 'notifications.types.pin_locked', 'staff',
             [Channel::APP, Channel::PUSH, Channel::EMAIL], [Channel::APP, Channel::PUSH, Channel::EMAIL]));
+
+        // Billing (D164): reminders and plan-end notes go to the school owner.
+        $this->app->make(NotificationTypes::class)->register(new NotificationType(BillingCheck::TYPE, 'notifications.types.billing_reminder', 'staff',
+            [Channel::APP, Channel::EMAIL], [Channel::APP, Channel::PUSH, Channel::EMAIL]));
+        $this->registerUsage();
 
         // Permissions from the catalog are answered by Access (roles in the current school).
         Gate::before(function (mixed $user, string $ability): ?bool {
@@ -191,6 +202,29 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
         });
+    }
+
+    /**
+     * What the core counts against the plan limits: branches, staff and storage.
+     */
+    private function registerUsage(): void
+    {
+        $usage = $this->app->make(Usage::class);
+
+        $usage->register('branches', fn (): int => Branch::query()->count());
+
+        $usage->register('staff', function (): int {
+            $school = $this->app->make(CurrentSchool::class)->get() ?? abort(403);
+            $staffRoles = Role::query()->where(fn ($q) => $q->whereNull('key')->orWhereIn('key', DefaultRoles::STAFF))->select('id');
+
+            return Membership::query()->where('status', Membership::STATUS_ACTIVE)
+                ->where(fn ($q) => $q->where('user_id', $school->owner_id)
+                    ->orWhereIn('id', MembershipRole::query()->whereIn('role_id', $staffRoles)->select('membership_id')))
+                ->count();
+        });
+
+        // Whole megabytes, rounded up: 1 byte over a limit is over it.
+        $usage->register('storage_mb', fn (): int => intdiv($this->app->make(PrivateFiles::class)->usedBytes() + 1048575, 1048576));
     }
 
     /**

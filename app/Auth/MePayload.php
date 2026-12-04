@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Access\Access;
+use App\Billing\Billing;
 use App\Features\Features;
 use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
 use App\Reports\ReportCatalog;
 use App\Tenancy\CurrentSchool;
+use Carbon\CarbonImmutable;
 
 /**
  * What the app gets about the signed-in person.
@@ -78,10 +80,33 @@ final class MePayload
     }
 
     /**
+     * @return array{ends_on: string|null, days_left: int|null, grace_days: int, read_only: bool}|null
+     */
+    private static function billing(School $school): ?array
+    {
+        $readOnly = $school->status === School::STATUS_READ_ONLY && $school->billing_lapsed_at !== null;
+
+        if ($school->plan_ends_on === null && ! $readOnly) {
+            return null;
+        }
+
+        $ends = $school->plan_ends_on === null ? null : CarbonImmutable::parse($school->plan_ends_on->toDateString());
+
+        return [
+            'ends_on' => $ends?->toDateString(),
+            'days_left' => $ends === null ? null : (int) Billing::today($school)->diffInDays($ends, false),
+            'grace_days' => Billing::GRACE_DAYS,
+            'read_only' => $readOnly,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function for(User $user, ?School $current): array
     {
+        $access = $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user));
+
         return [
             'user' => [
                 'id' => $user->ulid,
@@ -115,7 +140,9 @@ final class MePayload
                 'week_start' => $current->week_start,
                 'weekend_days' => $current->weekend_days ?? [],
             ],
-            'access' => $current === null ? null : app(CurrentSchool::class)->runAs($current, fn (): array => self::access($user)),
+            'access' => $access,
+            // Plan end for the owner's banner (brief: reminders, 7-day grace, read-only).
+            'billing' => $current !== null && $access !== null && $access['is_owner'] ? self::billing($current) : null,
             ...($current === null ? ['modules' => [], 'menu' => []] : app(CurrentSchool::class)->runAs($current, fn (): array => self::modules($user, $current))),
         ];
     }

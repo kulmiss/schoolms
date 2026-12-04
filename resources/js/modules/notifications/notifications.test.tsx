@@ -113,6 +113,20 @@ function server(permissions: string[], { owner = true, platform = '' } = {}) {
           lines: [],
         },
       }
+    if (path === '/platform/schools/s9/billing')
+      return {
+        status: 200,
+        body: {
+          region: 'C',
+          period: null,
+          packs: 0,
+          ends_on: null,
+          grace_ends_on: null,
+          lapsed: false,
+          usage: [],
+          invoices: [],
+        },
+      }
     if (path === '/platform/schools/s9')
       return {
         status: 200,

@@ -43,6 +43,13 @@ export interface Me {
   modules: string[]
   /** Menu items of ON modules that this person may open. */
   menu: ModuleMenuItem[]
+  /** Plan end, for the school owner only (null for others, or no end date). */
+  billing?: {
+    ends_on: string | null
+    days_left: number | null
+    grace_days: number
+    read_only: boolean
+  } | null
   access: {
     is_owner: boolean
     roles: string[]

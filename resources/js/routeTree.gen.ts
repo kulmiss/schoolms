@@ -23,6 +23,7 @@ import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authen
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
 import { Route as AdminAppearanceRouteImport } from './routes/admin/appearance'
+import { Route as AdminBillingRouteImport } from './routes/admin/billing'
 import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
 import { Route as AdminLogRouteImport } from './routes/admin/log'
 import { Route as AdminPlansRouteImport } from './routes/admin/plans'
@@ -64,6 +65,7 @@ import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
+import { Route as AuthenticatedSettingsBillingRouteImport } from './routes/_authenticated/settings/billing'
 import { Route as AuthenticatedSettingsLevelsRouteImport } from './routes/_authenticated/settings/levels'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
 import { Route as AuthenticatedSettingsSchoolNotificationsRouteImport } from './routes/_authenticated/settings/school-notifications'
@@ -160,6 +162,11 @@ const AdminAccountRoute = AdminAccountRouteImport.update({
 const AdminAppearanceRoute = AdminAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminBillingRoute = AdminBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
@@ -393,6 +400,12 @@ const AuthenticatedSettingsAppearanceRoute =
     path: '/appearance',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedSettingsBillingRoute =
+  AuthenticatedSettingsBillingRouteImport.update({
+    id: '/billing',
+    path: '/billing',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
 const AuthenticatedSettingsLevelsRoute =
   AuthenticatedSettingsLevelsRouteImport.update({
     id: '/levels',
@@ -562,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/two-factor': typeof authTwoFactorRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/billing': typeof AdminBillingRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
@@ -574,6 +588,7 @@ export interface FileRoutesByFullPath {
   '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
+  '/settings/billing': typeof AuthenticatedSettingsBillingRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
@@ -642,6 +657,7 @@ export interface FileRoutesByTo {
   '/two-factor': typeof authTwoFactorRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/billing': typeof AdminBillingRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
@@ -655,6 +671,7 @@ export interface FileRoutesByTo {
   '/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
+  '/settings/billing': typeof AuthenticatedSettingsBillingRoute
   '/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
@@ -727,6 +744,7 @@ export interface FileRoutesById {
   '/(auth)/two-factor': typeof authTwoFactorRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/billing': typeof AdminBillingRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
@@ -740,6 +758,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/requests': typeof AuthenticatedPortalRequestsRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
+  '/_authenticated/settings/billing': typeof AuthenticatedSettingsBillingRoute
   '/_authenticated/settings/levels': typeof AuthenticatedSettingsLevelsRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/school-notifications': typeof AuthenticatedSettingsSchoolNotificationsRoute
@@ -813,6 +832,7 @@ export interface FileRouteTypes {
     | '/two-factor'
     | '/admin/account'
     | '/admin/appearance'
+    | '/admin/billing'
     | '/admin/features'
     | '/admin/log'
     | '/admin/plans'
@@ -825,6 +845,7 @@ export interface FileRouteTypes {
     | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
+    | '/settings/billing'
     | '/settings/levels'
     | '/settings/notifications'
     | '/settings/school-notifications'
@@ -893,6 +914,7 @@ export interface FileRouteTypes {
     | '/two-factor'
     | '/admin/account'
     | '/admin/appearance'
+    | '/admin/billing'
     | '/admin/features'
     | '/admin/log'
     | '/admin/plans'
@@ -906,6 +928,7 @@ export interface FileRouteTypes {
     | '/portal/requests'
     | '/settings/account'
     | '/settings/appearance'
+    | '/settings/billing'
     | '/settings/levels'
     | '/settings/notifications'
     | '/settings/school-notifications'
@@ -977,6 +1000,7 @@ export interface FileRouteTypes {
     | '/(auth)/two-factor'
     | '/admin/account'
     | '/admin/appearance'
+    | '/admin/billing'
     | '/admin/features'
     | '/admin/log'
     | '/admin/plans'
@@ -990,6 +1014,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/requests'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
+    | '/_authenticated/settings/billing'
     | '/_authenticated/settings/levels'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/school-notifications'
@@ -1161,6 +1186,13 @@ declare module '@tanstack/react-router' {
       path: '/appearance'
       fullPath: '/admin/appearance'
       preLoaderRoute: typeof AdminAppearanceRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/billing': {
+      id: '/admin/billing'
+      path: '/billing'
+      fullPath: '/admin/billing'
+      preLoaderRoute: typeof AdminBillingRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/features': {
@@ -1450,6 +1482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsAppearanceRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/settings/billing': {
+      id: '/_authenticated/settings/billing'
+      path: '/billing'
+      fullPath: '/settings/billing'
+      preLoaderRoute: typeof AuthenticatedSettingsBillingRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
     '/_authenticated/settings/levels': {
       id: '/_authenticated/settings/levels'
       path: '/levels'
@@ -1645,6 +1684,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAppearanceRoute: typeof AuthenticatedSettingsAppearanceRoute
+  AuthenticatedSettingsBillingRoute: typeof AuthenticatedSettingsBillingRoute
   AuthenticatedSettingsLevelsRoute: typeof AuthenticatedSettingsLevelsRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsSchoolNotificationsRoute: typeof AuthenticatedSettingsSchoolNotificationsRoute
@@ -1657,6 +1697,7 @@ const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteCh
   {
     AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
     AuthenticatedSettingsAppearanceRoute: AuthenticatedSettingsAppearanceRoute,
+    AuthenticatedSettingsBillingRoute: AuthenticatedSettingsBillingRoute,
     AuthenticatedSettingsLevelsRoute: AuthenticatedSettingsLevelsRoute,
     AuthenticatedSettingsNotificationsRoute:
       AuthenticatedSettingsNotificationsRoute,
@@ -1794,6 +1835,7 @@ const AuthenticatedRouteRouteWithChildren =
 interface AdminRouteRouteChildren {
   AdminAccountRoute: typeof AdminAccountRoute
   AdminAppearanceRoute: typeof AdminAppearanceRoute
+  AdminBillingRoute: typeof AdminBillingRoute
   AdminFeaturesRoute: typeof AdminFeaturesRoute
   AdminLogRoute: typeof AdminLogRoute
   AdminPlansRoute: typeof AdminPlansRoute
@@ -1806,6 +1848,7 @@ interface AdminRouteRouteChildren {
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAccountRoute: AdminAccountRoute,
   AdminAppearanceRoute: AdminAppearanceRoute,
+  AdminBillingRoute: AdminBillingRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
   AdminLogRoute: AdminLogRoute,
   AdminPlansRoute: AdminPlansRoute,

@@ -22,7 +22,7 @@ final class SchemaGuardTest extends TestCase
      */
     private const PLATFORM_TABLES = [
         'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs', 'migrations',
-        'chain_heads', 'feature_switches', 'login_events', 'platform_audit_log', 'password_reset_tokens', 'personal_access_tokens', 'plans', 'push_subscriptions', 'schools', 'sessions', 'users',
+        'chain_heads', 'country_regions', 'feature_switches', 'login_events', 'platform_audit_log', 'platform_counters', 'platform_settings', 'password_reset_tokens', 'personal_access_tokens', 'plans', 'push_subscriptions', 'schools', 'sessions', 'users',
     ];
 
     public function test_every_table_is_school_owned_or_listed_as_platform(): void

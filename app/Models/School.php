@@ -36,6 +36,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $setup_completed_at
  * @property int|null $logo_file_id
  * @property string|null $brand_color "#RRGGBB" or null (default colour)
+ * @property string|null $billing_period monthly | term | yearly; null = no end date
+ * @property Carbon|null $plan_ends_on last paid day (null = no end)
+ * @property int $plan_packs extra 500-student packs
+ * @property int|null $plan_reminded last reminder sent for this end date (14, 7 or 1)
+ * @property Carbon|null $billing_lapsed_at the grace ended and the school became read-only
  */
 class School extends Model
 {
@@ -62,6 +67,10 @@ class School extends Model
             'weekend_days' => 'array',
             'is_demo' => 'boolean',
             'setup_completed_at' => 'datetime',
+            'plan_ends_on' => 'date',
+            'plan_packs' => 'integer',
+            'plan_reminded' => 'integer',
+            'billing_lapsed_at' => 'datetime',
         ];
     }
 
@@ -88,13 +97,14 @@ class School extends Model
     }
 
     /**
-     * The chain head changes with every log row; logging it would never end.
+     * The chain head changes with every log row; logging it would never end. The billing
+     * reminder marker is bookkeeping, not a change anyone made.
      *
      * @return list<string>
      */
     protected function activityIgnored(): array
     {
-        return ['activity_seq', 'activity_head'];
+        return ['activity_seq', 'activity_head', 'plan_reminded'];
     }
 
     /**

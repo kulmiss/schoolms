@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { DataTable, DataTableColumnHeader } from '@/components/data-table'
+import { centsToText, textToCents, usd } from '@/features/billing/billing-api'
 import { AdminPage } from './admin-page'
 
 const LIMITS = [
@@ -28,7 +29,13 @@ const LIMITS = [
 ] as const
 type Limit = (typeof LIMITS)[number]
 
-interface Plan extends Record<Limit, number | null> {
+/** Monthly prices in US cents per price region; null = not sold there / no packs. */
+const PRICES = ['price_a', 'price_b', 'price_c'] as const
+const PACKS = ['pack_a', 'pack_b', 'pack_c'] as const
+type PriceField = (typeof PRICES)[number] | (typeof PACKS)[number]
+
+interface Plan
+  extends Record<Limit, number | null>, Record<PriceField, number | null> {
   key: string
   name: string
   is_active: boolean
@@ -74,6 +81,25 @@ export function AdminPlans() {
         className: limit === 'max_branches' ? '' : 'hidden md:table-cell',
       },
     })),
+    {
+      id: 'prices',
+      header: () => t('admin.plans.prices'),
+      cell: ({ row }) =>
+        PRICES.every((f) => row.original[f] === null) ? (
+          <span className='text-muted-foreground'>
+            {t('admin.plans.noPrice')}
+          </span>
+        ) : (
+          <span className='whitespace-nowrap'>
+            {PRICES.map((f) => {
+              const cents = row.original[f]
+              return `${f.slice(-1).toUpperCase()} ${cents === null ? '—' : usd(cents)}`
+            }).join(' · ')}
+          </span>
+        ),
+      enableSorting: false,
+      meta: { className: 'hidden lg:table-cell' },
+    },
     {
       accessorKey: 'schools',
       header: ({ column }) => (
@@ -132,7 +158,24 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
         LIMITS.map((l) => [l, plan[l] === null ? '' : String(plan[l])])
       ) as Record<Limit, string>
   )
+  const [prices, setPrices] = useState<Record<PriceField, string>>(
+    () =>
+      Object.fromEntries(
+        [...PRICES, ...PACKS].map((f) => [
+          f,
+          plan[f] === null ? '' : centsToText(plan[f]),
+        ])
+      ) as Record<PriceField, string>
+  )
   const [saving, setSaving] = useState(false)
+  const isFree = plan.key === 'free'
+  // Empty = not sold; anything else must be a real amount above 0.
+  const badPrice = [...PRICES, ...PACKS].some((f) => {
+    const text = prices[f].trim()
+    if (text === '') return false
+    const cents = textToCents(text)
+    return cents === null || cents < 1
+  })
 
   async function save() {
     setSaving(true)
@@ -147,6 +190,14 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
             limits[l].trim() === '' ? null : Number(limits[l]),
           ])
         ),
+        ...(isFree
+          ? {}
+          : Object.fromEntries(
+              [...PRICES, ...PACKS].map((f) => [
+                f,
+                prices[f].trim() === '' ? null : textToCents(prices[f]),
+              ])
+            )),
       })
       toast.success(t('app.saved'))
       await client.invalidateQueries({ queryKey: ['platform'] })
@@ -160,7 +211,7 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className='max-h-[90svh] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle>
             {t('admin.plans.editTitle', { name: plan.name })}
@@ -194,6 +245,50 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               </div>
             ))}
           </div>
+          {!isFree &&
+            (
+              [
+                ['prices', PRICES],
+                ['packPrices', PACKS],
+              ] as const
+            ).map(([title, fields]) => (
+              <fieldset key={title} className='space-y-2'>
+                <legend className='text-sm font-medium'>
+                  {t(`admin.plans.${title}`)}
+                </legend>
+                <div className='grid grid-cols-3 gap-2'>
+                  {fields.map((f) => (
+                    <div key={f} className='min-w-0 space-y-1'>
+                      <Label htmlFor={`plan-${f}`} className='text-xs'>
+                        {t(`admin.plans.${f}`)}
+                      </Label>
+                      <Input
+                        id={`plan-${f}`}
+                        inputMode='decimal'
+                        value={prices[f]}
+                        placeholder={t('admin.plans.noPrice')}
+                        onChange={(e) =>
+                          setPrices({ ...prices, [f]: e.target.value })
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          {!isFree && (
+            <p
+              className={
+                badPrice
+                  ? 'text-sm text-destructive'
+                  : 'text-sm text-muted-foreground'
+              }
+            >
+              {badPrice
+                ? t('admin.plans.badPrice')
+                : t('admin.plans.emptyPrice')}
+            </p>
+          )}
           <div className='flex items-center gap-2'>
             <Switch
               id='plan-active'
@@ -209,7 +304,7 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           </Button>
           <Button
             onClick={() => void save()}
-            disabled={saving || name.trim().length < 2}
+            disabled={saving || name.trim().length < 2 || badPrice}
           >
             {t('app.save')}
           </Button>

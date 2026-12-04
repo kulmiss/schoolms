@@ -1,5 +1,6 @@
 import {
   Building,
+  CreditCard,
   Gauge,
   Layers,
   Palette,
@@ -32,6 +33,12 @@ export function useAdminNavGroups(): NavGroup[] {
       url: '/admin/schools',
       icon: Building,
       ability: 'schools.view',
+    },
+    {
+      title: t('admin.nav.billing'),
+      url: '/admin/billing',
+      icon: CreditCard,
+      ability: 'billing.manage',
     },
     {
       title: t('admin.nav.plans'),

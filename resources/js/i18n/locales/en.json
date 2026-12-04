@@ -546,7 +546,8 @@
       "features": "Feature switches",
       "log": "Private log",
       "schoolArea": "My school",
-      "backToSchool": "Back to my school"
+      "backToSchool": "Back to my school",
+      "billing": "Billing"
     },
     "status": {
       "active": "Active",
@@ -596,7 +597,7 @@
     },
     "plans": {
       "title": "Plans",
-      "description": "Limits for each plan. Prices come with billing.",
+      "description": "Limits and monthly prices (US dollars) for each price region.",
       "name": "Name",
       "max_students": "Students",
       "max_branches": "Branches",
@@ -607,7 +608,18 @@
       "edit": "Edit",
       "editTitle": "Edit plan “{{name}}”",
       "emptyMeans": "Leave a box empty for no limit.",
-      "active": "New schools can choose this plan"
+      "active": "New schools can choose this plan",
+      "prices": "Monthly price (USD)",
+      "packPrices": "Extra 500-student pack per month (USD)",
+      "noPrice": "Not sold",
+      "price_a": "Region A",
+      "pack_a": "Region A",
+      "price_b": "Region B",
+      "pack_b": "Region B",
+      "price_c": "Region C",
+      "pack_c": "Region C",
+      "badPrice": "Write an amount like 25 or 25.50, or leave it empty.",
+      "emptyPrice": "Leave a price empty when the plan is not sold in that region."
     },
     "features": {
       "title": "Feature switches",
@@ -637,6 +649,78 @@
           "role_changed": "Changed staff access of"
         }
       }
+    },
+    "billing": {
+      "title": "Billing",
+      "description": "Invoices to schools, upgrade requests, our company details and price regions.",
+      "tabs": {
+        "invoices": "Invoices",
+        "requests": "Requests",
+        "settings": "Company & regions"
+      },
+      "search": "Search number or school…",
+      "all": "All",
+      "school": "School",
+      "issued": "Issued",
+      "markPaid": "Mark paid",
+      "markPaidTitle": "Mark {{number}} paid",
+      "paidOn": "Paid on",
+      "method": "How they paid",
+      "methods": {
+        "bank": "Bank",
+        "mobile": "Mobile money",
+        "card": "Card",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "reference": "Reference (optional)",
+      "void": "Void",
+      "voidTitle": "Void {{number}}",
+      "voidDesc": "The invoice stays in the list as void. Its number is never used again.",
+      "reason": "Reason",
+      "noInvoices": "No invoices.",
+      "requests": {
+        "empty": "No requests.",
+        "asks": "Asks for",
+        "from": "From",
+        "done": "Done",
+        "decline": "Decline",
+        "open": "Open",
+        "declined": "Declined",
+        "doneStatus": "Done"
+      },
+      "company": "Our company (on every invoice)",
+      "companyName": "Company name",
+      "address": "Address",
+      "email": "Email",
+      "phone": "Phone",
+      "taxId": "Tax number",
+      "taxName": "Tax name (e.g. VAT)",
+      "taxRate": "Tax % (0 = no tax)",
+      "badRate": "Write a percent like 16 or 7.5.",
+      "regions": "Price regions",
+      "regionsDesc": "Countries in region A or B. Every other country is in region C.",
+      "country": "Country code (2 letters)",
+      "region": "Region",
+      "move": "Move",
+      "regionName": {
+        "A": "A · high income",
+        "B": "B · upper-middle",
+        "C": "C · the rest"
+      },
+      "schoolCard": "Plan & billing",
+      "region1": "Price region {{region}}",
+      "paidUntil": "Paid until {{date}} · grace until {{grace}}",
+      "lapsed": "Read-only because the plan ran out.",
+      "activate": "Activate or renew",
+      "activateTitle": "Activate or renew a plan",
+      "activateDesc": "This makes an unpaid invoice and emails it to the school owner.",
+      "packs": "Extra 500-student packs",
+      "quote": "{{from}} – {{to}} · {{total}}",
+      "subtotal": "Subtotal {{amount}}",
+      "tax": "{{name}} {{amount}}",
+      "made": "Invoice {{number}} made.",
+      "pdf": "PDF"
     }
   },
   "ethiopian": {
@@ -1231,5 +1315,66 @@
     "empty": "Nothing to show for these choices.",
     "total": "Total",
     "failed": "The report could not be made."
+  },
+  "billing": {
+    "title": "Plan & billing",
+    "desc": "Your plan, what you use, and our invoices.",
+    "yourPlan": "Your plan",
+    "noEnd": "No end date",
+    "endsOn": "Paid until {{date}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "graceUntil": "Your plan has ended. Everything keeps working until {{date}}.",
+    "readOnly": "Your paid plan has ended and your school is bigger than the Free plan. Your data is safe, but nothing can be changed. Ask for a renewal to open it again.",
+    "packs_one": "+{{count}} extra 500-student pack",
+    "packs_other": "+{{count}} extra 500-student packs",
+    "period": {
+      "monthly": "Monthly",
+      "term": "Per term (4 months)",
+      "yearly": "Yearly"
+    },
+    "usageTitle": "What you use",
+    "usage": {
+      "students": "Active students",
+      "branches": "Branches",
+      "staff": "Staff accounts",
+      "storage_mb": "Storage (MB)"
+    },
+    "usedOf": "{{used}} of {{limit}}",
+    "usedNoLimit": "{{used}} (no limit)",
+    "askTitle": "Ask for a plan",
+    "askDesc": "Choose a plan. We will send you an invoice and turn it on. You pay us by bank, mobile money or card, outside the app.",
+    "plan": "Plan",
+    "periodLabel": "How often you pay",
+    "packsLabel": "Extra 500-student packs",
+    "message": "Message (optional)",
+    "price": "Price: {{price}}",
+    "send": "Send request",
+    "sent": "Request sent. We will answer soon.",
+    "pending": "You asked for {{plan}} on {{date}}. We will answer soon.",
+    "noPlans": "No plans can be bought here right now. Please contact SchoolMS.",
+    "invoicesTitle": "Invoices",
+    "noInvoices": "No invoices yet.",
+    "number": "Number",
+    "covers": "Period",
+    "total": "Total",
+    "status": {
+      "unpaid": "Unpaid",
+      "paid": "Paid",
+      "void": "Void"
+    },
+    "invoicePdf": "Invoice",
+    "receiptPdf": "Receipt",
+    "downloadInvoice": "Download invoice {{number}}",
+    "downloadReceipt": "Download receipt {{number}}",
+    "banner": {
+      "soon_one": "Your plan ends in {{count}} day ({{date}}).",
+      "soon_other": "Your plan ends in {{count}} days ({{date}}).",
+      "today": "Your plan ends today.",
+      "grace": "Your plan has ended. It keeps working until {{date}}.",
+      "readOnly": "Your plan has ended. The school is read-only.",
+      "action": "Renew"
+    },
+    "demo": "This is a demo school. It is never billed."
   }
 }

@@ -75,7 +75,8 @@
       }
     },
     "types": {
-      "pin_locked": "A student PIN is locked"
+      "pin_locked": "A student PIN is locked",
+      "billing_reminder": "My school's plan is ending"
     }
   },
   "activity": {

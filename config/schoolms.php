@@ -27,4 +27,10 @@ return [
         // true = nothing leaves the server (local work); deliveries are marked "not sent". Demo schools never send.
         'fake' => (bool) env('SCHOOLMS_NOTIFICATIONS_FAKE', true),
     ],
+
+    // Alerts to SchoolMS staff (upgrade requests). Telegram is used only when both values are set.
+    'platform_alerts' => [
+        'telegram_bot_token' => env('SCHOOLMS_TELEGRAM_BOT_TOKEN'),
+        'telegram_chat_id' => env('SCHOOLMS_TELEGRAM_CHAT_ID'),
+    ],
 ];

@@ -9,11 +9,13 @@ use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\SignupController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\Platform\AuditController;
+use App\Http\Controllers\Api\V1\Platform\BillingController as PlatformBillingController;
 use App\Http\Controllers\Api\V1\Platform\FeatureController;
 use App\Http\Controllers\Api\V1\Platform\OverviewController;
 use App\Http\Controllers\Api\V1\Platform\PlanController;
 use App\Http\Controllers\Api\V1\Platform\SchoolController as PlatformSchoolController;
 use App\Http\Controllers\Api\V1\School\ActivityController;
+use App\Http\Controllers\Api\V1\School\BillingController;
 use App\Http\Controllers\Api\V1\School\BranchController;
 use App\Http\Controllers\Api\V1\School\DashboardController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
@@ -76,6 +78,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/reports/{key}', [ReportController::class, 'show'])->middleware('throttle:60,1')->name('reports.show');
         Route::get('/reports/{key}/download', [ReportController::class, 'download'])->middleware('throttle:30,1')->name('reports.download');
 
+        // Plan & billing (owner only). Still open when the school is read-only (EnsureSchoolActive).
+        Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
+        Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class, 'pdf'])->middleware('throttle:30,1')->name('billing.pdf');
+        Route::post('/billing/upgrade-requests', [BillingController::class, 'requestUpgrade'])->middleware('throttle:10,60')->name('billing.upgrade');
+
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
         Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');
         Route::patch('/school/settings', [SchoolController::class, 'updateSettings'])->middleware('can:school.settings.manage')->name('school.settings');
@@ -126,6 +133,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::get('/features', [FeatureController::class, 'index'])->middleware('platform:features.manage')->name('features.index');
         Route::put('/features', [FeatureController::class, 'update'])->middleware('platform:features.manage')->name('features.update');
+
+        Route::get('/billing/invoices', [PlatformBillingController::class, 'invoices'])->middleware('platform:billing.manage')->name('billing.invoices');
+        Route::get('/billing/invoices/{invoice}/pdf', [PlatformBillingController::class, 'pdf'])->middleware('platform:billing.manage')->name('billing.pdf');
+        Route::post('/billing/invoices/{invoice}/paid', [PlatformBillingController::class, 'markPaid'])->middleware('platform:billing.manage')->name('billing.paid');
+        Route::post('/billing/invoices/{invoice}/void', [PlatformBillingController::class, 'void'])->middleware('platform:billing.manage')->name('billing.void');
+        Route::get('/billing/requests', [PlatformBillingController::class, 'requests'])->middleware('platform:billing.manage')->name('billing.requests');
+        Route::post('/billing/requests/{upgradeRequest}', [PlatformBillingController::class, 'answerRequest'])->middleware('platform:billing.manage')->name('billing.requests.answer');
+        Route::get('/billing/settings', [PlatformBillingController::class, 'settings'])->middleware('platform:plans.manage')->name('billing.settings');
+        Route::put('/billing/settings', [PlatformBillingController::class, 'updateSettings'])->middleware('platform:plans.manage')->name('billing.settings.update');
+        Route::put('/billing/regions', [PlatformBillingController::class, 'setRegion'])->middleware('platform:plans.manage')->name('billing.regions');
+        Route::get('/schools/{school}/billing', [PlatformBillingController::class, 'school'])->middleware('platform:billing.manage')->name('schools.billing');
+        Route::post('/schools/{school}/billing/quote', [PlatformBillingController::class, 'quote'])->middleware('platform:billing.manage')->name('schools.billing.quote');
+        Route::post('/schools/{school}/billing/activate', [PlatformBillingController::class, 'activate'])->middleware('platform:billing.manage')->name('schools.billing.activate');
 
         Route::get('/audit', [AuditController::class, 'index'])->middleware('platform:audit.view')->name('audit.index');
         Route::post('/audit/verify', [AuditController::class, 'verify'])->middleware(['platform:audit.view', 'throttle:6,1,audit-verify'])->name('audit.verify');

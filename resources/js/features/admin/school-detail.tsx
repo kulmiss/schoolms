@@ -22,6 +22,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { AdminPage } from './admin-page'
 import { adminDate } from './format'
+import { AdminSchoolBilling } from './school-billing'
 import { StatusBadge } from './status-badge'
 import { SwitchSelect } from './switch-select'
 import { type AdminSchool, type Overview, type Switch } from './types'
@@ -233,6 +234,14 @@ export function AdminSchoolDetail() {
                 </Button>
               </CardContent>
             </Card>
+          )}
+
+          {platformCan(me, 'billing.manage') && (
+            <AdminSchoolBilling
+              school={id}
+              plans={plans.data?.by_plan ?? []}
+              demo={data.is_demo}
+            />
           )}
 
           {platformCan(me, 'schools.credits') && <AdminCredits school={id} />}

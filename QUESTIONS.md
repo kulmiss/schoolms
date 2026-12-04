@@ -97,3 +97,12 @@ None.
 - Lesson plans: one plan per teacher, class, subject and week; the week is the school week that holds the day chosen. Reviewers (principal, vice) may plan for any class. Sending back needs a note. With approval off, plans are simply kept (no status shown).
 - Class diary: written for a lesson of the timetable (class, subject and period taken from it) or for a class and subject chosen; from 60 days back to today; families see the last 30 days, without electives the child does not take, and never the teacher's name.
 - Teacher "Today": each lesson now has one tap to the diary and to marks (when those modules are on). Own timetable and cover lessons were already there (Phase 2–3).
+- Billing: prices are monthly in US cents per region; term = 4 × monthly − 5% (half a cent up), yearly = 10 × monthly. Tax is kept in hundredths of a percent, half a cent up.
+- Billing: a period runs from its first day to the day before the same date next month/term/year (31 Jan → 27 Feb, never into March).
+- Billing: renewing the same plan with the same packs (also in the 7 grace days) continues after the last paid day; any other change starts today (see the open question on mid-period upgrades).
+- Billing: invoice and receipt numbers count per year (INV-2026-0001, RCT-2027-0001), gap-free; void keeps the number. Invoices are never deleted.
+- Billing: the plan check runs hourly (each school has its own "today"); each reminder and the end step happen once per end date, and missed days send only the latest reminder.
+- Billing: "fits Free" = active students, branches, staff accounts (owner + people with a staff or custom role; parents and students do not count) and storage within Free's limits.
+- Billing: a plan set by hand in Super Admin has no end date and no invoice; a school opened by hand after running out is not closed again for the same end date.
+- Billing: a read-only school's owner can still open "Plan & billing" and send an upgrade request. The demo school is never billed.
+- Billing: upgrade requests email the platform owner + billing helpers; Telegram too when SCHOOLMS_TELEGRAM_BOT_TOKEN and _CHAT_ID are set. One open request per school.

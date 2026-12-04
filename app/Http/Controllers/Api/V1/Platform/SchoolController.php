@@ -144,6 +144,13 @@ final class SchoolController extends PlatformController
                 if ($old !== $plan->key) {
                     $school->plan_id = $plan->id;
                     $changes['plan'] = ['old' => $old, 'new' => $plan->key];
+
+                    // A plan set by hand has no end date and no invoice (billing uses "activate").
+                    if ($school->plan_ends_on !== null) {
+                        $changes['ends_on'] = ['old' => $school->plan_ends_on->toDateString(), 'new' => null];
+                    }
+
+                    $school->forceFill(['billing_period' => null, 'plan_ends_on' => null, 'plan_packs' => 0, 'plan_reminded' => null, 'billing_lapsed_at' => null]);
                 }
             }
 
@@ -206,6 +213,7 @@ final class SchoolController extends PlatformController
             'status' => $school->status,
             'is_demo' => $school->is_demo,
             'plan' => $school->plan === null ? null : ['key' => $school->plan->key, 'name' => $school->plan->name],
+            'plan_ends_on' => $school->plan_ends_on?->toDateString(),
             'owner' => $school->owner === null ? null : ['name' => $school->owner->name, 'email' => $school->owner->email],
             'created_at' => $school->created_at?->toIso8601ZuluString(),
         ];

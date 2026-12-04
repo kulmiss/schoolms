@@ -21,9 +21,9 @@ enum PlatformRole: string
     public function abilities(): array
     {
         return match ($this) {
-            self::Owner => ['overview', 'schools.view', 'schools.plan', 'schools.status', 'schools.credits', 'plans.manage', 'features.manage', 'audit.view'],
+            self::Owner => ['overview', 'schools.view', 'schools.plan', 'schools.status', 'schools.credits', 'billing.manage', 'plans.manage', 'features.manage', 'audit.view'],
             self::Support => ['overview', 'schools.view'],
-            self::Billing => ['overview', 'schools.view', 'schools.plan', 'schools.credits'],
+            self::Billing => ['overview', 'schools.view', 'schools.plan', 'schools.credits', 'billing.manage'],
         };
     }
 

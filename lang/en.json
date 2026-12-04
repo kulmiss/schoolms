@@ -100,5 +100,13 @@
     "permissions.timetable_manage": "Change timetables and substitutions",
     "permissions.members_security_alerts": "Hear about sign-in problems (a locked PIN)",
     "security.pin_locked_title": "PIN locked: :name",
-    "security.pin_locked_body": ":name (:username) typed a wrong PIN 5 times. Sign-in is blocked for 15 minutes. Staff can unlock it in People."
+    "security.pin_locked_body": ":name (:username) typed a wrong PIN 5 times. Sign-in is blocked for 15 minutes. Staff can unlock it in People.",
+    "billing.reminder_title": "Your plan ends on :date",
+    "billing.reminder_body": "Your :plan plan ends on :date. Ask us to renew it to keep all its features.",
+    "billing.ended_title": "Your plan has ended",
+    "billing.ended_body": "Your :plan plan ended on :date. Everything keeps working until :grace. Ask us to renew it before then.",
+    "billing.to_free_title": "Your school is now on the Free plan",
+    "billing.to_free_body": "Your paid plan ended. Your school fits in the Free plan, so it keeps working. Features of the paid plan are off until you renew.",
+    "billing.read_only_title": "Your school is now read-only",
+    "billing.read_only_body": "Your paid plan ended and your school is bigger than the Free plan. Your data is safe: you can look at it, but not change it. Ask us to renew to open it again."
 }

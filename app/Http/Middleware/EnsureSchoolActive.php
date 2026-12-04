@@ -11,8 +11,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A suspended or closed school cannot be used. A read-only school can be read, not changed.
- * Set by Super Admin (school status).
+ * A suspended or closed school cannot be used. A read-only school can be read, not changed,
+ * except its plan page: the owner can still ask for an upgrade (api.v1.billing.* routes).
+ * Set by Super Admin (school status) or when a paid plan runs out (App\Billing\BillingCheck).
  */
 final class EnsureSchoolActive
 {
@@ -33,7 +34,7 @@ final class EnsureSchoolActive
             ], 403);
         }
 
-        if ($school->status === School::STATUS_READ_ONLY && ! $request->isMethodSafe()) {
+        if ($school->status === School::STATUS_READ_ONLY && ! $request->isMethodSafe() && ! $request->routeIs('api.v1.billing.*')) {
             return response()->json([
                 'message' => __('This school is read-only for now. You can look, but not change anything.'),
                 'code' => 'school_read_only',
