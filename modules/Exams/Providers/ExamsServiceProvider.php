@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Exams\Providers;
 
 use App\Dashboard\DashboardWidgets;
+use App\Dashboard\InsightSources;
 use App\Modules\ModuleServiceProvider;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
@@ -12,6 +13,7 @@ use App\Notify\NotificationTypes;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use Modules\Exams\Dashboard\DroppingInsights;
 use Modules\Exams\Dashboard\ResultsWidget;
 use Modules\Exams\Dashboard\SubjectsWidget;
 use Modules\Exams\Dashboard\TeachersWidget;
@@ -35,6 +37,7 @@ final class ExamsServiceProvider extends ModuleServiceProvider
         $widgets->register('exams.results', 'exams', ResultsWidget::class);
         $widgets->register('exams.subjects', 'exams', SubjectsWidget::class);
         $widgets->register('exams.teachers', 'exams', TeachersWidget::class);
+        $this->app->make(InsightSources::class)->register('exams.dropping', 'exams', DroppingInsights::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'exams');
 
         $this->app->make(RecycleBin::class)

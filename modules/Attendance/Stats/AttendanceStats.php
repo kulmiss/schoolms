@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Attendance\Stats;
 
+use App\Stats\Stats;
 use App\Stats\StatSource;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Academic\Models\Section;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\AttendanceSession;
+use Modules\Attendance\Models\AttendanceStatus;
 
 /**
  * Attendance per section, per class and for the whole school (dim ""), per day, for dashboards: how many
@@ -80,7 +82,10 @@ final class AttendanceStats implements StatSource
     {
         $days = fn (Model $m): array => [self::date($m->getOriginal('on_date')), self::date($m->getAttribute('on_date'))];
 
-        return [AttendanceRecord::class => $days, AttendanceSession::class => $days];
+        // A custom mark that now counts as something else changes every day it was used.
+        $meaning = fn (Model $m): array => $m->wasChanged('counts_as') ? [Stats::ALL_DAYS] : [];
+
+        return [AttendanceRecord::class => $days, AttendanceSession::class => $days, AttendanceStatus::class => $meaning];
     }
 
     private static function date(mixed $value): ?string

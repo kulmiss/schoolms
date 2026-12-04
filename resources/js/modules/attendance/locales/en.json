@@ -243,6 +243,12 @@
       "trendMine": "My classes, last 30 days",
       "byClass": "Attendance by class, last 30 days",
       "bySection": "My classes, last 30 days"
+    },
+    "insight": {
+      "lowSchool_one": "{{count}} student came on less than {{percent}}% of school days (last 30 days)",
+      "lowSchool_other": "{{count}} students came on less than {{percent}}% of school days (last 30 days)",
+      "lowMine_one": "{{count}} student in your classes came on less than {{percent}}% of days (last 30 days)",
+      "lowMine_other": "{{count}} students in your classes came on less than {{percent}}% of days (last 30 days)"
     }
   },
   "activity": {

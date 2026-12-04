@@ -1201,7 +1201,8 @@
     "failed": "The dashboard could not load. Try again in a moment.",
     "of": "{{value}} of {{of}}",
     "open": "Open",
-    "closedToday": "No school today."
+    "closedToday": "No school today.",
+    "insights": "Insights"
   },
   "charts": {
     "showTable": "Show as a table",

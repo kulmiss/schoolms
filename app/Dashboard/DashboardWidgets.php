@@ -12,16 +12,17 @@ use InvalidArgumentException;
 /** The dashboard boxes modules registered; only those whose module (or feature) is on for the school are asked. */
 final class DashboardWidgets
 {
-    /** @var array<string, array{feature: string, class: class-string<DashboardWidget>}> */
+    /** @var array<string, array{feature: string|null, class: class-string<DashboardWidget>}> */
     private array $widgets = [];
 
     public function __construct(private readonly Container $container) {}
 
     /**
      * @param  string  $key  e.g. "attendance.today"
+     * @param  string|null  $feature  the module that must be on; null for a core box (always on)
      * @param  class-string<DashboardWidget>  $class
      */
-    public function register(string $key, string $feature, string $class): void
+    public function register(string $key, ?string $feature, string $class): void
     {
         preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $key) === 1 || throw new InvalidArgumentException("Dashboard widget key [$key] is not valid.");
         isset($this->widgets[$key]) && throw new InvalidArgumentException("A dashboard widget [$key] is already registered.");
@@ -37,7 +38,7 @@ final class DashboardWidgets
         $on = [];
 
         foreach ($this->widgets as $key => $source) {
-            if ($features->enabled($source['feature'], $school)) {
+            if ($source['feature'] === null || $features->enabled($source['feature'], $school)) {
                 $widget = $this->container->make($source['class']);
                 $widget instanceof DashboardWidget || throw new InvalidArgumentException("[{$source['class']}] is not a dashboard widget.");
                 $on[$key] = $widget;

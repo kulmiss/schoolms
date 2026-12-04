@@ -25,6 +25,9 @@ use InvalidArgumentException;
  */
 final class Stats
 {
+    /** Given to stale(): every day of the source. */
+    public const ALL_DAYS = '*';
+
     /** Longest range one read may ask for. */
     public const MAX_DAYS = 400;
 
@@ -94,15 +97,17 @@ final class Stats
     }
 
     /**
-     * Forget that these days of a source are up to date (a record changed).
+     * Forget that these days of a source are up to date (a record changed). "*" forgets every day
+     * (something changed the meaning of the past, e.g. what an attendance mark counts as).
      *
      * @param  list<string|DateTimeInterface|null>  $days
      */
     public function stale(string $key, int $schoolId, array $days): void
     {
-        $days = array_values(array_unique(array_map(self::day(...), array_filter($days, fn (mixed $d): bool => $d !== null && $d !== ''))));
+        $all = in_array(self::ALL_DAYS, $days, true);
+        $days = array_values(array_unique(array_map(self::day(...), array_filter($days, fn (mixed $d): bool => $d !== null && $d !== '' && $d !== self::ALL_DAYS))));
 
-        if ($days === []) {
+        if ($days === [] && ! $all) {
             return;
         }
 
@@ -117,11 +122,11 @@ final class Stats
         $today = CarbonImmutable::now($school->timezone)->toDateString();
         $past = array_values(array_filter($days, fn (string $day): bool => $day < $today));
 
-        if ($past === []) {
+        if ($past === [] && ! $all) {
             return;
         }
 
-        $forget = fn (): int => StatFreshDay::query()->where('source', $key)->whereIn('on_date', $past)->delete();
+        $forget = fn (): int => StatFreshDay::query()->where('source', $key)->when(! $all, fn ($q) => $q->whereIn('on_date', $past))->delete();
         $inContext ? $forget() : $this->context->runAs($school, $forget);
     }
 

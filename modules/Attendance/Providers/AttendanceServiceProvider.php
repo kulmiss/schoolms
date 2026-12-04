@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Attendance\Providers;
 
 use App\Dashboard\DashboardWidgets;
+use App\Dashboard\InsightSources;
 use App\Modules\ModuleServiceProvider;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
@@ -14,6 +15,7 @@ use App\Stats\StatSources;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Attendance\Console\SendAttendanceAlerts;
 use Modules\Attendance\Dashboard\ClassesWidget;
+use Modules\Attendance\Dashboard\LowAttendanceInsights;
 use Modules\Attendance\Dashboard\TodayWidget;
 use Modules\Attendance\Dashboard\TrendWidget;
 use Modules\Attendance\Portal\AttendanceCard;
@@ -35,6 +37,7 @@ final class AttendanceServiceProvider extends ModuleServiceProvider
         $widgets->register('attendance.today', 'attendance', TodayWidget::class);
         $widgets->register('attendance.trend', 'attendance', TrendWidget::class);
         $widgets->register('attendance.classes', 'attendance', ClassesWidget::class);
+        $this->app->make(InsightSources::class)->register('attendance.low', 'attendance', LowAttendanceInsights::class);
 
         // Parents hear when their child is absent (SMS too, when the school turns SMS on) or late (D73).
         $types = $this->app->make(NotificationTypes::class);

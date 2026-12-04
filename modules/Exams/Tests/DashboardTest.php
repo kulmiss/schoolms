@@ -34,6 +34,39 @@ final class DashboardTest extends TestCase
     }
 
     /**
+     * @return list<array<string, mixed>>
+     */
+    private function insights(): array
+    {
+        return collect($this->getJson('/api/v1/dashboard')->assertOk()->json('widgets'))->firstWhere('key', 'core.insights')['rows'] ?? [];
+    }
+
+    public function test_insights_count_students_dropping_10_points_or_more(): void
+    {
+        $this->publish('CAT 1');
+        $this->assertSame([], $this->insights(), 'Only one published exam: nothing to compare.');
+
+        // End of term (all out of 100). CAT 1: Maths Amina 80%, Brian absent, Chebet 60%, Dawit (B) 50%; English Amina 70, Brian 90.
+        $this->switchTo($this->owner)->fromApp();
+        $this->save('End of term', 'Mathematics', ['Amina' => ['score' => 30], 'Brian' => ['score' => 5], 'Chebet' => ['score' => 55]])->assertOk();
+        $this->save('End of term', 'Mathematics', ['Dawit' => ['score' => 40.01]], [], $this->sectionB)->assertOk();
+        $this->save('End of term', 'English', ['Amina' => ['score' => 60], 'Brian' => ['score' => 80.01], 'Chebet' => ['score' => 10]])->assertOk();
+        $this->publish('End of term');
+
+        // Maths: Amina -50 (yes), Brian absent before (no), Chebet -5 (no), Dawit -9.99 (no).
+        // English: Amina -10 exactly (yes), Brian -9.99 (no), Chebet excused before (no).
+        $line = fn (int $count, string $subject): array => ['label' => 'exams.insight.dropping',
+            'params' => ['count' => $count, 'subject' => $subject, 'exam' => 'End of term'], 'tone' => 'warn', 'link' => '/exams'];
+        $this->assertSame([$line(1, 'English'), $line(1, 'Mathematics')], $this->insights());
+
+        // The maths teacher: Maths in A only. The class teacher of B: nothing dropped there.
+        $this->switchTo($this->mathsTeacher)->fromApp();
+        $this->assertSame([$line(1, 'Mathematics, Grade 1 A')], $this->insights());
+        $this->switchTo($this->otherTeacher)->fromApp();
+        $this->assertSame([], $this->insights());
+    }
+
+    /**
      * @return array<string, array<string, mixed>>
      */
     private function boxes(): array

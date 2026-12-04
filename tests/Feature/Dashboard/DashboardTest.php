@@ -8,6 +8,8 @@ use App\Access\Access;
 use App\Access\DefaultRoles;
 use App\Dashboard\DashboardWidget;
 use App\Dashboard\DashboardWidgets;
+use App\Dashboard\InsightSource;
+use App\Dashboard\InsightSources;
 use App\Features\Features;
 use App\Features\SwitchScope;
 use App\Models\User;
@@ -60,6 +62,27 @@ final class DashboardTest extends TestCase
         $widgets->register('attendance.today', 'attendance', FirstBox::class);
     }
 
+    public function test_insights_come_most_serious_first_and_only_from_modules_that_are_on(): void
+    {
+        $sources = $this->app->make(InsightSources::class);
+        $sources->register('test.fees', 'fees', FeesNotes::class);
+        $sources->register('test.homework', 'homework', HomeworkNotes::class);
+        $school = $this->makeSchool();
+        $this->actingAs($this->withRole($school, DefaultRoles::OWNER))->fromApp();
+        $rows = fn (): array => array_column(collect($this->getJson('/api/v1/dashboard')->json('widgets'))->firstWhere('key', 'core.insights')['rows'] ?? [], 'label');
+
+        // Bad first, then warn, then good; the same tone keeps the modules' order.
+        $this->assertSame(['h.bad', 'f.warn1', 'f.warn2', 'h.good'], $rows());
+        app(Features::class)->set(SwitchScope::School, $school->id, 'homework', false);
+        $this->assertSame(['f.warn1', 'f.warn2'], $rows());
+        app(Features::class)->set(SwitchScope::School, $school->id, 'fees', false);
+        $this->assertSame([], $rows());
+        $this->assertNull(collect($this->getJson('/api/v1/dashboard')->json('widgets'))->firstWhere('key', 'core.insights'), 'No lines: no box.');
+
+        $this->expectException(InvalidArgumentException::class);
+        $sources->register('test.fees', 'fees', FeesNotes::class);
+    }
+
     public function test_signed_out_and_no_school_get_nothing(): void
     {
         $this->getJson('/api/v1/dashboard')->assertUnauthorized();
@@ -90,5 +113,21 @@ final class SecondBox implements DashboardWidget
     public function widget(User $viewer): ?array
     {
         return ['kind' => 'stats', 'title' => 'y', 'items' => []];
+    }
+}
+
+final class FeesNotes implements InsightSource
+{
+    public function insights(User $viewer): array
+    {
+        return [['label' => 'f.warn1', 'params' => [], 'tone' => 'warn'], ['label' => 'f.warn2', 'params' => [], 'tone' => 'warn']];
+    }
+}
+
+final class HomeworkNotes implements InsightSource
+{
+    public function insights(User $viewer): array
+    {
+        return [['label' => 'h.good', 'params' => [], 'tone' => 'good'], ['label' => 'h.bad', 'params' => ['count' => 2], 'tone' => 'bad']];
     }
 }

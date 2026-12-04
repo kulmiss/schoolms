@@ -36,8 +36,9 @@ export function Dashboard() {
     enabled: me?.school !== undefined && me?.school !== null,
   })
   const widgets = board.data?.widgets ?? []
-  const stats = widgets.filter((w) => w.kind === 'stats')
-  const charts = widgets.filter((w) => w.kind !== 'stats')
+  // Insights and number boxes across the page; charts two by two on wide screens.
+  const stats = widgets.filter((w) => w.kind === 'stats' || w.kind === 'list')
+  const charts = widgets.filter((w) => w.kind !== 'stats' && w.kind !== 'list')
 
   return (
     <>

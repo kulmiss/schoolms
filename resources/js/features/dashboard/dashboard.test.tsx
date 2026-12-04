@@ -5,6 +5,24 @@ import { describe, expect, it } from 'vitest'
 
 const widgets = [
   {
+    key: 'core.insights',
+    kind: 'list',
+    title: 'dashboard.insights',
+    rows: [
+      {
+        label: 'attendance.insight.lowSchool',
+        params: { count: 1, percent: 80 },
+        tone: 'bad',
+        link: '/attendance',
+      },
+      {
+        label: 'exams.insight.dropping',
+        params: { count: 2, subject: 'Mathematics', exam: 'CAT 1' },
+        tone: 'warn',
+      },
+    ],
+  },
+  {
     key: 'attendance.today',
     kind: 'stats',
     title: 'attendance.dash.today',
@@ -91,6 +109,18 @@ describe('home dashboard', () => {
   it('shows the numbers and charts the server sends, in the school’s way', async () => {
     server(widgets)
     renderApp('/')
+
+    const insights = await screen.findByRole('region', { name: 'Insights' })
+    expect(
+      within(insights).getByRole('link', {
+        name: '1 student came on less than 80% of school days (last 30 days)',
+      })
+    ).toHaveAttribute('href', '/attendance')
+    expect(
+      within(insights).getByText(
+        '2 students dropped 10 points or more in Mathematics (CAT 1)'
+      )
+    ).toBeInTheDocument()
 
     const today = await screen.findByRole('region', {
       name: 'Attendance today',

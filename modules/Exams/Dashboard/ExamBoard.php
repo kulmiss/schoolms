@@ -106,7 +106,7 @@ final class ExamBoard
     }
 
     /**
-     * @param  list<int>  $ids
+     * @param  array<int>  $ids
      * @return array<int, Section>
      */
     public function sections(array $ids): array
@@ -115,7 +115,7 @@ final class ExamBoard
     }
 
     /**
-     * @param  list<int>  $ids
+     * @param  array<int>  $ids
      * @return array<int, string>
      */
     public function subjects(array $ids): array

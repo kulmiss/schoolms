@@ -28,7 +28,8 @@ interface StatSource
 
     /**
      * The records whose changes alter totals, with the days (Y-m-d) a change touches.
-     * Return the old and the new day when a record moves to another day.
+     * Return the old and the new day when a record moves to another day, or Stats::ALL_DAYS when the
+     * change alters every day (e.g. what a mark counts as).
      *
      * @return array<class-string<Model>, Closure(Model): list<string|null>>
      */

@@ -8,6 +8,7 @@ use App\Access\DefaultRoles;
 use App\Models\Membership;
 use App\Models\Plan;
 use App\Models\School;
+use App\Models\StatFreshDay;
 use App\Models\User;
 use App\Stats\Stats;
 use Carbon\CarbonImmutable;
@@ -234,6 +235,64 @@ final class ReportTest extends TestCase
         $this->assertSame([], $this->dashboard());
         $this->switchTo($this->withRole($this->school, DefaultRoles::PARENT))->fromApp();
         $this->assertSame([], $this->getJson('/api/v1/dashboard')->assertOk()->json('widgets'));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function insights(): array
+    {
+        return collect($this->getJson('/api/v1/dashboard')->assertOk()->json('widgets'))->firstWhere('key', 'core.insights')['rows'] ?? [];
+    }
+
+    public function test_insights_count_students_below_80_percent_with_enough_days(): void
+    {
+        // Amina: absent 1 and 2 Sep, excused 4 Sep, present 7 Sep and today: 2 of 4 counted days, not enough
+        // to judge (her excused day is not a day there). Brian: absent 1 Sep, present 2, 4, 7 and today: 4 of 5 = 80%.
+        $this->take('2026-09-01', ['Amina' => 'absent', 'Brian' => 'absent']);
+        $this->take('2026-09-02', ['Amina' => 'absent', 'Brian' => 'present']);
+        $this->take('2026-09-08', ['Amina' => 'present', 'Brian' => 'present', 'Chebet' => 'present']);
+        $this->assertSame([], $this->insights());
+
+        // Brian absent today: 3 of 5 = 60%. Chebet has only 2 days.
+        $this->take('2026-09-08', ['Amina' => 'present', 'Brian' => 'absent', 'Chebet' => 'absent']);
+        $line = fn (string $label, int $count): array => ['label' => $label, 'params' => ['count' => $count, 'percent' => 80], 'tone' => 'bad', 'link' => '/attendance'];
+        $this->assertSame([$line('attendance.insight.lowSchool', 1)], $this->insights());
+
+        // Another section with a student away every day: the school counts 2, Amina's class teacher still 1.
+        $class = $this->inSchool($this->school, fn () => (string) Section::query()->where('ulid', $this->section)->first()?->schoolClass?->ulid);
+        $other = (string) $this->postJson("/api/v1/academic/classes/$class/sections", ['name' => 'B'])->assertCreated()->json('id');
+        $dawit = (string) $this->postJson('/api/v1/students', ['first_name' => 'Dawit', 'last_name' => 'Otieno', 'gender' => 'male',
+            'date_of_birth' => '2019-03-02', 'admitted_on' => '2026-09-01', 'section' => $other])->assertCreated()->json('id');
+        foreach (['2026-09-01', '2026-09-02', '2026-09-04', '2026-09-07', '2026-09-08'] as $day) {
+            $this->putJson('/api/v1/attendance/sheet', ['section' => $other, 'date' => $day,
+                'marks' => [['student' => $dawit, 'status' => $this->statuses['absent']]]])->assertOk();
+        }
+        // Her class teacher first, then the owner: each keeps their own counts (never the other's).
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->assertSame([$line('attendance.insight.lowMine', 1)], $this->insights());
+        $this->switchTo($this->owner)->fromApp();
+        $this->assertSame([$line('attendance.insight.lowSchool', 2)], $this->insights());
+        $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
+        $this->assertSame([], $this->insights());
+    }
+
+    public function test_a_mark_that_changes_meaning_is_counted_again_on_every_day(): void
+    {
+        // A school mark "Field trip" counted as present, used on 2 Sep; the day is then kept.
+        $trip = (string) $this->postJson('/api/v1/attendance/statuses', ['name' => 'Field trip', 'code' => 'FT', 'color' => 'blue', 'counts_as' => 'present'])
+            ->assertCreated()->json('id');
+        $this->statuses['trip'] = $trip;
+        $this->take('2026-09-02', ['Amina' => 'trip', 'Brian' => 'present']);
+        $this->assertSame(['present' => 2], $this->dayTotals('2026-09-01', '2026-09-08')['2026-09-02']);
+
+        // The school decides a field trip counts as excused: the kept day follows.
+        $this->patchJson("/api/v1/attendance/statuses/$trip", ['counts_as' => 'excused'])->assertOk();
+        $this->assertSame(['excused' => 1, 'present' => 1], $this->dayTotals('2026-09-01', '2026-09-08')['2026-09-02']);
+
+        // A new colour changes nothing that is counted: days stay kept.
+        $this->patchJson("/api/v1/attendance/statuses/$trip", ['color' => 'green'])->assertOk();
+        $this->inSchool($this->school, fn () => $this->assertSame(7, StatFreshDay::query()->where('source', 'attendance')->count()));
     }
 
     public function test_dashboard_day_totals_match_the_reports_and_follow_changes(): void

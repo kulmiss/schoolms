@@ -12,6 +12,8 @@ use App\Activity\ActivityLog;
 use App\Auth\PinLockAlert;
 use App\Dashboard\DashboardMemo;
 use App\Dashboard\DashboardWidgets;
+use App\Dashboard\InsightSources;
+use App\Dashboard\InsightsWidget;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
 use App\Finance\IncomeSources;
@@ -79,12 +81,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(StatSources::class);
         $this->app->singleton(DashboardWidgets::class);
         $this->app->singleton(DashboardMemo::class);
+        $this->app->singleton(InsightSources::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Dashboards: the core "Insights" box gathers what the modules notice (D165).
+        $this->app->make(DashboardWidgets::class)->register('core.insights', null, InsightsWidget::class);
 
         // The school hears when a PIN locks (D60).
         $this->app->make(NotificationTypes::class)->register(new NotificationType(PinLockAlert::TYPE, 'notifications.types.pin_locked', 'staff',

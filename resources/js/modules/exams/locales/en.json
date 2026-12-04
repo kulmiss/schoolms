@@ -310,6 +310,10 @@
       "byTeacher": "Results by teacher",
       "mine": "My classes' results",
       "average": "Average mark"
+    },
+    "insight": {
+      "dropping_one": "{{count}} student dropped 10 points or more in {{subject}} ({{exam}})",
+      "dropping_other": "{{count}} students dropped 10 points or more in {{subject}} ({{exam}})"
     }
   },
   "recycle": {

@@ -38,7 +38,15 @@ export type ChartData = {
   stacked?: boolean
 }
 
+export type InsightRow = {
+  label: string
+  params: Record<string, string | number>
+  tone: Tone
+  link?: string
+}
+
 export type Widget =
+  | { key: string; kind: 'list'; title: string; rows: InsightRow[] }
   | {
       key: string
       kind: 'stats'
@@ -211,6 +219,47 @@ export function WidgetCard({
 }) {
   const { t } = useTranslation()
   const title = t(widget.title)
+
+  if (widget.kind === 'list') {
+    return (
+      <Card aria-label={title} role='region' className='gap-3 py-4'>
+        <CardHeader className='px-4'>
+          <CardTitle className='text-base'>{title}</CardTitle>
+        </CardHeader>
+        <CardContent className='px-4'>
+          <ul className='grid grid-cols-1 gap-2'>
+            {widget.rows.map((row, i) => {
+              const text = t(row.label, row.params)
+              return (
+                <li
+                  key={`${row.label}-${i}`}
+                  className='flex items-start gap-2 text-sm'
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'mt-1.5 inline-block size-2 shrink-0 rounded-full bg-current',
+                      TONES[row.tone]
+                    )}
+                  />
+                  {row.link ? (
+                    <Link
+                      to={row.link}
+                      className='min-w-0 underline-offset-2 hover:underline'
+                    >
+                      {text}
+                    </Link>
+                  ) : (
+                    <span className='min-w-0'>{text}</span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </CardContent>
+      </Card>
+    )
+  }
 
   if (widget.kind === 'stats') {
     return (
