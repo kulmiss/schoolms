@@ -63,7 +63,12 @@ final class FraudTest extends TestCase
             $this->alarm()->markChanged($this->cashier, 'CAT 1 · Maths · Amina', 35.25, false);
         });
         $this->assertSame(['mark_change'], $this->kinds());
-        $this->inSchool($this->school, fn () => $this->assertSame(['points' => 35.3, 'limit' => 20, 'pass_fail' => 0], FraudAlert::query()->firstOrFail()->details));
+        // MySQL keeps JSON keys in its own order: compare them sorted.
+        $this->inSchool($this->school, function (): void {
+            $details = FraudAlert::query()->firstOrFail()->details;
+            ksort($details);
+            $this->assertSame(['limit' => 20, 'pass_fail' => 0, 'points' => 35.3], $details);
+        });
 
         // The owner sets 10: now 15 points is big.
         $this->putJson('/api/v1/fraud/settings', ['mark_points' => 10, 'deletions_per_hour' => 10, 'voids_per_day' => 3])->assertOk()->assertJsonPath('mark_points', 10);
