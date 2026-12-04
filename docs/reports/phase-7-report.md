@@ -13,6 +13,7 @@ It sits on top of #46 (Phase 6), which sits on #41 (Phases 2–5). Merge **#41 �
 | 4 | Payslips | Staff see their own approved payslips and download a PDF (private, no public link) (D156). |
 | 5 | Lesson plans | Per section, subject and week. Approval is a school switch (off at first). When it is on, the principal or vice approves the plan or sends it back with a note. Nobody reviews their own plan (D159). |
 | 6 | Class diary | After each lesson the teacher writes what was taught (from "Today" in one tap, or by class and subject, up to 60 days back). "Families see the diary" is a switch per class (off at first). Families see the last 30 days, without electives the child does not take, and no staff names (D160). |
+| 6b | Teacher "Today" | Each lesson on "Today" now has one tap to the diary and to marks. My timetable and cover lessons were already built in Phase 3. |
 | 7 | Finish | Demo data, phone fixes, speed check, browser tests, this report. |
 
 Every part is its own module with its own ON/OFF switch. Decisions this phase: **D153–D161**.
