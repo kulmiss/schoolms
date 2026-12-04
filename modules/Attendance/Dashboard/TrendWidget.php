@@ -26,7 +26,8 @@ final class TrendWidget implements DashboardWidget
         }
 
         [$from, $to] = $this->board->window();
-        $totals = $this->board->totals($sections, $from, $to);
+        // Leaders read the whole-school totals (a few rows a day); teachers their sections.
+        $totals = $this->board->totals($this->board->dimsFor($viewer, $sections, ''), $from, $to);
         // School days, and any other day someone took attendance on.
         $days = array_values(array_unique([...$this->board->openDays($from, $to), ...array_keys($totals)]));
         sort($days);

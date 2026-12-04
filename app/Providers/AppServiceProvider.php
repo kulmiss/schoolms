@@ -10,6 +10,7 @@ use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Auth\PinLockAlert;
+use App\Dashboard\DashboardMemo;
 use App\Dashboard\DashboardWidgets;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
@@ -77,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         // Dashboards (Phase 8): modules register day totals; Stats keeps them in a summary table.
         $this->app->singleton(StatSources::class);
         $this->app->singleton(DashboardWidgets::class);
+        $this->app->singleton(DashboardMemo::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 

@@ -139,6 +139,38 @@ final class StatsTest extends TestCase
         $this->assertSame([], $this->source->calls);
     }
 
+    public function test_only_the_splits_asked_for(): void
+    {
+        $rows = [];
+
+        foreach (['2026-10-20', '2026-10-21'] as $day) {
+            foreach (['' => 9, 'class:1' => 5, 'class:12' => 4, 'section:3' => 5, 'classic' => 1] as $dim => $value) {
+                $rows[] = ['on_date' => $day, 'dim' => $dim, 'metric' => 'count', 'value' => $value];
+            }
+        }
+
+        $this->source->rows = $rows;
+        $this->source->clip = true;
+        $pick = fn (array $dims): array => array_map(fn (array $r): string => $r['on_date'].' '.$r['dim'],
+            $this->inSchool($this->school, fn (): array => app(Stats::class)->daily('fake', '2026-10-20', '2026-10-21', $dims)));
+
+        // Kept days (20th) and today (21st, live) alike.
+        $this->assertSame(['2026-10-20 class:1', '2026-10-20 class:12', '2026-10-21 class:1', '2026-10-21 class:12'], $pick(['class:*']));
+        $this->assertSame(['2026-10-20 ', '2026-10-20 section:3', '2026-10-21 ', '2026-10-21 section:3'], $pick(['', 'section:3']));
+        $this->assertSame(['2026-10-20 class:1', '2026-10-21 class:1'], $pick(['class:1']));
+        $this->assertSame([], $pick([]));
+        $this->assertCount(10, $pick(['*']));
+
+        foreach (['class:%*', 'a_b', 'x*y', 'Class:*'] as $bad) {
+            try {
+                $pick([$bad]);
+                $this->fail("[$bad] should be refused.");
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function test_bad_ranges_are_refused(): void
     {
         foreach ([['2026-10-32', '2026-10-20'], ['2026-1-01', '2026-10-20'], ['2026-10-20', '2026-10-19'], ['2025-09-14', '2026-10-19'], ['x', 'y']] as [$from, $to]) {
@@ -193,6 +225,9 @@ final class FakeSource implements StatSource
     /** @var list<array{0: string, 1: string}> */
     public array $calls = [];
 
+    /** Give only the rows inside the range asked for. */
+    public bool $clip = false;
+
     public function key(): string
     {
         return 'fake';
@@ -208,7 +243,7 @@ final class FakeSource implements StatSource
         $this->calls[] = [$from, $to];
 
         if ($this->rows !== null) {
-            return $this->rows;
+            return $this->clip ? array_values(array_filter($this->rows, fn (array $r): bool => $r['on_date'] >= $from && $r['on_date'] <= $to)) : $this->rows;
         }
 
         $rows = [];

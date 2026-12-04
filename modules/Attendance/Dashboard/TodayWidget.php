@@ -26,7 +26,9 @@ final class TodayWidget implements DashboardWidget
         }
 
         $today = $this->board->today();
-        $marked = $this->board->totals($sections, $today, $today)[$today] ?? [];
+        // Per section: which classes took attendance (only those the viewer sees, with students).
+        $dims = array_map(fn (int $id): string => 'section:'.$id, array_keys($sections));
+        $marked = $this->board->totals($dims, $today, $today)[$today] ?? [];
         $sum = fn (string $kind): int => array_sum(array_map(fn (array $kinds): int => $kinds[$kind] ?? 0, $marked));
 
         return [

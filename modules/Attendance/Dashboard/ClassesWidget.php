@@ -27,24 +27,24 @@ final class ClassesWidget implements DashboardWidget
 
         $whole = $this->board->wholeSchool($viewer);
         [$from, $to] = $this->board->window();
+        // Leaders: one bar per class, from the per-class totals. Teachers: one per own section.
         $groups = [];
 
         foreach ($sections as $id => $section) {
-            $name = $whole ? (string) $section->schoolClass?->name : $section->label();
-            $groups[$name] ??= [];
-            $groups[$name][] = $id;
+            $groups[$whole ? (string) $section->schoolClass?->name : $section->label()][] = $whole ? 'class:'.$section->class_id : 'section:'.$id;
         }
 
-        $totals = $this->board->totals($sections, $from, $to);
+        $groups = array_map(fn (array $dims): array => array_values(array_unique($dims)), $groups);
+        $totals = $this->board->totals($whole ? ['class:*'] : array_merge(...array_values($groups)), $from, $to);
         $values = [];
 
-        foreach ($groups as $ids) {
+        foreach ($groups as $dims) {
             $counts = [];
 
-            foreach ($totals as $perSection) {
-                foreach ($ids as $id) {
-                    if (isset($perSection[$id])) {
-                        $counts[] = $perSection[$id];
+            foreach ($totals as $perDim) {
+                foreach ($dims as $dim) {
+                    if (isset($perDim[$dim])) {
+                        $counts[] = $perDim[$dim];
                     }
                 }
             }

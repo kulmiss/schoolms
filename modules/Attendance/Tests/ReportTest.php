@@ -155,9 +155,20 @@ final class ReportTest extends TestCase
             $section = 'section:'.Section::query()->where('ulid', $this->section)->value('id');
             $days = [];
 
-            foreach (app(Stats::class)->daily(AttendanceStats::KEY, $from, $to) as $row) {
+            $all = app(Stats::class)->daily(AttendanceStats::KEY, $from, $to);
+
+            foreach (app(Stats::class)->daily(AttendanceStats::KEY, $from, $to, [$section]) as $row) {
                 $this->assertSame($section, $row['dim']);
                 $days[$row['on_date']][$row['metric']] = $row['value'];
+            }
+
+            // One class with one section: the class and whole-school totals are the same numbers.
+            $class = 'class:'.Section::query()->where('ulid', $this->section)->value('class_id');
+            foreach ([$class, ''] as $dim) {
+                $same = array_values(array_filter($all, fn (array $r): bool => $r['dim'] === $dim));
+                $mine = array_values(array_filter($all, fn (array $r): bool => $r['dim'] === $section));
+                $this->assertSame(array_map(fn (array $r): array => [$r['on_date'], $r['metric'], $r['value']], $mine),
+                    array_map(fn (array $r): array => [$r['on_date'], $r['metric'], $r['value']], $same), "Totals of [$dim]");
             }
 
             return array_map(function (array $kinds): array {

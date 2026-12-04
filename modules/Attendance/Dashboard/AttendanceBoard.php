@@ -79,24 +79,31 @@ final class AttendanceBoard
     }
 
     /**
-     * Day totals of these sections: day => section id => kind => students.
+     * Day totals: day => split => kind => students. Splits: "" (whole school), "class:7", "section:12".
      *
-     * @param  array<int, Section>  $sections
-     * @return array<string, array<int, array<string, int>>>
+     * @param  list<string>  $dims  see Stats::daily()
+     * @return array<string, array<string, array<string, int>>>
      */
-    public function totals(array $sections, string $from, string $to): array
+    public function totals(array $dims, string $from, string $to): array
     {
         $days = [];
 
-        foreach ($this->stats->daily(AttendanceStats::KEY, $from, $to) as $row) {
-            $id = (int) substr($row['dim'], strlen('section:'));
-
-            if (isset($sections[$id])) {
-                $days[$row['on_date']][$id][$row['metric']] = $row['value'];
-            }
+        foreach ($this->stats->daily(AttendanceStats::KEY, $from, $to, $dims) as $row) {
+            $days[$row['on_date']][$row['dim']][$row['metric']] = $row['value'];
         }
 
         return $days;
+    }
+
+    /**
+     * The splits a viewer reads: the whole school for leaders, their sections for teachers.
+     *
+     * @param  array<int, Section>  $sections
+     * @return list<string>
+     */
+    public function dimsFor(User $viewer, array $sections, string $wholeSchool): array
+    {
+        return $this->wholeSchool($viewer) ? [$wholeSchool] : array_map(fn (int $id): string => 'section:'.$id, array_keys($sections));
     }
 
     /**

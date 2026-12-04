@@ -9,9 +9,6 @@ use App\Dashboard\DashboardWidget;
 use App\Models\User;
 use App\Stats\Stats;
 use Carbon\CarbonImmutable;
-use Modules\Academic\Models\AcademicYear;
-use Modules\Fees\Collection;
-use Modules\Fees\Debtors;
 use Modules\Fees\Stats\FeesStats;
 
 /** Fees at a glance (fees.view): received today and in the last 30 days, the share of this year's fees collected, overdue now. */
@@ -20,8 +17,7 @@ final class MoneyWidget implements DashboardWidget
     public function __construct(
         private readonly Access $access,
         private readonly Stats $stats,
-        private readonly Collection $collection,
-        private readonly Debtors $debtors,
+        private readonly FeesBoard $board,
     ) {}
 
     public function order(): int
@@ -35,7 +31,7 @@ final class MoneyWidget implements DashboardWidget
             return null;
         }
 
-        $today = $this->debtors->today();
+        $today = $this->board->today();
         $from = CarbonImmutable::parse($today)->subDays(29)->toDateString();
         $todayTotal = $monthTotal = 0;
 
@@ -46,8 +42,7 @@ final class MoneyWidget implements DashboardWidget
             }
         }
 
-        $year = AcademicYear::query()->where('is_current', true)->first();
-        $totals = $year === null ? null : $this->collection->forYear($viewer, $year, $today)['totals'];
+        $totals = $this->board->thisYear($viewer)['totals'] ?? null;
         // Share collected with one decimal, half up in whole numbers (as "Collected vs owed"); null when nothing is charged yet.
         $share = $totals === null || $totals['charged'] <= 0 ? null : intdiv($totals['collected'] * 2000 + $totals['charged'], 2 * $totals['charged']) / 10;
         $overdue = $totals['overdue'] ?? 0;

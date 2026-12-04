@@ -48,6 +48,17 @@ const widgets = [
     ],
   },
   {
+    key: 'exams.results',
+    kind: 'bar',
+    title: 'exams.dash.byClass',
+    subtitle: 'CAT 1',
+    unit: 'percent',
+    label_type: 'text',
+    labels: ['Grade 1'],
+    series: [{ key: 'average', label: 'exams.dash.average', values: [58.3] }],
+    link: '/exams',
+  },
+  {
     key: 'fees.months',
     kind: 'bar',
     title: 'fees.dash.months',
@@ -126,6 +137,11 @@ describe('home dashboard', () => {
     expect(within(classes).getByText('Collected')).toBeInTheDocument()
     expect(within(classes).getByText(/20,300\.50/)).toBeInTheDocument()
     expect(within(classes).getByText(/5,000\.00/)).toBeInTheDocument()
+
+    // Results: the exam's name under the title.
+    const results = screen.getByRole('region', { name: 'Results by class' })
+    expect(within(results).getByText('CAT 1')).toBeInTheDocument()
+    expect(within(results).getByText('58.3%')).toBeInTheDocument()
 
     const months = screen.getByRole('region', {
       name: 'Fees received per month',

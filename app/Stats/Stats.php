@@ -41,13 +41,21 @@ final class Stats
 
     /**
      * The totals of one source from $from to $to (Y-m-d, both included), oldest first.
+     * $dims keeps only some splits: exact names ("" = the whole school, "section:12"), or a name ending in "*"
+     * for all that start so ("class:*"). Null: all.
      *
+     * @param  list<string>|null  $dims
      * @return list<array{on_date: string, dim: string, metric: string, value: int}>
      */
-    public function daily(string $key, string $from, string $to): array
+    public function daily(string $key, string $from, string $to, ?array $dims = null): array
     {
         $source = $this->sources->get($key);
         [$start, $end] = $this->range($from, $to);
+
+        foreach ($dims ?? [] as $dim) {
+            // Prefixes are written in code: no LIKE wildcards inside, so no escaping is needed on any database.
+            preg_match('/^[a-z0-9:]*\*?$/', $dim) === 1 || throw new InvalidArgumentException("Not a split name: [$dim].");
+        }
         $school = $this->context->get() ?? throw new MissingSchoolContext;
         // Plain days only (no time zones mixed): "today" is the school's day.
         $today = CarbonImmutable::parse(CarbonImmutable::now($school->timezone)->toDateString());
@@ -57,6 +65,16 @@ final class Stats
         if ($start->lte($lastPast)) {
             $this->freshen($source, $start, $lastPast);
             $stored = StatDay::query()->where('source', $key)->whereBetween('on_date', [$start->toDateString(), $lastPast->toDateString()])
+                ->when($dims !== null, fn ($q) => $q->where(function ($q) use ($dims): void {
+                    $exact = array_values(array_filter($dims ?? [], fn (string $d): bool => ! str_ends_with($d, '*')));
+                    $q->whereIn('dim', $exact === [] ? ['-'] : $exact);
+
+                    foreach ($dims ?? [] as $dim) {
+                        if (str_ends_with($dim, '*')) {
+                            $q->orWhere('dim', 'like', substr($dim, 0, -1).'%');
+                        }
+                    }
+                }))
                 ->orderBy('on_date')->orderBy('dim')->orderBy('metric')->toBase()->get(['on_date', 'dim', 'metric', 'value']);
 
             foreach ($stored as $row) {
@@ -66,7 +84,8 @@ final class Stats
 
         if ($start->lte($today) && $end->gte($today)) {
             // Same order as the kept days: by split, then by name.
-            $live = $this->counted($source, $today->toDateString(), $today->toDateString());
+            $live = array_values(array_filter($this->counted($source, $today->toDateString(), $today->toDateString()),
+                fn (array $row): bool => $dims === null || self::matches($row['dim'], $dims)));
             usort($live, fn (array $a, array $b): int => [$a['dim'], $a['metric']] <=> [$b['dim'], $b['metric']]);
             array_push($rows, ...$live);
         }
@@ -224,6 +243,20 @@ final class Stats
         }
 
         return $rows;
+    }
+
+    /**
+     * @param  list<string>  $dims
+     */
+    private static function matches(string $dim, array $dims): bool
+    {
+        foreach ($dims as $wanted) {
+            if (str_ends_with($wanted, '*') ? str_starts_with($dim, substr($wanted, 0, -1)) : $dim === $wanted) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function day(mixed $value): string

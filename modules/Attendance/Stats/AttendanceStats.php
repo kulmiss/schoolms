@@ -8,11 +8,13 @@ use App\Stats\StatSource;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Modules\Academic\Models\Section;
 use Modules\Attendance\Models\AttendanceRecord;
 use Modules\Attendance\Models\AttendanceSession;
 
 /**
- * Attendance per class (section) and day, for dashboards: how many students were present, late, absent or excused.
+ * Attendance per section, per class and for the whole school (dim ""), per day, for dashboards: how many
+ * students were present, late, absent or excused.
  * Like the attendance reports, a student counts once a day with the most serious mark of that day in that class
  * (absent, then late, then excused, then present), and only lists a teacher saved count (not gate scans alone).
  */
@@ -47,8 +49,30 @@ final class AttendanceStats implements StatSource
         $rows = DB::query()->fromSub($perStudent, 'x')->groupBy('d', 's', 'sev')->orderBy('d')->orderBy('s')->orderBy('sev')
             ->selectRaw('d, s, sev, COUNT(*) as n')->get();
 
+        $classOf = Section::query()->whereIn('id', $rows->pluck('s')->map(intval(...))->unique()->all())->pluck('class_id', 'id');
+        // Also per class and for the whole school (dim ""), so dashboards read a few rows, not one per section.
+        $sums = [];
+
         foreach ($rows as $row) {
-            yield ['on_date' => substr((string) $row->d, 0, 10), 'dim' => 'section:'.(int) $row->s, 'metric' => self::KINDS[(int) $row->sev], 'value' => (int) $row->n];
+            $day = substr((string) $row->d, 0, 10);
+            $kind = self::KINDS[(int) $row->sev];
+            $n = (int) $row->n;
+
+            yield ['on_date' => $day, 'dim' => 'section:'.(int) $row->s, 'metric' => $kind, 'value' => $n];
+
+            $class = $classOf->get((int) $row->s);
+
+            foreach ($class === null ? [''] : ['class:'.(int) $class, ''] as $dim) {
+                $sums[$day][$dim][$kind] = ($sums[$day][$dim][$kind] ?? 0) + $n;
+            }
+        }
+
+        foreach ($sums as $day => $dims) {
+            foreach ($dims as $dim => $kinds) {
+                foreach ($kinds as $kind => $n) {
+                    yield ['on_date' => (string) $day, 'dim' => (string) $dim, 'metric' => $kind, 'value' => $n];
+                }
+            }
         }
     }
 

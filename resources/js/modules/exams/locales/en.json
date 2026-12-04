@@ -303,6 +303,13 @@
       "average": "Average",
       "position": "Position in class",
       "held": "Results are held until the fees are paid."
+    },
+    "dash": {
+      "byClass": "Results by class",
+      "bySubject": "Results by subject",
+      "byTeacher": "Results by teacher",
+      "mine": "My classes' results",
+      "average": "Average mark"
     }
   },
   "recycle": {

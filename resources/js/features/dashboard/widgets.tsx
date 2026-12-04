@@ -47,7 +47,12 @@ export type Widget =
       closed?: boolean
       chart?: ChartData
     }
-  | ({ key: string; title: string; link?: string } & ChartData)
+  | ({
+      key: string
+      title: string
+      subtitle?: string
+      link?: string
+    } & ChartData)
 
 const TONES: Record<Tone, string> = {
   good: 'text-emerald-700 dark:text-emerald-400',
@@ -251,7 +256,12 @@ export function WidgetCard({
   return (
     <Card aria-label={title} role='region' className='min-w-0 gap-3 py-4'>
       <CardHeader className='flex flex-row items-baseline justify-between gap-2 px-4'>
-        <CardTitle className='text-base'>{title}</CardTitle>
+        <div className='grid min-w-0 gap-0.5'>
+          <CardTitle className='text-base'>{title}</CardTitle>
+          {widget.subtitle && (
+            <p className='text-xs text-muted-foreground'>{widget.subtitle}</p>
+          )}
+        </div>
         {widget.link && (
           <Link
             to={widget.link}

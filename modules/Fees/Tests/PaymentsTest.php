@@ -150,6 +150,12 @@ final class PaymentsTest extends TestCase
         $this->assertSame(array_column($classes, 'name'), $boxes['fees.classes']['labels']);
         $this->assertSame([2030075], $boxes['fees.classes']['series'][0]['values']);
 
+        // A new payment shows on the next load (nothing kept from the last one).
+        $this->pay('Amina', '100')->assertCreated();
+        $again = collect($this->getJson('/api/v1/dashboard')->json('widgets'))->keyBy('key');
+        $this->assertSame(40000, $again['fees.money']['items'][0]['value']);
+        $this->assertSame([2040075], $again['fees.classes']['series'][0]['values']);
+
         // A teacher does not see fees.
         $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
         $this->assertSame([], collect($this->getJson('/api/v1/dashboard')->json('widgets'))->filter(fn (array $w): bool => str_starts_with($w['key'], 'fees.'))->all());
