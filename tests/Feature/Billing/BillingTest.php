@@ -133,7 +133,8 @@ final class BillingTest extends TestCase
         $this->assertSame('2027-01-09', $school->plan_ends_on?->toDateString());
 
         $invoice = $this->invoice('INV-2026-0001');
-        $this->assertSame(['name' => 'Hillside', 'code' => $school->code, 'country' => 'KE', 'contact' => $this->owner->name, 'email' => 'owner@hillside.test'], $invoice->buyer);
+        // MySQL keeps JSON keys in its own order: compare without order.
+        $this->assertEquals(['name' => 'Hillside', 'code' => $school->code, 'country' => 'KE', 'contact' => $this->owner->name, 'email' => 'owner@hillside.test'], $invoice->buyer);
         $this->assertSame('SchoolMS', $invoice->seller['name']);
         $this->assertSame('C', $invoice->region);
         $this->assertSame($school->id, $invoice->school_id);
