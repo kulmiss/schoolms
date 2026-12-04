@@ -104,7 +104,9 @@
         "weekend": "The school is closed today (weekend).",
         "holiday": "Holiday: {{name}}. Enjoy the day.",
         "no_year": "Today is not in a school year."
-      }
+      },
+      "diary": "Diary",
+      "marks": "Marks"
     },
     "offline": {
       "kept": "No internet. Saved on this phone; it will be sent when you are online.",

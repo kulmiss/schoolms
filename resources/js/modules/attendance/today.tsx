@@ -47,6 +47,8 @@ export function TodayPage() {
   const { t } = useTranslation()
   const dates = useDates()
   const me = useMe()
+  const diaryOn = moduleOn(me, 'diary') && canDo(me, 'diary.write')
+  const marksOn = moduleOn(me, 'exams') && canDo(me, 'exams.enter')
   const scope = me ? personalKey(me, '') : ''
   const today = useQuery({
     // Reads the phone's copy when offline, so it must run without internet too.
@@ -175,14 +177,34 @@ export function TodayPage() {
                           <TakenLine taken={l.taken} />
                         )}
                       </div>
-                      {l.attendance && l.taken && (
-                        <TakeButton
-                          taken={l.taken}
-                          section={l.section.id}
-                          lesson={l.id}
-                          date={data.date}
-                        />
-                      )}
+                      <div className='flex flex-wrap gap-2'>
+                        {l.attendance && l.taken && (
+                          <TakeButton
+                            taken={l.taken}
+                            section={l.section.id}
+                            lesson={l.id}
+                            date={data.date}
+                          />
+                        )}
+                        {/* One tap to the diary and marks of this lesson (when those modules are on). */}
+                        {!away && diaryOn && (
+                          <Button asChild variant='outline'>
+                            <Link
+                              to='/diary'
+                              search={{ lesson: l.id, date: data.date }}
+                            >
+                              {t('attendance.today.diary')}
+                            </Link>
+                          </Button>
+                        )}
+                        {!away && marksOn && (
+                          <Button asChild variant='outline'>
+                            <Link to='/exams'>
+                              {t('attendance.today.marks')}
+                            </Link>
+                          </Button>
+                        )}
+                      </div>
                     </li>
                   )
                 })}

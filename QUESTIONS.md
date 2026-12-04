@@ -90,3 +90,6 @@ None.
 - Payroll: who is on it = active members with pay set and "on the monthly payroll" ticked; people taken off disappear from a draft when it is worked out again.
 - Payroll: missing check-ins are shown only in schools where staff check in at all.
 - Payroll: amounts are typed without thousands separators (25000.00), like everywhere else in the app.
+- Lesson plans: one plan per teacher, class, subject and week; the week is the school week that holds the day chosen. Reviewers (principal, vice) may plan for any class. Sending back needs a note. With approval off, plans are simply kept (no status shown).
+- Class diary: written for a lesson of the timetable (class, subject and period taken from it) or for a class and subject chosen; from 60 days back to today; families see the last 30 days, without electives the child does not take, and never the teacher's name.
+- Teacher "Today": each lesson now has one tap to the diary and to marks (when those modules are on). Own timetable and cover lessons were already there (Phase 2–3).
