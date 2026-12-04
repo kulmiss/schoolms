@@ -109,6 +109,13 @@ final class DashboardTest extends TestCase
         ksort($expected, SORT_FLAG_CASE | SORT_STRING);
         $this->assertSame([array_keys($expected), array_values($expected)], $this->bars($boxes['exams.teachers']));
 
+        // The exam results report: per section and subject, as the dashboard.
+        $report = $this->getJson('/api/v1/reports/exams.results')->assertOk();
+        $this->assertSame('CAT 1', $report->json('subtitle'));
+        $this->assertSame([['Grade 1 A', 'English', '2', '80%'], ['Grade 1 A', 'Mathematics', '3', '46.7%'], ['Grade 1 B', 'Mathematics', '1', '50%']],
+            $report->json('rows'));
+        $this->assertSame(['Total', '–', '6', '58.3%'], $report->json('totals'));
+
         // Teachers: their own classes and subjects only, no school-wide boxes.
         $this->switchTo($this->mathsTeacher)->fromApp();
         $boxes = $this->boxes();

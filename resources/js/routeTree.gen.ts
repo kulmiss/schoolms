@@ -59,6 +59,7 @@ import { Route as AuthenticatedPortalMeRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPortalRequestsRouteImport } from './routes/_authenticated/portal/requests'
 import { Route as AuthenticatedQuizzesIndexRouteImport } from './routes/_authenticated/quizzes/index'
 import { Route as AuthenticatedRecycleBinIndexRouteImport } from './routes/_authenticated/recycle-bin/index'
+import { Route as AuthenticatedReportsIndexRouteImport } from './routes/_authenticated/reports/index'
 import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
@@ -363,6 +364,12 @@ const AuthenticatedRecycleBinIndexRoute =
     path: '/recycle-bin/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReportsIndexRoute =
+  AuthenticatedReportsIndexRouteImport.update({
+    id: '/reports/',
+    path: '/reports/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRolesIndexRoute = AuthenticatedRolesIndexRouteImport.update({
   id: '/roles/',
   path: '/roles/',
@@ -602,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof AuthenticatedPortalIndexRoute
   '/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
+  '/reports/': typeof AuthenticatedReportsIndexRoute
   '/roles/': typeof AuthenticatedRolesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/setup/': typeof AuthenticatedSetupIndexRoute
@@ -682,6 +690,7 @@ export interface FileRoutesByTo {
   '/portal': typeof AuthenticatedPortalIndexRoute
   '/quizzes': typeof AuthenticatedQuizzesIndexRoute
   '/recycle-bin': typeof AuthenticatedRecycleBinIndexRoute
+  '/reports': typeof AuthenticatedReportsIndexRoute
   '/roles': typeof AuthenticatedRolesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/setup': typeof AuthenticatedSetupIndexRoute
@@ -766,6 +775,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/quizzes/': typeof AuthenticatedQuizzesIndexRoute
   '/_authenticated/recycle-bin/': typeof AuthenticatedRecycleBinIndexRoute
+  '/_authenticated/reports/': typeof AuthenticatedReportsIndexRoute
   '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/setup/': typeof AuthenticatedSetupIndexRoute
@@ -850,6 +860,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/quizzes/'
     | '/recycle-bin/'
+    | '/reports/'
     | '/roles/'
     | '/settings/'
     | '/setup/'
@@ -930,6 +941,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/quizzes'
     | '/recycle-bin'
+    | '/reports'
     | '/roles'
     | '/settings'
     | '/setup'
@@ -1013,6 +1025,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/'
     | '/_authenticated/quizzes/'
     | '/_authenticated/recycle-bin/'
+    | '/_authenticated/reports/'
     | '/_authenticated/roles/'
     | '/_authenticated/settings/'
     | '/_authenticated/setup/'
@@ -1402,6 +1415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRecycleBinIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports/': {
+      id: '/_authenticated/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof AuthenticatedReportsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/roles/': {
       id: '/_authenticated/roles/'
       path: '/roles'
@@ -1688,6 +1708,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedQuizzesIndexRoute: typeof AuthenticatedQuizzesIndexRoute
   AuthenticatedRecycleBinIndexRoute: typeof AuthenticatedRecycleBinIndexRoute
+  AuthenticatedReportsIndexRoute: typeof AuthenticatedReportsIndexRoute
   AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedSetupIndexRoute: typeof AuthenticatedSetupIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
@@ -1744,6 +1765,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
   AuthenticatedQuizzesIndexRoute: AuthenticatedQuizzesIndexRoute,
   AuthenticatedRecycleBinIndexRoute: AuthenticatedRecycleBinIndexRoute,
+  AuthenticatedReportsIndexRoute: AuthenticatedReportsIndexRoute,
   AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedSetupIndexRoute: AuthenticatedSetupIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,

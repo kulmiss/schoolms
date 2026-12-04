@@ -159,6 +159,23 @@ final class DebtorsTest extends TestCase
         $this->assertSame([['key' => 'fees_received', 'label' => 'fees.income.received', 'months' => ['0.00', '60500.00'], 'total' => '60500.00'],
             ['key' => 'fees_given_back', 'label' => 'fees.income.givenBack', 'months' => ['0.00', '-500.00'], 'total' => '-500.00']], $sources);
         $this->assertSame('60000.00', $this->getJson('/api/v1/finance/report?from=2026-09-01&to=2026-10-31')->json('totals.income_total'));
+
+        // Ready-made reports show the same numbers as these pages.
+        $collection = $this->getJson('/api/v1/reports/fees.collection')->assertOk();
+        $this->assertSame('2026/2027', $collection->json('subtitle'));
+        $this->assertSame([['Grade 1', '90,000.00 KES', '60,000.00 KES', '30,000.00 KES', '0.00 KES', '66.7%'],
+            ['Grade 2', '1,000.00 KES', '0.00 KES', '1,000.00 KES', '1,000.00 KES', '0%']], $collection->json('rows'));
+        $this->assertSame(['Total', '91,000.00 KES', '60,000.00 KES', '31,000.00 KES', '1,000.00 KES', '65.9%'], $collection->json('totals'));
+
+        $debtors = $this->getJson('/api/v1/reports/fees.debtors')->assertOk();
+        $page = $this->getJson('/api/v1/fees/debtors')->assertOk()->json();
+        $this->assertSame(array_column($page['data'], 'name'), array_column($debtors->json('rows'), 0));
+        $this->assertNotEmpty($page['data']);
+        $this->assertSame(count($page['data']), count($debtors->json('rows')));
+
+        $income = $this->getJson('/api/v1/reports/finance.income?from=2026-09-01&to=2026-10-31')->assertOk();
+        $this->assertSame([['September 2026', '0.00 KES', '0.00 KES', '0.00 KES'], ['October 2026', '60,000.00 KES', '0.00 KES', '60,000.00 KES']],
+            $income->json('rows'));
     }
 
     public function test_only_people_with_fees_access_see_debtors(): void
@@ -168,6 +185,8 @@ final class DebtorsTest extends TestCase
         $this->get('/api/v1/fees/debtors.csv')->assertForbidden();
         $this->getJson('/api/v1/fees/reminders')->assertForbidden();
         $this->getJson('/api/v1/fees/collection')->assertForbidden();
+        $this->getJson('/api/v1/reports/fees.debtors')->assertNotFound();
+        $this->getJson('/api/v1/reports/fees.collection')->assertNotFound();
     }
 
     public function test_reminders_follow_the_schools_schedule(): void

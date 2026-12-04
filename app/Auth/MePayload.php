@@ -9,6 +9,7 @@ use App\Features\Features;
 use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
+use App\Reports\ReportCatalog;
 use App\Tenancy\CurrentSchool;
 
 /**
@@ -66,6 +67,11 @@ final class MePayload
                     ];
                 }
             }
+        }
+
+        // Ready-made reports: one menu item when the person may run at least one.
+        if (app(ReportCatalog::class)->for($school, $user) !== []) {
+            $menu[] = ['key' => 'reports', 'module' => 'core', 'label' => 'nav.reports', 'path' => '/reports', 'icon' => 'chart', 'group' => 'general'];
         }
 
         return ['modules' => $keys, 'menu' => $menu];

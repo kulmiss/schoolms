@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\School\DashboardController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RecycleBinController;
+use App\Http\Controllers\Api\V1\School\ReportController;
 use App\Http\Controllers\Api\V1\School\RoleController;
 use App\Http\Controllers\Api\V1\School\SchoolController;
 use App\Http\Controllers\Api\V1\School\SchoolLogoController;
@@ -71,6 +72,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::middleware(['auth:sanctum', 'school', 'school.active', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
         Route::get('/search', SearchController::class)->middleware('throttle:120,1')->name('search');
         Route::get('/dashboard', DashboardController::class)->middleware('throttle:120,1')->name('dashboard');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{key}', [ReportController::class, 'show'])->middleware('throttle:60,1')->name('reports.show');
+        Route::get('/reports/{key}/download', [ReportController::class, 'download'])->middleware('throttle:30,1')->name('reports.download');
 
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
         Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');

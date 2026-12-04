@@ -120,7 +120,8 @@
     "students": "Students",
     "staff": "Staff",
     "imports": "Import",
-    "timetable": "Timetable"
+    "timetable": "Timetable",
+    "reports": "Reports"
   },
   "search": {
     "placeholder": "Search people…",
@@ -1212,5 +1213,23 @@
     "day": "Day",
     "month": "Month",
     "name": "Name"
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Ready-made reports to see on screen or download.",
+    "choose": "Choose a report",
+    "none": "No reports for you here yet.",
+    "from": "From",
+    "to": "To",
+    "class": "Class",
+    "allClasses": "All classes",
+    "show": "Show report",
+    "download": "Download",
+    "csv": "CSV",
+    "xlsx": "Excel",
+    "pdf": "PDF",
+    "empty": "Nothing to show for these choices.",
+    "total": "Total",
+    "failed": "The report could not be made."
   }
 }

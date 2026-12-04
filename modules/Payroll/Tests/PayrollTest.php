@@ -96,6 +96,9 @@ final class PayrollTest extends TestCase
         $this->actingAs($this->principal)->fromApp();
         $this->getJson('/api/v1/payroll/runs')->assertForbidden();
         $this->postJson('/api/v1/payroll/runs', ['year' => 2026, 'month' => 10])->assertForbidden();
+        // The payroll totals report too: the owner only.
+        $this->getJson('/api/v1/reports/payroll.totals?from=2026-01-01&to=2026-10-31')->assertNotFound();
+        $this->assertNotContains('payroll.totals', array_column($this->getJson('/api/v1/reports')->json('data'), 'key'));
     }
 
     public function test_setup_checks_the_amounts(): void
@@ -162,8 +165,16 @@ final class PayrollTest extends TestCase
         $this->get('/api/v1/payroll/payslips/'.$tom['id'].'/pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');
 
         // Approve: locked, and each person is told.
+        $this->assertSame([], $this->getJson('/api/v1/reports/payroll.totals?from=2026-10-01&to=2026-10-31')->assertOk()->json('rows'), 'Drafts are not counted.');
         $this->postJson("/api/v1/payroll/runs/$run/approve")->assertOk();
         $this->postJson("/api/v1/payroll/runs/$run/approve")->assertUnprocessable()->assertJsonPath('errors.run.0', 'This payroll is approved and locked.');
+        // The owner's payroll totals report: the same totals as the approved month.
+        $shown = $this->getJson("/api/v1/payroll/runs/$run")->assertOk()->json();
+        $totals = $this->getJson('/api/v1/reports/payroll.totals?from=2026-10-01&to=2026-10-31')->assertOk();
+        $this->assertGreaterThan(0, $shown['people']);
+        $this->assertSame([[$shown['name'], (string) $shown['people'], $shown['gross'].' KES', $shown['deductions'].' KES', $shown['net'].' KES']],
+            array_map(fn (array $r): array => [$r[0], $r[1], str_replace(',', '', $r[2]), str_replace(',', '', $r[3]), str_replace(',', '', $r[4])], $totals->json('rows')));
+        $this->assertSame([], $this->getJson('/api/v1/reports/payroll.totals?from=2026-11-01&to=2026-11-30')->json('rows'));
         $this->putJson('/api/v1/payroll/payslips/'.$tom['id'], ['extra_days' => 0])->assertUnprocessable();
         $this->postJson("/api/v1/payroll/runs/$run/refresh")->assertUnprocessable();
         $this->deleteJson("/api/v1/payroll/runs/$run")->assertUnprocessable();

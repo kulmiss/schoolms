@@ -67,9 +67,18 @@ final class DashboardTest extends TestCase
         // Before the school year (from 1 Sep): no value. End of September: Amina and Chebet; October (today): Amina and Brian.
         $this->assertSame([null, null, null, null, null, null, null, null, null, null, 2, 2], $chart['series'][0]['values']);
 
+        // The student list report: placed students only, class by class, then by name.
+        $list = $this->getJson('/api/v1/reports/students.list')->assertOk();
+        $this->assertSame('2026/2027', $list->json('subtitle'));
+        $this->assertSame([['Amina Test', 'Female', 'Grade 1 A', '01/09/2026', 'Active'], ['Brian Test', 'Female', 'Grade 1 A', '05/10/2026', 'Active']],
+            array_map(fn (array $r): array => array_slice($r, 1), $list->json('rows')));
+        $this->assertSame(['Total', '2 students', '–', '–', '–', '–'], $list->json('totals'));
+        $this->getJson('/api/v1/reports/students.list?section='.$section)->assertOk()->assertJsonCount(2, 'rows');
+
         // Teachers do not see the whole school's numbers.
         $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
         $this->assertNull($this->box());
+        $this->getJson('/api/v1/reports/students.list')->assertNotFound();
         $this->switchTo($this->withRole($this->school, DefaultRoles::REGISTRAR))->fromApp();
         $this->assertNotNull($this->box());
     }

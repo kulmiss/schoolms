@@ -13,6 +13,7 @@ use App\Notify\NotificationTypes;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Reports\ReportCatalog;
 use Modules\Exams\Dashboard\DroppingInsights;
 use Modules\Exams\Dashboard\ResultsWidget;
 use Modules\Exams\Dashboard\SubjectsWidget;
@@ -20,6 +21,7 @@ use Modules\Exams\Dashboard\TeachersWidget;
 use Modules\Exams\ExamNotices;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Portal\ResultsCard;
+use Modules\Exams\Reports\ResultsReport;
 
 /** Loads the Exams module: migrations, texts and routes (see docs/modules.md). */
 final class ExamsServiceProvider extends ModuleServiceProvider
@@ -32,6 +34,7 @@ final class ExamsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(ReportCatalog::class)->register('exams.results', ResultsReport::class);
         $this->app->make(PortalCards::class)->register('exams.child', 'exams', ResultsCard::class, ['parent', 'student']);
         $widgets = $this->app->make(DashboardWidgets::class);
         $widgets->register('exams.results', 'exams', ResultsWidget::class);

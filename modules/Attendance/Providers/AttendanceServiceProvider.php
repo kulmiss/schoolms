@@ -11,6 +11,7 @@ use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
 use App\Portal\PortalCards;
+use App\Reports\ReportCatalog;
 use App\Stats\StatSources;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Attendance\Console\SendAttendanceAlerts;
@@ -19,6 +20,7 @@ use Modules\Attendance\Dashboard\LowAttendanceInsights;
 use Modules\Attendance\Dashboard\TodayWidget;
 use Modules\Attendance\Dashboard\TrendWidget;
 use Modules\Attendance\Portal\AttendanceCard;
+use Modules\Attendance\Reports\ClassAttendanceReport;
 use Modules\Attendance\Stats\AttendanceStats;
 
 final class AttendanceServiceProvider extends ModuleServiceProvider
@@ -31,6 +33,7 @@ final class AttendanceServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(ReportCatalog::class)->register('attendance.classes', ClassAttendanceReport::class);
         $this->app->make(PortalCards::class)->register('attendance.child', 'attendance', AttendanceCard::class, ['parent', 'student']);
         $this->app->make(StatSources::class)->register(AttendanceStats::class);
         $widgets = $this->app->make(DashboardWidgets::class);

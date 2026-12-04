@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Reports\ReportCatalog;
 use App\Search\NameSearch;
 use App\Search\SearchRegistry;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ use Modules\Students\Imports\GuardianImporter;
 use Modules\Students\Imports\StudentImporter;
 use Modules\Students\Models\Student;
 use Modules\Students\Models\StudentDocument;
+use Modules\Students\Reports\StudentListReport;
 use Modules\Students\StudentLimit;
 use Modules\Students\StudentScope;
 
@@ -43,6 +45,7 @@ final class StudentsServiceProvider extends ModuleServiceProvider
     {
         $this->app->make(Router::class)->aliasMiddleware('students.scope', EnforceStudentScope::class);
         parent::boot();
+        $this->app->make(ReportCatalog::class)->register('students.list', StudentListReport::class);
         $this->app->make(DashboardWidgets::class)->register('students.enrolment', 'students', EnrolmentWidget::class);
 
         $this->app->make(RecycleBin::class)->register(new RecycleType(

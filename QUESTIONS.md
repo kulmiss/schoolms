@@ -16,6 +16,8 @@ None.
 - Browser tests read the demo data through the app's own API (with the page's sign-in) to pick a class and a school day.
 - Dashboards (Phase 8): day totals live in a summary table (`stat_days`). Modules plug in a `StatSource`; a past day is counted once and kept, a change to a watched record makes that day count again, today is always live. Nightly `stats:recount` (01:45) counts the last 7 days again (safety net for bulk changes) and a year ahead. Attendance is also kept per class and for the whole school, so a chart reads a few rows a day. Measured with 10,000 students (1.9 million attendance marks): owner dashboard 225 ms (500 ms cold), teacher 97 ms; nightly count 0.8 s (first night 12 s).
 - Q91–Q94 answered — see D162–D165.
+- Reports (Phase 8): one core exporter for all ready-made reports. CSV (BOM, formula-safe, money as exact text), Excel (numbers stay numbers), PDF (school header, sideways when wide). Modules add reports; each checks its own right. The core reports page uses class sections from the Academic module, which is a core module (always on). The "Reports" menu item shows only to people with at least one report.
+- Fraud alerts (D163, D166): a core FraudAlarm interface (quiet by default); the Fraud module gives the real one. Exams and Fees call the interface, so no module depends on another. Deletions are counted from the activity log ("deleted" or "archived").
 
 ## Answered
 - Q38 owner/principal only, Q39 A, Q40 A, Q41 A, Q42 both add up — see D102–D106.

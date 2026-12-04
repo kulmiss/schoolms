@@ -16,6 +16,7 @@ use App\Notify\NotificationTypes;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Reports\ReportCatalog;
 use App\Stats\StatSources;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Fees\Charges;
@@ -32,6 +33,8 @@ use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Imports\OpeningBalanceImporter;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Portal\FeesCard;
+use Modules\Fees\Reports\CollectionReport;
+use Modules\Fees\Reports\DebtorsReport;
 use Modules\Fees\Stats\FeesStats;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
@@ -56,6 +59,9 @@ final class FeesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $reports = $this->app->make(ReportCatalog::class);
+        $reports->register('fees.debtors', DebtorsReport::class);
+        $reports->register('fees.collection', CollectionReport::class);
         $this->app->make(StatSources::class)->register(FeesStats::class);
         $widgets = $this->app->make(DashboardWidgets::class);
         $widgets->register('fees.money', 'fees', MoneyWidget::class);

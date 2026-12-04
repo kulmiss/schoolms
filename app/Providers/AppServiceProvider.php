@@ -41,6 +41,7 @@ use App\Pdf\PdfRenderer;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Reports\ReportCatalog;
 use App\Schools\PlanLimits;
 use App\Search\SearchRegistry;
 use App\Settings\SchoolSettings;
@@ -86,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DashboardWidgets::class);
         $this->app->singleton(DashboardMemo::class);
         $this->app->singleton(InsightSources::class);
+        $this->app->singleton(ReportCatalog::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 

@@ -295,6 +295,20 @@ final class ReportTest extends TestCase
         $this->inSchool($this->school, fn () => $this->assertSame(7, StatFreshDay::query()->where('source', 'attendance')->count()));
     }
 
+    public function test_the_attendance_by_class_report_and_its_files(): void
+    {
+        $report = $this->getJson('/api/v1/reports/attendance.classes?from=2026-09-01&to=2026-09-08')->assertOk();
+        // Present 5, late 1 (Amina 2 Sep), absent 2 (Brian 1 Sep, Chebet 7 Sep), excused 1: rate (5 + 1) / 8 = 75%.
+        $this->assertSame([['Grade 1 A', '5', '1', '2', '1', '75%']], $report->json('rows'));
+        $this->assertSame(['Total', '5', '1', '2', '1', '75%'], $report->json('totals'));
+        $csv = (string) $this->get('/api/v1/reports/attendance.classes/download?format=csv&from=2026-09-01&to=2026-09-08')->assertOk()->getContent();
+        $this->assertStringContainsString("\"Grade 1 A\",5,1,2,1,75\n", $csv);
+
+        // The class teacher has no "manage attendance" right: not this report.
+        $this->switchTo($this->classTeacher)->fromApp();
+        $this->getJson('/api/v1/reports/attendance.classes?from=2026-09-01&to=2026-09-08')->assertNotFound();
+    }
+
     public function test_dashboard_day_totals_match_the_reports_and_follow_changes(): void
     {
         $expected = [
