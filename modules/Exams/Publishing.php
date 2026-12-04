@@ -6,12 +6,14 @@ namespace Modules\Exams;
 
 use App\Access\Access;
 use App\Activity\ActivityLog;
+use App\Fraud\FraudAlarm;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Modules\Academic\Models\AcademicYear;
+use Modules\Academic\Models\SchoolClass;
 use Modules\Academic\Models\Section;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\ExamSubject;
@@ -30,14 +32,13 @@ use Modules\Students\Models\Student;
  */
 final class Publishing
 {
-    public const BIG_CHANGE_POINTS = 20.0;
-
     public function __construct(
         private readonly Access $access,
         private readonly ActivityLog $activity,
         private readonly Grading $grading,
         private readonly MarkBook $book,
         private readonly ExamNotices $notices,
+        private readonly FraudAlarm $alarm,
     ) {}
 
     /**
@@ -106,8 +107,8 @@ final class Publishing
             'old_state' => $old?->state, 'old_score' => MarkBook::score($old?->score), 'old_word' => $old?->word,
             'new_state' => $new['state'] ?? null, 'new_score' => $new['score'] ?? null, 'new_word' => $new['word'] ?? null,
             'reason' => trim($reason), 'status' => 'pending',
-            'is_big' => $this->isBig($scale->usesWords() ? $scale->bands : null, $subject, $old?->state, MarkBook::score($old?->score), $old?->word,
-                $new['state'] ?? null, $new['score'] ?? null, $new['word'] ?? null),
+            'is_big' => $this->alarm->isBigMarkChange(...$this->change($scale->usesWords() ? $scale->bands : null, $subject, $old?->state, MarkBook::score($old?->score), $old?->word,
+                $new['state'] ?? null, $new['score'] ?? null, $new['word'] ?? null)),
             'requested_by' => $this->access->membership($user)?->id,
         ]);
     }
@@ -123,7 +124,7 @@ final class Publishing
 
         $membership = $this->access->membership($user);
 
-        return DB::transaction(function () use ($request, $approve, $note, $membership): MarkChangeRequest {
+        return DB::transaction(function () use ($user, $request, $approve, $note, $membership): MarkChangeRequest {
             $request->update(['status' => $approve ? 'approved' : 'refused', 'decided_by' => $membership?->id,
                 'decided_at' => now(), 'decision_note' => $note === null || trim($note) === '' ? null : trim($note)]);
             $subject = ExamSubject::query()->with('subject')->findOrFail($request->exam_subject_id);
@@ -149,6 +150,12 @@ final class Publishing
             }
 
             $sheet->update(['version' => $sheet->version + 1, 'updated_by' => $membership?->id]);
+            // Fraud check (D163): the owner hears of a big change of a published mark.
+            $scale = $this->grading->scaleFor(SchoolClass::query()->findOrFail($subject->class_id));
+            // Scores come back as text (MySQL) or numbers (SQLite): the same text either way.
+            [$points, $passFail] = $this->change($scale->usesWords() ? $scale->bands : null, $subject, $request->old_state, MarkBook::score($request->old_score),
+                $request->old_word, $request->new_state, MarkBook::score($request->new_score), $request->new_word);
+            $this->alarm->markChanged($user, $label, $points, $passFail);
             $this->activity->record($request->is_big ? 'marks.big_change' : 'marks.change_approved', ['type' => 'mark_change', 'id' => $request->ulid, 'label' => $label], [
                 'mark' => ['old' => self::describe($request->old_state, $request->old_score, $request->old_word),
                     'new' => self::describe($request->new_state, $request->new_score, $request->new_word)],
@@ -204,20 +211,23 @@ final class Publishing
     }
 
     /**
+     * How much a mark changes: points (of 100) and whether pass ↔ fail flips on a words scale.
+     *
      * @param  Collection<int, Models\GradeBand>|null  $words  bands of a words-only scale
+     * @return array{0: float, 1: bool}
      */
-    private function isBig(?Collection $words, ExamSubject $subject, ?string $oldState, ?string $oldScore, ?string $oldWord,
-        ?string $newState, ?string $newScore, ?string $newWord): bool
+    private function change(?Collection $words, ExamSubject $subject, ?string $oldState, ?string $oldScore, ?string $oldWord,
+        ?string $newState, ?string $newScore, ?string $newWord): array
     {
         if ($words !== null) {
             $pass = fn (?string $word): ?bool => $word === null ? null : $words->firstWhere('label', $word)?->is_pass;
 
-            return $pass($oldWord) !== null && $pass($newWord) !== null && $pass($oldWord) !== $pass($newWord);
+            return [0.0, $pass($oldWord) !== null && $pass($newWord) !== null && $pass($oldWord) !== $pass($newWord)];
         }
 
         // Absent and "no mark" count as 0 here; excused too (it can hide a mark).
         $points = fn (?string $state, ?string $score): float => $state === 'scored' && $score !== null ? (float) $score * 100 / $subject->max_marks : 0.0;
 
-        return abs($points($newState, $newScore) - $points($oldState, $oldScore)) >= self::BIG_CHANGE_POINTS - 1e-9;
+        return [abs($points($newState, $newScore) - $points($oldState, $oldScore)), false];
     }
 }

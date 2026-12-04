@@ -40,6 +40,7 @@ import { Route as AuthenticatedDiaryIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedExamsIndexRouteImport } from './routes/_authenticated/exams/index'
 import { Route as AuthenticatedFeesIndexRouteImport } from './routes/_authenticated/fees/index'
 import { Route as AuthenticatedFinanceIndexRouteImport } from './routes/_authenticated/finance/index'
+import { Route as AuthenticatedFraudIndexRouteImport } from './routes/_authenticated/fraud/index'
 import { Route as AuthenticatedHomeworkIndexRouteImport } from './routes/_authenticated/homework/index'
 import { Route as AuthenticatedIdCardsIndexRouteImport } from './routes/_authenticated/id-cards/index'
 import { Route as AuthenticatedImportIndexRouteImport } from './routes/_authenticated/import/index'
@@ -253,6 +254,11 @@ const AuthenticatedFinanceIndexRoute =
     path: '/finance/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFraudIndexRoute = AuthenticatedFraudIndexRouteImport.update({
+  id: '/fraud/',
+  path: '/fraud/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHomeworkIndexRoute =
   AuthenticatedHomeworkIndexRouteImport.update({
     id: '/homework/',
@@ -581,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/exams/': typeof AuthenticatedExamsIndexRoute
   '/fees/': typeof AuthenticatedFeesIndexRoute
   '/finance/': typeof AuthenticatedFinanceIndexRoute
+  '/fraud/': typeof AuthenticatedFraudIndexRoute
   '/homework/': typeof AuthenticatedHomeworkIndexRoute
   '/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/import/': typeof AuthenticatedImportIndexRoute
@@ -660,6 +667,7 @@ export interface FileRoutesByTo {
   '/exams': typeof AuthenticatedExamsIndexRoute
   '/fees': typeof AuthenticatedFeesIndexRoute
   '/finance': typeof AuthenticatedFinanceIndexRoute
+  '/fraud': typeof AuthenticatedFraudIndexRoute
   '/homework': typeof AuthenticatedHomeworkIndexRoute
   '/id-cards': typeof AuthenticatedIdCardsIndexRoute
   '/import': typeof AuthenticatedImportIndexRoute
@@ -743,6 +751,7 @@ export interface FileRoutesById {
   '/_authenticated/exams/': typeof AuthenticatedExamsIndexRoute
   '/_authenticated/fees/': typeof AuthenticatedFeesIndexRoute
   '/_authenticated/finance/': typeof AuthenticatedFinanceIndexRoute
+  '/_authenticated/fraud/': typeof AuthenticatedFraudIndexRoute
   '/_authenticated/homework/': typeof AuthenticatedHomeworkIndexRoute
   '/_authenticated/id-cards/': typeof AuthenticatedIdCardsIndexRoute
   '/_authenticated/import/': typeof AuthenticatedImportIndexRoute
@@ -826,6 +835,7 @@ export interface FileRouteTypes {
     | '/exams/'
     | '/fees/'
     | '/finance/'
+    | '/fraud/'
     | '/homework/'
     | '/id-cards/'
     | '/import/'
@@ -905,6 +915,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/fees'
     | '/finance'
+    | '/fraud'
     | '/homework'
     | '/id-cards'
     | '/import'
@@ -987,6 +998,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exams/'
     | '/_authenticated/fees/'
     | '/_authenticated/finance/'
+    | '/_authenticated/fraud/'
     | '/_authenticated/homework/'
     | '/_authenticated/id-cards/'
     | '/_authenticated/import/'
@@ -1255,6 +1267,13 @@ declare module '@tanstack/react-router' {
       path: '/finance'
       fullPath: '/finance/'
       preLoaderRoute: typeof AuthenticatedFinanceIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fraud/': {
+      id: '/_authenticated/fraud/'
+      path: '/fraud'
+      fullPath: '/fraud/'
+      preLoaderRoute: typeof AuthenticatedFraudIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/homework/': {
@@ -1654,6 +1673,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamsIndexRoute: typeof AuthenticatedExamsIndexRoute
   AuthenticatedFeesIndexRoute: typeof AuthenticatedFeesIndexRoute
   AuthenticatedFinanceIndexRoute: typeof AuthenticatedFinanceIndexRoute
+  AuthenticatedFraudIndexRoute: typeof AuthenticatedFraudIndexRoute
   AuthenticatedHomeworkIndexRoute: typeof AuthenticatedHomeworkIndexRoute
   AuthenticatedIdCardsIndexRoute: typeof AuthenticatedIdCardsIndexRoute
   AuthenticatedImportIndexRoute: typeof AuthenticatedImportIndexRoute
@@ -1709,6 +1729,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamsIndexRoute: AuthenticatedExamsIndexRoute,
   AuthenticatedFeesIndexRoute: AuthenticatedFeesIndexRoute,
   AuthenticatedFinanceIndexRoute: AuthenticatedFinanceIndexRoute,
+  AuthenticatedFraudIndexRoute: AuthenticatedFraudIndexRoute,
   AuthenticatedHomeworkIndexRoute: AuthenticatedHomeworkIndexRoute,
   AuthenticatedIdCardsIndexRoute: AuthenticatedIdCardsIndexRoute,
   AuthenticatedImportIndexRoute: AuthenticatedImportIndexRoute,

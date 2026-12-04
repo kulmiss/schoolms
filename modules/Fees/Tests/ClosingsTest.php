@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Modules\Fees\Tests\Concerns\FeeScenario;
+use Modules\Fraud\Models\FraudAlert;
 use Tests\TestCase;
 
 /** Cashier daily closing (Phase 5 step 5, D110–D112). */
@@ -134,8 +135,12 @@ final class ClosingsTest extends TestCase
 
         // A receipt voided after closing: the closing shows that its day changed.
         $receipt = $this->getJson('/api/v1/fees/students/'.$this->students['Amina'])->json('payments.0.id');
+        $this->assertSame([], $this->inSchool($this->school, fn (): array => FraudAlert::query()->pluck('kind')->all()), 'Voids before: none after closing.');
         $this->postJson("/api/v1/fees/payments/$receipt/void", ['reason' => 'Typo'])->assertOk();
         $this->assertTrue($this->getJson('/api/v1/fees/closings?from=2026-10-20&to=2026-10-20')->json('closings.0.changed_since'));
+        // Fraud check (D163): the owner hears of a void after the day was closed.
+        $this->assertSame([['void_after_closing', $accountant->name]], $this->inSchool($this->school,
+            fn (): array => FraudAlert::query()->get()->map(fn (FraudAlert $a): array => [$a->kind, $a->user_name])->all()));
 
         $this->postJson("/api/v1/fees/closings/$closing/reopen", [])->assertUnprocessable()->assertJsonValidationErrors('reason');
         $this->postJson("/api/v1/fees/closings/$closing/reopen", ['reason' => 'Late payment'])->assertOk()

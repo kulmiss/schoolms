@@ -12,6 +12,7 @@ use Modules\Academic\Models\AcademicYear;
 use Modules\Exams\Models\Exam;
 use Modules\Exams\Models\Mark;
 use Modules\Exams\Tests\Concerns\ExamScenario;
+use Modules\Fraud\Models\FraudAlert;
 use Tests\TestCase;
 
 final class PublishingTest extends TestCase
@@ -109,8 +110,8 @@ final class PublishingTest extends TestCase
         $this->publishCat();
         // Brian was absent (0); 40 of 50 = 80 points more: flagged for the owner.
         $big = $this->ask('Brian', ['score' => 40])->assertCreated()->assertJsonPath('old', 'Absent')->assertJsonPath('is_big', true)->json('id');
-        // Chebet 30 → 20 of 50 = 20 points less: flagged too (20 or more).
-        $edge = $this->ask('Chebet', ['score' => 20])->assertCreated()->assertJsonPath('is_big', true)->json('id');
+        // Chebet 30 → 20 of 50 = exactly 20 points less: not flagged (big is more than 20, D166).
+        $edge = $this->ask('Chebet', ['score' => 20])->assertCreated()->assertJsonPath('is_big', false)->json('id');
         // Amina: remove the mark (it was entered for the wrong student).
         $remove = $this->ask('Amina', ['state' => null])->assertCreated()->assertJsonPath('new', '–')->assertJsonPath('is_big', true)->json('id');
 
@@ -129,6 +130,9 @@ final class PublishingTest extends TestCase
         $this->inSchool($this->school, function (): void {
             // Brian (+80 points) and removing Amina's 45.5 of 50 (−91 points) are both big.
             $this->assertSame(2, ActivityEntry::query()->where('action', 'marks.big_change')->count());
+            // Fraud check (D163): the owner hears of both, with the points changed.
+            $this->assertSame([['mark_change', 80], ['mark_change', 91]], FraudAlert::query()->orderBy('id')->get()
+                ->map(fn (FraudAlert $a): array => [$a->kind, $a->details['points']])->all());
             $this->assertSame(1, ActivityEntry::query()->where('action', 'marks.change_refused')->count());
             $this->assertSame(2, Mark::query()->count());
         });

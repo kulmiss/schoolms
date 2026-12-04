@@ -17,8 +17,11 @@ use App\Dashboard\InsightsWidget;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
 use App\Finance\IncomeSources;
+use App\Fraud\FraudAlarm;
+use App\Fraud\QuietAlarm;
 use App\Imports\ImportRegistry;
 use App\Invitations\InvitationAccepted;
+use App\Models\ActivityEntry;
 use App\Models\Branch;
 use App\Models\Invitation;
 use App\Models\Membership;
@@ -71,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(IncomeSources::class);
         // Plug-in points: the Fees module (Phase 5) replaces the fee lock; PDFs can change maker.
         $this->app->bindIf(FeeLock::class, NoFeeLock::class);
+        $this->app->bindIf(FraudAlarm::class, QuietAlarm::class);
         $this->app->bindIf(PdfRenderer::class, MpdfRenderer::class);
         $this->app->bindIf(MoneyInUse::class, NoMoneyInUse::class);
         // Notifications (Phase 6): modules register their kinds; the Notifications module sends.
@@ -88,6 +92,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Fraud check (D163): many deletions by one person. The Fraud module decides; by default nothing happens.
+        ActivityEntry::created(function (ActivityEntry $entry): void {
+            if ($entry->actor_user_id !== null && (str_ends_with($entry->action, '.deleted') || str_ends_with($entry->action, '.archived'))) {
+                $this->app->make(FraudAlarm::class)->deleted((int) $entry->actor_user_id);
+            }
+        });
 
         // Dashboards: the core "Insights" box gathers what the modules notice (D165).
         $this->app->make(DashboardWidgets::class)->register('core.insights', null, InsightsWidget::class);

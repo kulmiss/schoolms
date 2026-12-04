@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Fees;
 
 use App\Activity\ActivityLog;
+use App\Fraud\FraudAlarm;
 use App\Models\Branch;
+use App\Models\Membership;
 use App\Models\School;
 use App\Money\Money;
 use App\Support\Sequences;
@@ -38,6 +40,7 @@ final class Payments
         private readonly Credits $credits,
         private readonly Closings $closings,
         private readonly FeeNotices $notices,
+        private readonly FraudAlarm $alarm,
     ) {}
 
     /**
@@ -89,7 +92,7 @@ final class Payments
     {
         $school = $this->school();
 
-        DB::transaction(function () use ($payment, $reason, $by, $school): void {
+        $label = DB::transaction(function () use ($payment, $reason, $by, $school): string {
             $this->credits->lockStudent($payment->student_id);
             $fresh = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
@@ -117,7 +120,20 @@ final class Payments
             $student = Student::query()->withTrashed()->find($fresh->student_id);
             $this->activity->record('payment.voided', ['type' => 'student', 'id' => $student?->ulid, 'label' => $student?->activityLabel()],
                 ['receipt' => ['old' => $fresh->receipt_no], 'amount' => ['old' => Money::format($fresh->amount, $school->currency)], 'reason' => ['new' => $reason]]);
+
+            return $fresh->receipt_no.' · '.Money::format($fresh->amount, $school->currency).' · '.($student?->fullName() ?? '');
         });
+
+        // Fraud check (D163): a void after the receipt's day was closed, or many voids by one person in a day.
+        $voider = $by === null ? null : Membership::query()->with('user')->find($by)?->user;
+
+        if ($voider !== null) {
+            $afterClosing = $payment->received_by !== null && $this->closings->active($payment->received_by, $payment->paid_on->toDateString()) !== null;
+            // Start of the school's day, in the time zone dates are stored in.
+            $startOfDay = Carbon::parse($this->today(), $school->timezone)->startOfDay()->setTimezone((string) config('app.timezone'));
+            $voidsToday = Payment::query()->where('voided_by', $by)->where('voided_at', '>=', $startOfDay)->count();
+            $this->alarm->voided($voider, $label, $afterClosing, $voidsToday);
+        }
     }
 
     /** Today in the school's time zone. */

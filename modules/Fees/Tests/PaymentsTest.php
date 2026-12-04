@@ -12,6 +12,7 @@ use Illuminate\Testing\TestResponse;
 use Modules\Fees\Models\Payment;
 use Modules\Fees\Receipts;
 use Modules\Fees\Tests\Concerns\FeeScenario;
+use Modules\Fraud\Models\FraudAlert;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
 use Tests\TestCase;
@@ -159,6 +160,27 @@ final class PaymentsTest extends TestCase
         // A teacher does not see fees.
         $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
         $this->assertSame([], collect($this->getJson('/api/v1/dashboard')->json('widgets'))->filter(fn (array $w): bool => str_starts_with($w['key'], 'fees.'))->all());
+    }
+
+    public function test_the_third_void_of_the_day_by_one_person_alerts_the_owner(): void
+    {
+        $ids = [];
+        foreach (['100', '200', '300', '400'] as $amount) {
+            $ids[] = (string) $this->pay('Amina', $amount)->assertCreated()->json('id');
+        }
+        $kinds = fn (): array => $this->inSchool($this->school, fn (): array => FraudAlert::query()->pluck('kind')->all());
+
+        // The first void just after midnight in Nairobi (still the day before in UTC): it is today for the school.
+        $this->travelTo(CarbonImmutable::parse('2026-10-20 00:30:00', 'Africa/Nairobi'));
+        $this->postJson("/api/v1/fees/payments/{$ids[0]}/void", ['reason' => 'Typo'])->assertOk();
+        $this->travelTo(CarbonImmutable::parse('2026-10-20 10:00:00', 'Africa/Nairobi'));
+        $this->postJson("/api/v1/fees/payments/{$ids[1]}/void", ['reason' => 'Typo'])->assertOk();
+        $this->assertSame([], $kinds());
+        $this->postJson("/api/v1/fees/payments/{$ids[2]}/void", ['reason' => 'Typo'])->assertOk();
+        $this->assertSame(['many_voids'], $kinds());
+        $this->postJson("/api/v1/fees/payments/{$ids[3]}/void", ['reason' => 'Typo'])->assertOk();
+        $this->assertSame(['many_voids'], $kinds(), 'Once a day.');
+        $this->inSchool($this->school, fn () => $this->assertSame(['count' => 3, 'limit' => 3], FraudAlert::query()->firstOrFail()->details));
     }
 
     public function test_the_receipt_says_what_was_paid(): void
