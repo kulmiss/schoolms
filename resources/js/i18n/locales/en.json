@@ -821,7 +821,14 @@
     "electives": "Electives",
     "noElectives": "No electives chosen.",
     "noElectivesOffered": "The class offers no electives.",
-    "medicalAlert": "Medical alert"
+    "medicalAlert": "Medical alert",
+    "dash": {
+      "title": "Students",
+      "now": "In a class now",
+      "joined": "Joined, last 30 days",
+      "left": "Left, last 30 days",
+      "placed": "Students in a class"
+    }
   },
   "guardians": {
     "search": "Find a guardian already in the school",
@@ -1188,5 +1195,21 @@
     "finish": "Finish setup",
     "finished": "Setup finished. Welcome!",
     "steps": "Setup steps"
+  },
+  "dashboard": {
+    "loading": "Loading your dashboard",
+    "failed": "The dashboard could not load. Try again in a moment.",
+    "of": "{{value}} of {{of}}",
+    "open": "Open",
+    "closedToday": "No school today."
+  },
+  "charts": {
+    "showTable": "Show as a table",
+    "showChart": "Show as a chart",
+    "noData": "No data",
+    "empty": "Nothing to show yet.",
+    "day": "Day",
+    "month": "Month",
+    "name": "Name"
   }
 }

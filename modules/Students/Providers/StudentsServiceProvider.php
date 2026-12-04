@@ -6,6 +6,7 @@ namespace Modules\Students\Providers;
 
 use App\Access\Access;
 use App\Access\FieldAccess;
+use App\Dashboard\DashboardWidgets;
 use App\Imports\ImportRegistry;
 use App\Models\User;
 use App\Modules\ModuleServiceProvider;
@@ -15,6 +16,7 @@ use App\Search\NameSearch;
 use App\Search\SearchRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
+use Modules\Students\Dashboard\EnrolmentWidget;
 use Modules\Students\FieldGuard;
 use Modules\Students\Http\Middleware\EnforceStudentScope;
 use Modules\Students\Imports\GuardianImporter;
@@ -41,6 +43,7 @@ final class StudentsServiceProvider extends ModuleServiceProvider
     {
         $this->app->make(Router::class)->aliasMiddleware('students.scope', EnforceStudentScope::class);
         parent::boot();
+        $this->app->make(DashboardWidgets::class)->register('students.enrolment', 'students', EnrolmentWidget::class);
 
         $this->app->make(RecycleBin::class)->register(new RecycleType(
             key: 'student',

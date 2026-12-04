@@ -232,6 +232,17 @@
       "noSchool": "No school today",
       "absent30": "Absent (last 30 days)",
       "late30": "Late (last 30 days)"
+    },
+    "dash": {
+      "today": "Attendance today",
+      "taken": "Classes taken",
+      "rate": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "trendSchool": "Attendance, last 30 days",
+      "trendMine": "My classes, last 30 days",
+      "byClass": "Attendance by class, last 30 days",
+      "bySection": "My classes, last 30 days"
     }
   },
   "activity": {

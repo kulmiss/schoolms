@@ -10,6 +10,7 @@ use App\Access\DefaultRoles;
 use App\Access\RoleManager;
 use App\Activity\ActivityLog;
 use App\Auth\PinLockAlert;
+use App\Dashboard\DashboardWidgets;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
 use App\Finance\IncomeSources;
@@ -37,6 +38,7 @@ use App\RecycleBin\RecycleType;
 use App\Schools\PlanLimits;
 use App\Search\SearchRegistry;
 use App\Settings\SchoolSettings;
+use App\Stats\StatSources;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -72,6 +74,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(NotificationTypes::class);
         // Parent portal (Phase 6): modules register their cards.
         $this->app->singleton(PortalCards::class);
+        // Dashboards (Phase 8): modules register day totals; Stats keeps them in a summary table.
+        $this->app->singleton(StatSources::class);
+        $this->app->singleton(DashboardWidgets::class);
         $this->app->bindIf(Notifier::class, NullNotifier::class);
     }
 

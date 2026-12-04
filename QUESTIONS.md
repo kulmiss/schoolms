@@ -14,6 +14,8 @@ None.
 - Branches: `main` (releases), `develop` (integration), `phase-N/...` feature branches.
 - Speed numbers and how to repeat them: `docs/dev/speed.md` (`scripts/measure-big-school.mjs`).
 - Browser tests read the demo data through the app's own API (with the page's sign-in) to pick a class and a school day.
+- Dashboards (Phase 8): day totals live in a summary table (`stat_days`). Modules plug in a `StatSource`; a past day is counted once and kept, a change to a watched record makes that day count again, today is always live. Nightly `stats:recount` (01:45) counts the last 7 days again (safety net for bulk changes) and a year ahead. 10,000 students: a year of attendance reads in under 25 ms.
+- Q91–Q94 answered — see D162–D165.
 
 ## Answered
 - Q38 owner/principal only, Q39 A, Q40 A, Q41 A, Q42 both add up — see D102–D106.

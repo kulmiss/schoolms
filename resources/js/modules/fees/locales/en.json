@@ -337,6 +337,19 @@
       "next": "Next to pay",
       "nothingDue": "Nothing due",
       "locked": "Results are held until the late fees are paid."
+    },
+    "dash": {
+      "title": "Fees",
+      "today": "Received today",
+      "last30": "Received, last 30 days",
+      "collectedShare": "Collected this year",
+      "overdue": "Overdue now",
+      "months": "Fees received per month",
+      "received": "Received",
+      "givenBack": "Given back",
+      "byClass": "Fees by class, this year",
+      "collected": "Collected",
+      "owed": "Still owed"
     }
   },
   "activity": {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Fees\Providers;
 
+use App\Dashboard\DashboardWidgets;
 use App\Fees\FeeLock;
 use App\Finance\IncomeSources;
 use App\Imports\ImportRegistry;
@@ -15,10 +16,14 @@ use App\Notify\NotificationTypes;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
+use App\Stats\StatSources;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Fees\Charges;
 use Modules\Fees\Console\AddLateFees;
 use Modules\Fees\Console\SendFeeReminders;
+use Modules\Fees\Dashboard\ClassesWidget;
+use Modules\Fees\Dashboard\MoneyWidget;
+use Modules\Fees\Dashboard\MonthsWidget;
 use Modules\Fees\DiscountEngine;
 use Modules\Fees\FeeNotices;
 use Modules\Fees\FeesFeeLock;
@@ -27,6 +32,7 @@ use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Imports\OpeningBalanceImporter;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Portal\FeesCard;
+use Modules\Fees\Stats\FeesStats;
 use Modules\Students\Models\Enrollment;
 use Modules\Students\Models\Student;
 
@@ -50,6 +56,11 @@ final class FeesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(StatSources::class)->register(FeesStats::class);
+        $widgets = $this->app->make(DashboardWidgets::class);
+        $widgets->register('fees.money', 'fees', MoneyWidget::class);
+        $widgets->register('fees.months', 'fees', MonthsWidget::class);
+        $widgets->register('fees.classes', 'fees', ClassesWidget::class);
         $this->app->make(PortalCards::class)->register('fees.child', 'fees', FeesCard::class);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'fees');
         $this->commands([AddLateFees::class, SendFeeReminders::class]);

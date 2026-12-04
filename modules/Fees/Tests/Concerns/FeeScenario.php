@@ -8,12 +8,14 @@ use App\Access\DefaultRoles;
 use App\Models\Branch;
 use App\Models\School;
 use App\Models\User;
+use App\Stats\Stats;
 use Carbon\CarbonImmutable;
 use Illuminate\Testing\TestResponse;
 use Modules\Fees\Models\CreditEntry;
 use Modules\Fees\Models\Payment;
 use Modules\Fees\Models\PaymentAllocation;
 use Modules\Fees\Models\StudentCharge;
+use Modules\Fees\Stats\FeesStats;
 use Modules\Students\Models\Student;
 
 /** The same small school for every fees test. Today is 2026-10-20 (Nairobi). */
@@ -61,6 +63,24 @@ trait FeeScenario
         }
 
         $this->tuition = (string) $this->postJson('/api/v1/fees/types', ['name' => 'Tuition', 'code' => 'tui'])->assertCreated()->json('id');
+    }
+
+    /**
+     * Dashboard money totals per day: day => "dim metric" => cents.
+     *
+     * @return array<string, array<string, int>>
+     */
+    private function moneyDays(string $from, string $to): array
+    {
+        return $this->inSchool($this->school, function () use ($from, $to): array {
+            $days = [];
+
+            foreach (app(Stats::class)->daily(FeesStats::KEY, $from, $to) as $row) {
+                $days[$row['on_date']][trim($row['dim'].' '.$row['metric'])] = $row['value'];
+            }
+
+            return $days;
+        });
     }
 
     private function admit(string $name, string $on, ?string $section = null): string

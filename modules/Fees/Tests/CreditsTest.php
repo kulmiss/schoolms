@@ -129,8 +129,11 @@ final class CreditsTest extends TestCase
         $this->switchTo($accountant)->fromApp();
         $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'bank', 'paid_on' => '2026-10-20'])->assertUnprocessable()->assertJsonValidationErrors('reference');
         $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'cash', 'paid_on' => '2026-10-21'])->assertUnprocessable()->assertJsonValidationErrors('paid_on');
-        $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'mobile', 'reference' => 'QX12', 'paid_on' => '2026-10-20'])->assertOk()
+        $this->assertSame([], $this->moneyDays('2026-10-19', '2026-10-19'), 'Nothing on the 19th yet (the day is now kept).');
+        $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'mobile', 'reference' => 'QX12', 'paid_on' => '2026-10-19'])->assertOk()
             ->assertJsonPath('status', 'paid');
+        // Dashboards: money given back on the day it went out.
+        $this->assertSame(['given_back' => 50000], $this->moneyDays('2026-10-19', '2026-10-19')['2026-10-19']);
         $this->postJson("/api/v1/fees/refunds/$refund/paid", ['method' => 'cash', 'paid_on' => '2026-10-20'])->assertUnprocessable();
         $this->assertSame([], $this->getJson('/api/v1/fees/waiting')->json('refunds'));
         $this->assertBooksAddUp();

@@ -104,6 +104,57 @@ final class PaymentsTest extends TestCase
             ->assertHeader('Content-Disposition', 'inline; filename="main-000001.pdf"');
     }
 
+    public function test_dashboards_count_money_received_per_day_and_follow_voids(): void
+    {
+        $cash = $this->pay('Amina', '20000', ['paid_on' => '2026-10-19'])->assertCreated()->json('id');
+        $this->pay('Brian', '0.50', ['paid_on' => '2026-10-19', 'method' => 'mobile', 'reference' => 'QK12AB'])->assertCreated();
+        $this->pay('Brian', '300')->assertCreated();
+
+        $expected = [
+            '2026-10-19' => ['receipts' => 2, 'received' => 2000050, 'method:cash received' => 2000000, 'method:mobile received' => 50],
+            '2026-10-20' => ['receipts' => 1, 'received' => 30000, 'method:cash received' => 30000],
+        ];
+        $this->assertSame($expected, $this->moneyDays('2026-10-01', '2026-10-20'));
+
+        // A void on a past day: that day is counted again, without the receipt.
+        $this->postJson("/api/v1/fees/payments/$cash/void", ['reason' => 'Wrong student'])->assertOk();
+        $expected['2026-10-19'] = ['receipts' => 1, 'received' => 50, 'method:mobile received' => 50];
+        $this->assertSame($expected, $this->moneyDays('2026-10-01', '2026-10-20'));
+    }
+
+    public function test_the_dashboard_shows_money_to_those_who_see_fees(): void
+    {
+        $this->pay('Amina', '20000', ['paid_on' => '2026-10-19'])->assertCreated();
+        $this->pay('Brian', '300')->assertCreated();
+        // The last 30 days start on 21 September: 0.50 that day is in, 0.25 the day before is not.
+        $this->pay('Brian', '0.50', ['paid_on' => '2026-09-21'])->assertCreated();
+        $this->pay('Brian', '0.25', ['paid_on' => '2026-09-20'])->assertCreated();
+        $boxes = collect($this->getJson('/api/v1/dashboard')->assertOk()->assertJsonPath('currency', 'KES')->json('widgets'))
+            ->filter(fn (array $w): bool => str_starts_with($w['key'], 'fees.'))->keyBy('key');
+        $this->assertSame(['fees.money', 'fees.months', 'fees.classes'], $boxes->keys()->all());
+
+        // Same numbers as "Collected vs owed": 20,300.75 of 90,000.00 = 22.6% (22.55... half up).
+        $report = $this->getJson('/api/v1/fees/collection')->assertOk()->json('totals');
+        $this->assertSame(['20300.75', '22.6'], [$report['collected'], $report['rate']]);
+        $items = array_column($boxes['fees.money']['items'], 'value', 'label');
+        $this->assertSame(['fees.dash.today' => 30000, 'fees.dash.last30' => 2030050, 'fees.dash.collectedShare' => 22.6,
+            'fees.dash.overdue' => (int) round((float) $report['overdue'] * 100)], $items);
+
+        $months = $boxes['fees.months'];
+        $this->assertSame(['2025-11', '2026-10'], [$months['labels'][0], $months['labels'][11]]);
+        $this->assertCount(12, $months['labels']);
+        $this->assertSame([2030000, 75], [$months['series'][0]['values'][11], $months['series'][0]['values'][10]]);
+        $this->assertSame(0, array_sum($months['series'][1]['values']));
+
+        $classes = $this->getJson('/api/v1/fees/collection')->json('classes');
+        $this->assertSame(array_column($classes, 'name'), $boxes['fees.classes']['labels']);
+        $this->assertSame([2030075], $boxes['fees.classes']['series'][0]['values']);
+
+        // A teacher does not see fees.
+        $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
+        $this->assertSame([], collect($this->getJson('/api/v1/dashboard')->json('widgets'))->filter(fn (array $w): bool => str_starts_with($w['key'], 'fees.'))->all());
+    }
+
     public function test_the_receipt_says_what_was_paid(): void
     {
         $id = $this->pay('Amina', '20000', ['method' => 'bank', 'reference' => 'TX-9'])->json('id');

@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Platform\PlanController;
 use App\Http\Controllers\Api\V1\Platform\SchoolController as PlatformSchoolController;
 use App\Http\Controllers\Api\V1\School\ActivityController;
 use App\Http\Controllers\Api\V1\School\BranchController;
+use App\Http\Controllers\Api\V1\School\DashboardController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
 use App\Http\Controllers\Api\V1\School\RecycleBinController;
@@ -69,6 +70,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Signed in: school data (needs a chosen school + a permission; staff may need 2-step).
     Route::middleware(['auth:sanctum', 'school', 'school.active', 'staff.security:idle', 'staff.security:two-factor'])->group(function (): void {
         Route::get('/search', SearchController::class)->middleware('throttle:120,1')->name('search');
+        Route::get('/dashboard', DashboardController::class)->middleware('throttle:120,1')->name('dashboard');
 
         Route::get('/school', [SchoolController::class, 'show'])->middleware('can:school.settings.manage')->name('school.show');
         Route::patch('/school', [SchoolController::class, 'update'])->middleware('can:school.settings.manage')->name('school.update');

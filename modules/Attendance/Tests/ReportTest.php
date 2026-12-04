@@ -9,9 +9,14 @@ use App\Models\Membership;
 use App\Models\Plan;
 use App\Models\School;
 use App\Models\User;
+use App\Stats\Stats;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Modules\Academic\Models\Section;
+use Modules\Academic\Models\TeacherAssignment;
+use Modules\Attendance\Models\AttendanceSession;
+use Modules\Attendance\Stats\AttendanceStats;
 use Tests\TestCase;
 
 final class ReportTest extends TestCase
@@ -134,6 +139,117 @@ final class ReportTest extends TestCase
 
         $day = collect($this->getJson('/api/v1/attendance/day?date=2026-09-08')->assertOk()->json('data'))->firstWhere('section.label', 'Grade 1 A');
         $this->assertSame(['planned' => 2, 'taken' => 2], $day['lessons']);
+
+        // Dashboards count the same way: one mark a day per student, the most serious one (today is counted live).
+        $this->assertSame(['absent' => 1, 'late' => 1, 'present' => 1], $this->dayTotals('2026-09-08', '2026-09-08')['2026-09-08']);
+    }
+
+    /**
+     * Dashboard totals of the class per day: day => kind => students.
+     *
+     * @return array<string, array<string, int>>
+     */
+    private function dayTotals(string $from, string $to): array
+    {
+        return $this->inSchool($this->school, function () use ($from, $to): array {
+            $section = 'section:'.Section::query()->where('ulid', $this->section)->value('id');
+            $days = [];
+
+            foreach (app(Stats::class)->daily(AttendanceStats::KEY, $from, $to) as $row) {
+                $this->assertSame($section, $row['dim']);
+                $days[$row['on_date']][$row['metric']] = $row['value'];
+            }
+
+            return array_map(function (array $kinds): array {
+                ksort($kinds);
+
+                return $kinds;
+            }, $days);
+        });
+    }
+
+    /**
+     * @return array<string, array<string, mixed>> key => widget
+     */
+    private function dashboard(): array
+    {
+        return collect($this->getJson('/api/v1/dashboard')->assertOk()->json('widgets'))
+            ->filter(fn (array $w): bool => str_starts_with($w['key'], 'attendance.'))->keyBy('key')->all();
+    }
+
+    public function test_the_dashboard_shows_attendance_to_leaders_and_to_teachers_for_their_classes(): void
+    {
+        $boxes = $this->dashboard();
+        $this->assertSame(['attendance.today', 'attendance.trend', 'attendance.classes'], array_keys($boxes));
+        $this->assertSame([
+            ['label' => 'attendance.dash.taken', 'value' => 0, 'of' => 1, 'unit' => 'count', 'link' => '/attendance'],
+            ['label' => 'attendance.dash.rate', 'value' => null, 'unit' => 'percent'],
+            ['label' => 'attendance.dash.absent', 'value' => 0, 'unit' => 'count', 'tone' => 'good'],
+            ['label' => 'attendance.dash.late', 'value' => 0, 'unit' => 'count', 'tone' => 'good'],
+        ], $boxes['attendance.today']['items']);
+        $this->assertFalse($boxes['attendance.today']['closed']);
+
+        // School days from the start of the year (1 Sep): not the holiday (3 Sep) or the weekend; today has no marks yet.
+        $this->assertSame('attendance.dash.trendSchool', $boxes['attendance.trend']['title']);
+        $this->assertSame(['2026-09-01', '2026-09-02', '2026-09-04', '2026-09-07', '2026-09-08'], $boxes['attendance.trend']['labels']);
+        $this->assertSame([50, 100, 100, 66.7, null], $boxes['attendance.trend']['series'][0]['values']);
+        // Per class: 5 present + 1 late of 8 counted (excused left out) = 75%.
+        $this->assertSame(['attendance.dash.byClass', ['Grade 1'], [75]],
+            [$boxes['attendance.classes']['title'], $boxes['attendance.classes']['labels'], $boxes['attendance.classes']['series'][0]['values']]);
+
+        // Today taken: counted live.
+        $this->take('2026-09-08', ['Amina' => 'present', 'Brian' => 'absent', 'Chebet' => 'late']);
+        $today = $this->dashboard()['attendance.today']['items'];
+        $this->assertSame([1, 1, 66.7, 1, 1], [$today[0]['value'], $today[0]['of'], $today[1]['value'], $today[2]['value'], $today[3]['value']]);
+        $this->assertSame(['bad', 'warn'], [$today[2]['tone'], $today[3]['tone']]);
+
+        // The class teacher: her own section, by name.
+        $this->switchTo($this->classTeacher)->fromApp();
+        $boxes = $this->dashboard();
+        $this->assertSame(['attendance.dash.trendMine', 'attendance.dash.bySection', ['Grade 1 A']],
+            [$boxes['attendance.trend']['title'], $boxes['attendance.classes']['title'], $boxes['attendance.classes']['labels']]);
+
+        // Staff who teach the class but may not take attendance (an accountant who also teaches): none.
+        $accountant = $this->withRole($this->school, DefaultRoles::ACCOUNTANT);
+        $this->inSchool($this->school, fn () => TeacherAssignment::query()->create([
+            'membership_id' => Membership::query()->where('user_id', $accountant->id)->value('id'),
+            'section_id' => Section::query()->where('ulid', $this->section)->value('id'), 'subject_id' => null,
+        ]));
+        $this->switchTo($accountant)->fromApp();
+        $this->assertSame([], $this->dashboard());
+
+        // A teacher with no class, a parent: no attendance boxes.
+        $this->switchTo($this->withRole($this->school, DefaultRoles::TEACHER))->fromApp();
+        $this->assertSame([], $this->dashboard());
+        $this->switchTo($this->withRole($this->school, DefaultRoles::PARENT))->fromApp();
+        $this->assertSame([], $this->getJson('/api/v1/dashboard')->assertOk()->json('widgets'));
+    }
+
+    public function test_dashboard_day_totals_match_the_reports_and_follow_changes(): void
+    {
+        $expected = [
+            '2026-09-01' => ['absent' => 1, 'present' => 1],
+            '2026-09-02' => ['late' => 1, 'present' => 1],
+            '2026-09-04' => ['excused' => 1, 'present' => 1],
+            '2026-09-07' => ['absent' => 1, 'present' => 2],
+        ];
+        $this->assertSame($expected, $this->dayTotals('2026-09-01', '2026-09-08'));
+        $this->assertSame(['present' => 1, 'excused' => 0, 'late' => 0, 'absent' => 1],
+            $this->getJson("/api/v1/attendance/month?section=$this->section&from=2026-09-01&to=2026-09-30")->json('day_totals.2026-09-01'));
+
+        // A past day is corrected: the dashboard follows at once.
+        $this->take('2026-09-02', ['Amina' => 'present', 'Brian' => 'absent']);
+        $expected['2026-09-02'] = ['absent' => 1, 'present' => 1];
+        $this->assertSame($expected, $this->dayTotals('2026-09-01', '2026-09-08'));
+
+        // Today is live; gate scans alone (a list nobody saved yet) do not count, as in the reports.
+        $this->inSchool($this->school, fn () => AttendanceSession::query()->where('on_date', '2026-09-07')->update(['version' => 0]));
+        $this->assertSame($expected, $this->dayTotals('2026-09-01', '2026-09-08'), 'A bulk change without events waits for the nightly recount.');
+        $this->artisan('stats:recount')->assertSuccessful();
+        unset($expected['2026-09-07']);
+        $this->assertSame($expected, $this->dayTotals('2026-09-01', '2026-09-08'));
+        $this->take('2026-09-08', ['Amina' => 'late', 'Brian' => 'present', 'Chebet' => 'present']);
+        $this->assertSame(['late' => 1, 'present' => 2], $this->dayTotals('2026-09-08', '2026-09-08')['2026-09-08']);
     }
 
     public function test_the_csv_opens_in_excel_and_cannot_run_formulas(): void

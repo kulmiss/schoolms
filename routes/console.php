@@ -13,3 +13,4 @@ Artisan::command('inspire', function () {
 // Nightly jobs (the host runs "php artisan schedule:run" every minute).
 Schedule::command('recycle-bin:purge')->dailyAt('02:15')->withoutOverlapping()->onOneServer();
 Schedule::command('activity:verify')->dailyAt('03:15')->withoutOverlapping()->onOneServer();
+Schedule::command('stats:recount')->dailyAt('01:45')->withoutOverlapping()->onOneServer();
