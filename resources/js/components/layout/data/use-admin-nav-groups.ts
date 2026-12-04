@@ -53,6 +53,12 @@ export function useAdminNavGroups(): NavGroup[] {
       ability: 'features.manage',
     },
     {
+      title: t('admin.nav.staff'),
+      url: '/admin/staff',
+      icon: UserCog,
+      ability: 'staff.manage',
+    },
+    {
       title: t('admin.nav.log'),
       url: '/admin/log',
       icon: ScrollText,

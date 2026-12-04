@@ -7,6 +7,7 @@ import {
   removeStored,
   writeStored,
 } from './offline-store'
+import { reloadTo } from './reload-to'
 import type { Me, SchoolFormat } from './types'
 
 const STORED_ME = 'session.me'
@@ -104,10 +105,15 @@ export function useSessionActions() {
     signOut: async () => {
       // Send what waits on this device first; it is removed below.
       await runSyncs(client)
-      await post('/auth/logout')
+      const result = await post<{ view_as_ended?: boolean }>('/auth/logout')
       // Nothing of this person stays on the device (offline lists, waiting saves).
       await clearStored().catch(() => undefined)
       client.clear()
+      // Signing out while viewing as someone only ends the view (D162).
+      if (result.view_as_ended) {
+        reloadTo('/admin')
+        return
+      }
       setMe(null)
     },
   }

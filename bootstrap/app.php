@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureSchoolActive;
 use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
 use App\Http\Middleware\ThrottlePerRoute;
+use App\Http\Middleware\ViewAs;
 use App\Tenancy\MissingSchoolContext;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->api(append: [ViewAs::class]);
         // There is no server "login" page (the app shows /sign-in). The API answers a
         // signed-out call with 401; other pages send the person to the sign-in screen.
         $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') || $request->expectsJson() ? null : '/sign-in');
@@ -49,6 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareErrorsFromSession::class,
+            // "Log in as" (D162) swaps the user before anyone reads it.
+            ViewAs::class,
             AuthenticatesRequests::class,
             ThrottleRequests::class,
             ThrottleRequestsWithRedis::class,

@@ -10,6 +10,7 @@ import i18n from '@/i18n'
 import { toast } from 'sonner'
 import { ApiError, onApiError } from '@/lib/api'
 import { sessionQuery } from '@/lib/session'
+import { leaveIfViewEnded } from '@/lib/view-as-ended'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
@@ -62,6 +63,7 @@ onApiError((error) => {
       search: { redirect: router.history.location.href },
     })
   }
+  if (leaveIfViewEnded(error)) return
   if (error.code === 'two_factor_setup_required') {
     toast.info(error.message)
     const inAdmin = router.state.location.pathname.startsWith('/admin')

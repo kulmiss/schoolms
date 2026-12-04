@@ -547,7 +547,8 @@
       "log": "Private log",
       "schoolArea": "My school",
       "backToSchool": "Back to my school",
-      "billing": "Billing"
+      "billing": "Billing",
+      "staff": "Helpers"
     },
     "status": {
       "active": "Active",
@@ -721,6 +722,34 @@
       "tax": "{{name}} {{amount}}",
       "made": "Invoice {{number}} made.",
       "pdf": "PDF"
+    },
+    "staff": {
+      "title": "Helpers",
+      "description": "People who help you run SchoolMS. Each one only does their own job.",
+      "list": "SchoolMS staff",
+      "no2fa": "2-step sign-in not on yet",
+      "roles": {
+        "owner": "Owner",
+        "support": "Support",
+        "billing": "Billing"
+      },
+      "roleOf": "Role of {{name}}",
+      "remove": "Remove",
+      "removeName": "Remove {{name}}",
+      "confirmRemove": "{{name}} will lose Super Admin at once. Their account stays.",
+      "add": "Add a helper",
+      "addDesc": "A new person gets an email to set a password. Super Admin opens for them after they turn on 2-step sign-in.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "invited": "Helper added. We emailed a link to set a password.",
+      "added": "Helper added.",
+      "rolesTitle": "What helpers can do",
+      "rolesHelp": {
+        "support": "Support: sees schools and their details. Cannot change plans, money or settings.",
+        "billing": "Billing: sees schools, invoices and requests; activates plans, marks invoices paid, adds SMS credits.",
+        "log": "Everything a helper does goes in your private log."
+      }
     }
   },
   "ethiopian": {
@@ -1376,5 +1405,19 @@
       "action": "Renew"
     },
     "demo": "This is a demo school. It is never billed."
+  },
+  "viewAs": {
+    "button": "Log in as…",
+    "title": "Log in as a person of this school",
+    "desc": "You will see the app exactly as this person, for at most 60 minutes. Every change goes in your private log. The school is not told.",
+    "search": "Search name or email…",
+    "people": "People",
+    "owner": "School owner",
+    "nobody": "Nobody found.",
+    "reasonHint": "Why? For example: ticket 42, cannot see the timetable",
+    "pick": "Choose a person",
+    "start": "Log in as {{name}}",
+    "banner": "You are viewing as {{name}} ({{school}}) until {{time}}.",
+    "end": "End"
   }
 }

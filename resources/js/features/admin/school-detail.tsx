@@ -26,6 +26,7 @@ import { AdminSchoolBilling } from './school-billing'
 import { StatusBadge } from './status-badge'
 import { SwitchSelect } from './switch-select'
 import { type AdminSchool, type Overview, type Switch } from './types'
+import { ViewAsButton } from './view-as'
 
 interface Detail extends AdminSchool {
   people: number
@@ -112,11 +113,17 @@ export function AdminSchoolDetail() {
       title={data?.name ?? t('app.loading')}
       description={data ? `${data.code} · ${data.country ?? '—'}` : ''}
       actions={
-        <Button variant='outline' asChild>
-          <Link to='/admin/schools'>
-            <ArrowLeft /> {t('admin.schools.title')}
-          </Link>
-        </Button>
+        <div className='flex flex-wrap gap-2'>
+          {data &&
+            platformCan(me, 'view_as') &&
+            data.status !== 'suspended' &&
+            data.status !== 'closed' && <ViewAsButton school={id} />}
+          <Button variant='outline' asChild>
+            <Link to='/admin/schools'>
+              <ArrowLeft /> {t('admin.schools.title')}
+            </Link>
+          </Button>
+        </div>
       }
     >
       {data && (

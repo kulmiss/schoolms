@@ -10,6 +10,7 @@ use App\Features\Features;
 use App\Models\Membership;
 use App\Models\School;
 use App\Models\User;
+use App\Platform\Impersonation;
 use App\Reports\ReportCatalog;
 use App\Tenancy\CurrentSchool;
 use Carbon\CarbonImmutable;
@@ -142,6 +143,8 @@ final class MePayload
             ],
             'access' => $access,
             // Plan end for the owner's banner (brief: reminders, 7-day grace, read-only).
+            // "Viewing as" banner (D162): who, where, until when. Null when not viewing as someone.
+            'view_as' => request()->attributes->get(Impersonation::INFO_ATTRIBUTE),
             'billing' => $current !== null && $access !== null && $access['is_owner'] ? self::billing($current) : null,
             ...($current === null ? ['modules' => [], 'menu' => []] : app(CurrentSchool::class)->runAs($current, fn (): array => self::modules($user, $current))),
         ];

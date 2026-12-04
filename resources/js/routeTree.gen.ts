@@ -28,6 +28,7 @@ import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
 import { Route as AdminLogRouteImport } from './routes/admin/log'
 import { Route as AdminPlansRouteImport } from './routes/admin/plans'
 import { Route as AdminSecurityRouteImport } from './routes/admin/security'
+import { Route as AdminStaffRouteImport } from './routes/admin/staff'
 import { Route as authInviteIndexRouteImport } from './routes/(auth)/invite/index'
 import { Route as authInviteTokenRouteImport } from './routes/(auth)/invite/$token'
 import { Route as AuthenticatedAcademicIndexRouteImport } from './routes/_authenticated/academic/index'
@@ -187,6 +188,11 @@ const AdminPlansRoute = AdminPlansRouteImport.update({
 const AdminSecurityRoute = AdminSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminStaffRoute = AdminStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const authInviteIndexRoute = authInviteIndexRouteImport.update({
@@ -580,6 +586,7 @@ export interface FileRoutesByFullPath {
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/admin/staff': typeof AdminStaffRoute
   '/admin/': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
@@ -662,6 +669,7 @@ export interface FileRoutesByTo {
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/admin/staff': typeof AdminStaffRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
   '/invite/$token': typeof authInviteTokenRoute
@@ -749,6 +757,7 @@ export interface FileRoutesById {
   '/admin/log': typeof AdminLogRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/admin/staff': typeof AdminStaffRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/(auth)/invite/$token': typeof authInviteTokenRoute
@@ -837,6 +846,7 @@ export interface FileRouteTypes {
     | '/admin/log'
     | '/admin/plans'
     | '/admin/security'
+    | '/admin/staff'
     | '/admin/'
     | '/invite/$token'
     | '/messages/$id'
@@ -919,6 +929,7 @@ export interface FileRouteTypes {
     | '/admin/log'
     | '/admin/plans'
     | '/admin/security'
+    | '/admin/staff'
     | '/'
     | '/admin'
     | '/invite/$token'
@@ -1005,6 +1016,7 @@ export interface FileRouteTypes {
     | '/admin/log'
     | '/admin/plans'
     | '/admin/security'
+    | '/admin/staff'
     | '/_authenticated/'
     | '/admin/'
     | '/(auth)/invite/$token'
@@ -1221,6 +1233,13 @@ declare module '@tanstack/react-router' {
       path: '/security'
       fullPath: '/admin/security'
       preLoaderRoute: typeof AdminSecurityRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/staff': {
+      id: '/admin/staff'
+      path: '/staff'
+      fullPath: '/admin/staff'
+      preLoaderRoute: typeof AdminStaffRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/(auth)/invite/': {
@@ -1840,6 +1859,7 @@ interface AdminRouteRouteChildren {
   AdminLogRoute: typeof AdminLogRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminSecurityRoute: typeof AdminSecurityRoute
+  AdminStaffRoute: typeof AdminStaffRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminSchoolsIdRoute: typeof AdminSchoolsIdRoute
   AdminSchoolsIndexRoute: typeof AdminSchoolsIndexRoute
@@ -1853,6 +1873,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminLogRoute: AdminLogRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminSecurityRoute: AdminSecurityRoute,
+  AdminStaffRoute: AdminStaffRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminSchoolsIdRoute: AdminSchoolsIdRoute,
   AdminSchoolsIndexRoute: AdminSchoolsIndexRoute,

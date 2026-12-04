@@ -12,6 +12,8 @@ const ABILITIES: Record<PlatformRole, string[]> = {
     'plans.manage',
     'features.manage',
     'audit.view',
+    'staff.manage',
+    'view_as',
   ],
   support: ['overview', 'schools.view'],
   billing: [

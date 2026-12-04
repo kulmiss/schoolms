@@ -8,12 +8,15 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\SignupController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\Auth\ViewAsEndController;
 use App\Http\Controllers\Api\V1\Platform\AuditController;
 use App\Http\Controllers\Api\V1\Platform\BillingController as PlatformBillingController;
 use App\Http\Controllers\Api\V1\Platform\FeatureController;
 use App\Http\Controllers\Api\V1\Platform\OverviewController;
 use App\Http\Controllers\Api\V1\Platform\PlanController;
 use App\Http\Controllers\Api\V1\Platform\SchoolController as PlatformSchoolController;
+use App\Http\Controllers\Api\V1\Platform\StaffController;
+use App\Http\Controllers\Api\V1\Platform\ViewAsController;
 use App\Http\Controllers\Api\V1\School\ActivityController;
 use App\Http\Controllers\Api\V1\School\BillingController;
 use App\Http\Controllers\Api\V1\School\BranchController;
@@ -58,6 +61,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/auth/me', [SessionController::class, 'me'])->name('auth.me');
         Route::post('/auth/school', [SessionController::class, 'selectSchool'])->name('auth.school');
         Route::post('/auth/logout', [SessionController::class, 'logout'])->name('auth.logout');
+        Route::post('/auth/view-as/end', ViewAsEndController::class)->name('auth.view-as.end');
         Route::post('/auth/logout-everywhere', [SessionController::class, 'logoutEverywhere'])->name('auth.logout-everywhere');
         Route::get('/auth/login-history', [AccountController::class, 'loginHistory'])->name('auth.history');
         Route::post('/auth/password', [PasswordController::class, 'change'])->name('auth.password');
@@ -146,6 +150,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/schools/{school}/billing', [PlatformBillingController::class, 'school'])->middleware('platform:billing.manage')->name('schools.billing');
         Route::post('/schools/{school}/billing/quote', [PlatformBillingController::class, 'quote'])->middleware('platform:billing.manage')->name('schools.billing.quote');
         Route::post('/schools/{school}/billing/activate', [PlatformBillingController::class, 'activate'])->middleware('platform:billing.manage')->name('schools.billing.activate');
+
+        // Helpers and "log in as" (owner only, D162).
+        Route::get('/staff', [StaffController::class, 'index'])->middleware('platform:staff.manage')->name('staff.index');
+        Route::post('/staff', [StaffController::class, 'store'])->middleware(['platform:staff.manage', 'throttle:20,60'])->name('staff.store');
+        Route::patch('/staff/{user}', [StaffController::class, 'update'])->middleware('platform:staff.manage')->name('staff.update');
+        Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->middleware('platform:staff.manage')->name('staff.destroy');
+        Route::get('/schools/{school}/members', [ViewAsController::class, 'members'])->middleware('platform:view_as')->name('schools.members');
+        Route::post('/schools/{school}/view-as', [ViewAsController::class, 'start'])->middleware(['platform:view_as', 'throttle:20,60'])->name('schools.view-as');
 
         Route::get('/audit', [AuditController::class, 'index'])->middleware('platform:audit.view')->name('audit.index');
         Route::post('/audit/verify', [AuditController::class, 'verify'])->middleware(['platform:audit.view', 'throttle:6,1,audit-verify'])->name('audit.verify');

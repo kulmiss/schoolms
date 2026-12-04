@@ -43,6 +43,8 @@ export interface Me {
   modules: string[]
   /** Menu items of ON modules that this person may open. */
   menu: ModuleMenuItem[]
+  /** Set while the platform owner views the app as this person (D162). */
+  view_as?: { name: string; school: string; ends_at: string } | null
   /** Plan end, for the school owner only (null for others, or no end date). */
   billing?: {
     ends_on: string | null
