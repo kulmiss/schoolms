@@ -197,6 +197,9 @@ test('the gate kiosk marks a student present from a card code', async ({
   const result = page.getByRole('status').filter({ hasText: /\S/ }).first()
   if (today.closed !== null) {
     await expect(result).toContainText('The school is closed today.')
+    // On a closed day the server answers 422 on purpose; the browser logs that answer.
+    expect(consoleErrors.filter((e) => !/status of 422/.test(e))).toEqual([])
+    consoleErrors.splice(0)
   } else {
     await expect(result).toContainText(card.name)
     await expect(result).toContainText(/Present|Late|Already here today/)
