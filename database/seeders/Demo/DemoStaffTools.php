@@ -76,7 +76,8 @@ final class DemoStaffTools
             $leave++;
         }
 
-        $soon = $this->calendar->openDaysBetween($today->addDays(7)->toDateString(), $today->addDays(21)->toDateString());
+        // Up to two months ahead: a long holiday (e.g. the Christmas break) never leaves it empty.
+        $soon = $this->calendar->openDaysBetween($today->addDays(7)->toDateString(), $today->addDays(60)->toDateString());
 
         if ($soon !== []) {
             $this->leave->request($teacher, ['type' => $type('Sick leave'), 'starts_on' => $soon[0], 'ends_on' => $soon[0], 'reason' => 'Doctor visit']);
