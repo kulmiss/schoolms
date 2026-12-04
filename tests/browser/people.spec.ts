@@ -154,8 +154,14 @@ test('a centre that opens on Saturday shows Saturday lessons', async ({
     await expect(page.getByRole('option', { name: 'Friday' })).toHaveCount(0)
     await page.keyboard.press('Escape')
   } else {
-    await expect(page.getByText('Saturday', { exact: true })).toBeVisible()
-    await expect(page.getByText('Friday', { exact: true })).toHaveCount(0)
+    // The phone day picker is hidden here but still in the page, so look at
+    // the day headings only.
+    await expect(
+      page.getByRole('heading', { name: 'Saturday', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Friday', exact: true })
+    ).toHaveCount(0)
   }
   await fitsScreen(page)
   expect(consoleErrors).toEqual([])
