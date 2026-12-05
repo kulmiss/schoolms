@@ -1,0 +1,14 @@
+{
+    "permissions.attendance_take": "Take attendance for own classes and lessons",
+    "permissions.attendance_view": "See attendance",
+    "permissions.attendance_manage": "Change any attendance, statuses and settings",
+    "Present": "Present",
+    "Absent": "Absent",
+    "Late": "Late",
+    "Excused": "Excused",
+    "permissions.attendance_checkin": "Check in and out (staff attendance)",
+    "attendance.notify.absent_title": ":name was absent",
+    "attendance.notify.absent_body": ":name was marked absent on :date.",
+    "attendance.notify.late_title": ":name came late",
+    "attendance.notify.late_body": ":name was marked late on :date."
+}

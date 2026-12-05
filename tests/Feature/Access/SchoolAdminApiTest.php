@@ -49,7 +49,17 @@ final class SchoolAdminApiTest extends TestCase
             ->assertJsonPath('access.is_owner', false)
             ->assertJsonPath('access.roles', ['principal'])
             ->json('access.fields');
-        $this->assertSame(['member.contact' => 'view'], $fields);
+        // Core field rights plus what the Students and Staff modules give principals (bank details stay hidden).
+        $this->assertSame([
+            'member.contact' => 'view',
+            'staff.bank' => 'hidden',
+            'staff.documents' => 'view',
+            'staff.personal' => 'view',
+            'students.contact' => 'view',
+            'students.documents' => 'edit',
+            'students.identity' => 'view',
+            'students.medical' => 'edit',
+        ], $fields);
 
         $this->switchTo($this->owner)->fromApp()->getJson('/api/v1/auth/me')->assertJsonPath('access.is_owner', true);
     }
@@ -236,5 +246,21 @@ final class SchoolAdminApiTest extends TestCase
 
         $this->actingAs($this->owner)->fromApp()->getJson('/api/v1/roles')
             ->assertForbidden();
+    }
+
+    public function test_the_staff_filter_lists_only_active_staff(): void
+    {
+        $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
+        $parent = $this->withRole($this->school, DefaultRoles::PARENT);
+        $suspended = $this->withRole($this->school, DefaultRoles::TEACHER);
+        $this->inSchool($this->school, fn () => Membership::query()->where('user_id', $suspended->id)->update(['status' => Membership::STATUS_SUSPENDED]));
+
+        $names = array_column($this->actingAs($this->owner)->fromApp()->getJson('/api/v1/members?staff=1&per_page=200')->assertOk()->json('data'), 'name');
+
+        $this->assertContains($teacher->name, $names);
+        $this->assertContains($this->owner->name, $names);
+        $this->assertNotContains($parent->name, $names);
+        $this->assertNotContains($suspended->name, $names);
+        $this->getJson('/api/v1/members?per_page=5000')->assertOk()->assertJsonCount(4, 'data');
     }
 }

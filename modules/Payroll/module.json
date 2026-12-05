@@ -1,0 +1,25 @@
+{
+    "key": "payroll",
+    "name": "Payroll",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Payroll\\Providers\\PayrollServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "payroll.manage", "label": "permissions.payroll_manage" },
+        { "key": "payroll.own", "label": "permissions.payroll_own" }
+    ],
+    "role_defaults": {
+        "principal": ["payroll.own"],
+        "vice_principal": ["payroll.own"],
+        "registrar": ["payroll.own"],
+        "accountant": ["payroll.own"],
+        "teacher": ["payroll.own"]
+    },
+    "settings": {},
+    "menu": [
+        { "key": "payroll", "label": "payroll.menu", "path": "/payroll", "icon": "wallet", "permission": "payroll.manage", "group": "money" },
+        { "key": "payslips", "label": "payroll.mineMenu", "path": "/payslips", "icon": "receipt", "permission": "payroll.own", "group": "people" }
+    ]
+}

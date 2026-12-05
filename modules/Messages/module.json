@@ -1,0 +1,30 @@
+{
+    "key": "messages",
+    "name": "Messages",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Messages\\Providers\\MessagesServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "messages.office", "label": "permissions.messages_office" },
+        { "key": "messages.teacher", "label": "permissions.messages_teacher" },
+        { "key": "messages.view_all", "label": "permissions.messages_view_all" },
+        { "key": "messages.manage", "label": "permissions.messages_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["messages.office", "messages.teacher", "messages.view_all", "messages.manage"],
+        "vice_principal": ["messages.office", "messages.teacher", "messages.view_all"],
+        "registrar": ["messages.office", "messages.teacher"],
+        "teacher": ["messages.teacher"]
+    },
+    "settings": {
+        "messages.parent_teacher": { "default": false, "rules": ["boolean"] },
+        "messages.hours_days": { "default": [1, 2, 3, 4, 5], "rules": ["array", "max:7"] },
+        "messages.hours_from": { "default": "08:00", "rules": ["string", "date_format:H:i"] },
+        "messages.hours_to": { "default": "16:00", "rules": ["string", "date_format:H:i"] }
+    },
+    "menu": [
+        { "key": "messages", "label": "messages.menu", "path": "/messages", "icon": "message", "permission": null, "group": "general" }
+    ]
+}

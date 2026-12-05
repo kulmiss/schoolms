@@ -11,9 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
+import { WidgetCard, type Widget } from './widgets'
 
 export function Dashboard() {
   const { t } = useTranslation()
@@ -25,6 +27,18 @@ export function Dashboard() {
     queryFn: () => get<{ setup_completed: boolean }>('/school'),
     enabled: canSettings,
   })
+  const board = useQuery({
+    queryKey: ['dashboard'],
+    queryFn: () => get<{ currency: string; widgets: Widget[] }>('/dashboard'),
+    // Fresh enough for a home page; today's numbers come back every 5 minutes while it is open.
+    staleTime: 60_000,
+    refetchInterval: 300_000,
+    enabled: me?.school !== undefined && me?.school !== null,
+  })
+  const widgets = board.data?.widgets ?? []
+  // Insights and number boxes across the page; charts two by two on wide screens.
+  const stats = widgets.filter((w) => w.kind === 'stats' || w.kind === 'list')
+  const charts = widgets.filter((w) => w.kind !== 'stats' && w.kind !== 'list')
 
   return (
     <>
@@ -42,12 +56,50 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               <Button asChild>
-                <Link to='/settings'>{t('home.setupCta')}</Link>
+                <Link to='/setup'>{t('home.setupCta')}</Link>
               </Button>
             </CardContent>
           </Card>
         )}
-        <p className='text-muted-foreground'>{t('home.statsSoon')}</p>
+        {board.isPending && board.fetchStatus !== 'idle' ? (
+          <div
+            className='grid grid-cols-1 gap-4'
+            aria-busy='true'
+            aria-label={t('dashboard.loading')}
+          >
+            <Skeleton className='h-28 w-full' />
+            <Skeleton className='h-64 w-full' />
+          </div>
+        ) : board.isError ? (
+          <p role='alert' className='text-sm text-destructive'>
+            {t('dashboard.failed')}
+          </p>
+        ) : widgets.length === 0 ? (
+          <p className='text-muted-foreground'>{t('home.statsSoon')}</p>
+        ) : (
+          <>
+            <div className='grid grid-cols-1 gap-4'>
+              {stats.map((w) => (
+                <WidgetCard
+                  key={w.key}
+                  widget={w}
+                  currency={board.data!.currency}
+                />
+              ))}
+            </div>
+            {charts.length > 0 && (
+              <div className='grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
+                {charts.map((w) => (
+                  <WidgetCard
+                    key={w.key}
+                    widget={w}
+                    currency={board.data!.currency}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </Main>
     </>
   )

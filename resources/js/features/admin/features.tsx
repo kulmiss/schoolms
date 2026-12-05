@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError, get, put } from '@/lib/api'
+import { Badge } from '@/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -18,6 +19,7 @@ interface Item {
   key: string
   module: string
   is_feature: boolean
+  core: boolean
   default_plans: string[]
   global: Switch
   plans: Record<string, Switch>
@@ -78,33 +80,47 @@ export function AdminFeatures() {
                       {item.is_feature ? item.key : item.module}
                     </p>
                   </TableCell>
-                  <TableCell>
-                    <SwitchSelect
-                      value={item.global}
-                      defaultOn
-                      label={`${item.key} · ${t('admin.features.all')}`}
-                      onChange={(enabled) =>
-                        void change({ scope: 'global', key: item.key, enabled })
-                      }
-                    />
-                  </TableCell>
-                  {data.plans.map((p) => (
-                    <TableCell key={p.key}>
-                      <SwitchSelect
-                        value={item.plans[p.key] ?? null}
-                        defaultOn={item.default_plans.includes(p.key)}
-                        label={`${item.key} · ${p.name}`}
-                        onChange={(enabled) =>
-                          void change({
-                            scope: 'plan',
-                            plan: p.key,
-                            key: item.key,
-                            enabled,
-                          })
-                        }
-                      />
+                  {item.core ? (
+                    <TableCell colSpan={data.plans.length + 1}>
+                      <Badge variant='secondary'>
+                        {t('admin.features.alwaysOn')}
+                      </Badge>
                     </TableCell>
-                  ))}
+                  ) : (
+                    <>
+                      <TableCell>
+                        <SwitchSelect
+                          value={item.global}
+                          defaultOn
+                          label={`${item.key} · ${t('admin.features.all')}`}
+                          onChange={(enabled) =>
+                            void change({
+                              scope: 'global',
+                              key: item.key,
+                              enabled,
+                            })
+                          }
+                        />
+                      </TableCell>
+                      {data.plans.map((p) => (
+                        <TableCell key={p.key}>
+                          <SwitchSelect
+                            value={item.plans[p.key] ?? null}
+                            defaultOn={item.default_plans.includes(p.key)}
+                            label={`${item.key} · ${p.name}`}
+                            onChange={(enabled) =>
+                              void change({
+                                scope: 'plan',
+                                plan: p.key,
+                                key: item.key,
+                                enabled,
+                              })
+                            }
+                          />
+                        </TableCell>
+                      ))}
+                    </>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

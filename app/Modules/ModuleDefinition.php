@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules;
 
+use App\Access\DefaultRoles;
 use InvalidArgumentException;
 
 /**
@@ -17,9 +18,13 @@ final readonly class ModuleDefinition
      * @param  list<string>  $dependsOn
      * @param  list<string>  $defaultPlans
      * @param  array<string, list<string>>  $features  feature key => default plans
-     * @param  list<array{key: string, label: string, path: string, icon: string, permission: string|null}>  $menu
+     * @param  list<array{key: string, label: string, path: string, icon: string, permission: string|null, group: string, feature: string|null}>  $menu  feature: shown only while that feature of the module is ON
      * @param  array<string, string>  $permissions  permission key => label
      * @param  array<string, string>  $fields  protected field key => label
+     * @param  bool  $core  core modules are always on (their features can still be switched)
+     * @param  array<string, list<string>>  $roleDefaults  prebuilt role key => this module's permissions it gets
+     * @param  array<string, array<string, string>>  $fieldDefaults  prebuilt role key => field => hidden|view|edit
+     * @param  array<string, array{default: mixed, rules: list<string>}>  $settings  school setting key => default + validation rules
      */
     public function __construct(
         public string $key,
@@ -33,6 +38,10 @@ final readonly class ModuleDefinition
         public array $menu,
         public array $permissions = [],
         public array $fields = [],
+        public bool $core = false,
+        public array $roleDefaults = [],
+        public array $fieldDefaults = [],
+        public array $settings = [],
     ) {}
 
     public static function fromFile(string $file): self
@@ -77,11 +86,74 @@ final readonly class ModuleDefinition
                 'path' => self::string($item, 'path', $file),
                 'icon' => self::string($item, 'icon', $file),
                 'permission' => isset($item['permission']) ? self::string($item, 'permission', $file) : null,
+                'group' => isset($item['group']) ? self::string($item, 'group', $file) : 'school',
+                'feature' => isset($item['feature']) ? self::string($item, 'feature', $file) : null,
             ];
+
+            $feature = $menu[array_key_last($menu)]['feature'];
+
+            if ($feature !== null && ! isset($features[$feature])) {
+                throw new InvalidArgumentException("Menu item [{$item['key']}] in [$file] needs feature [$feature], which this module does not have.");
+            }
         }
 
         $permissions = self::labelled($data, 'permissions', $key, $file);
         $fields = self::labelled($data, 'fields', $key, $file);
+
+        $roleDefaults = [];
+
+        foreach (self::map($data, 'role_defaults', $file) as $role => $granted) {
+            self::assertPrebuiltRole($role, $file);
+            $list = self::strings($granted, $file);
+
+            foreach ($list as $permission) {
+                if (! isset($permissions[$permission])) {
+                    throw new InvalidArgumentException("[$permission] in role_defaults of [$file] is not a permission of this module.");
+                }
+            }
+
+            $roleDefaults[$role] = $list;
+        }
+
+        $fieldDefaults = [];
+
+        foreach (self::map($data, 'field_defaults', $file) as $role => $levels) {
+            self::assertPrebuiltRole($role, $file);
+
+            if (! is_array($levels)) {
+                throw new InvalidArgumentException("field_defaults.$role in [$file] must be an object.");
+            }
+
+            foreach ($levels as $field => $level) {
+                if (! isset($fields[$field]) || ! in_array($level, ['hidden', 'view', 'edit'], true)) {
+                    throw new InvalidArgumentException("field_defaults.$role.$field in [$file] is not a field of this module with hidden|view|edit.");
+                }
+
+                $fieldDefaults[$role][(string) $field] = $level;
+            }
+        }
+
+        $settings = [];
+
+        foreach (self::map($data, 'settings', $file) as $settingKey => $setting) {
+            $settingKey = (string) $settingKey;
+
+            if (preg_match('/^'.preg_quote($key, '/').'\.[a-z0-9_.]{2,60}$/', $settingKey) !== 1 || str_ends_with($settingKey, '.')) {
+                throw new InvalidArgumentException("Setting [$settingKey] in [$file] must start with \"$key.\".");
+            }
+
+            if (! is_array($setting) || ! array_key_exists('default', $setting) || ! is_array($setting['rules'] ?? null) || $setting['rules'] === []) {
+                throw new InvalidArgumentException("Setting [$settingKey] in [$file] needs a default and a list of rules.");
+            }
+
+            $settings[$settingKey] = ['default' => $setting['default'], 'rules' => self::strings($setting['rules'], $file)];
+        }
+
+        $core = $data['core'] ?? false;
+
+        if (! is_bool($core)) {
+            throw new InvalidArgumentException("[core] in [$file] must be true or false.");
+        }
 
         $provider = $data['provider'] ?? null;
 
@@ -101,6 +173,10 @@ final readonly class ModuleDefinition
             menu: $menu,
             permissions: $permissions,
             fields: $fields,
+            core: $core,
+            roleDefaults: $roleDefaults,
+            fieldDefaults: $fieldDefaults,
+            settings: $settings,
         );
     }
 
@@ -138,6 +214,37 @@ final readonly class ModuleDefinition
         }
 
         return $items;
+    }
+
+    /**
+     * Reads an object field ({"key": value}); missing = empty.
+     *
+     * @param  array<mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function map(array $data, string $field, string $file): array
+    {
+        $value = $data[$field] ?? [];
+
+        if (! is_array($value) || ($value !== [] && array_is_list($value))) {
+            throw new InvalidArgumentException("[$field] in [$file] must be an object.");
+        }
+
+        $out = [];
+
+        foreach ($value as $k => $v) {
+            $out[(string) $k] = $v;
+        }
+
+        return $out;
+    }
+
+    /** The owner already has everything; module defaults are for the other prebuilt roles. */
+    private static function assertPrebuiltRole(string $role, string $file): void
+    {
+        if ($role === DefaultRoles::OWNER || ! array_key_exists($role, DefaultRoles::definitions())) {
+            throw new InvalidArgumentException("[$role] in [$file] is not a prebuilt role (owner is not allowed: it has everything).");
+        }
     }
 
     /**

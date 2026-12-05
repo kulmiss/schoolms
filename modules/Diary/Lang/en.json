@@ -1,0 +1,13 @@
+{
+    "permissions.diary_write": "Write the class diary for own lessons",
+    "permissions.diary_manage": "See every class diary and choose which classes families see",
+    "recycle.types.diary": "Class diary lines",
+    "This lesson cannot be found.": "This lesson cannot be found.",
+    "This class cannot be found.": "This class cannot be found.",
+    "This subject cannot be found.": "This subject cannot be found.",
+    "You may only write the diary of what you teach.": "You may only write the diary of what you teach.",
+    "This class does not have this subject.": "This class does not have this subject.",
+    "One of the classes cannot be found.": "One of the classes cannot be found.",
+    "The day must be from :days days ago to today.": "The day must be from :days days ago to today.",
+    "Write what was taught.": "Write what was taught."
+}

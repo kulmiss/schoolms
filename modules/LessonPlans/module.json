@@ -1,0 +1,25 @@
+{
+    "key": "lessonplans",
+    "name": "Lesson plans",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\LessonPlans\\Providers\\LessonPlansServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "lessonplans.write", "label": "permissions.lessonplans_write" },
+        { "key": "lessonplans.review", "label": "permissions.lessonplans_review" }
+    ],
+    "role_defaults": {
+        "principal": ["lessonplans.write", "lessonplans.review"],
+        "vice_principal": ["lessonplans.write", "lessonplans.review"],
+        "registrar": ["lessonplans.write"],
+        "teacher": ["lessonplans.write"]
+    },
+    "settings": {
+        "lessonplans.approval": { "default": false, "rules": ["boolean"] }
+    },
+    "menu": [
+        { "key": "lessonplans", "label": "lessonplans.menu", "path": "/lesson-plans", "icon": "book", "permission": "lessonplans.write", "group": "teaching" }
+    ]
+}

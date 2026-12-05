@@ -8,6 +8,8 @@ use App\Http\Middleware\EnsurePlatformStaff;
 use App\Http\Middleware\EnsureSchoolActive;
 use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
+use App\Http\Middleware\ThrottlePerRoute;
+use App\Http\Middleware\ViewAs;
 use App\Tenancy\MissingSchoolContext;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -35,6 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->api(append: [ViewAs::class]);
+        // There is no server "login" page (the app shows /sign-in). The API answers a
+        // signed-out call with 401; other pages send the person to the sign-in screen.
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') || $request->expectsJson() ? null : '/sign-in');
         // Permission checks run BEFORE loading records from the URL, so a person without
         // the right gets 403 and never learns whether a record exists.
         // Order: session -> sign-in -> school -> module ON/OFF -> permission -> load records from the URL.
@@ -45,6 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareErrorsFromSession::class,
+            // "Log in as" (D162) swaps the user before anyone reads it.
+            ViewAs::class,
             AuthenticatesRequests::class,
             ThrottleRequests::class,
             ThrottleRequestsWithRedis::class,
@@ -58,6 +66,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
         $middleware->alias([
+            // Each limited route keeps its own count (Laravel's unnamed limits share one).
+            'throttle' => ThrottlePerRoute::class,
             'school' => SetSchoolContext::class,
             'feature' => EnsureFeatureEnabled::class,
             'staff.security' => EnforceStaffSecurity::class,

@@ -1,0 +1,19 @@
+{
+    "key": "imports",
+    "name": "Import from Excel/CSV",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Imports\\Providers\\ImportsServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "imports.use", "label": "permissions.imports_use" }
+    ],
+    "role_defaults": {
+        "principal": ["imports.use"],
+        "registrar": ["imports.use"]
+    },
+    "menu": [
+        { "key": "imports", "label": "nav.imports", "path": "/import", "icon": "import", "permission": "imports.use", "group": "school" }
+    ]
+}

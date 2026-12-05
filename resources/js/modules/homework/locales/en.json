@@ -1,0 +1,55 @@
+{
+  "homework": {
+    "menu": "Homework",
+    "title": "Homework",
+    "description": "Post homework for your classes. Students and parents are told.",
+    "new": "Post homework",
+    "none": "No homework yet.",
+    "due": "Due {{date}}",
+    "setOn": "Set {{date}}",
+    "by": "By {{name}}",
+    "noSubject": "No subject",
+    "file": "Open the file",
+    "more": "Show more",
+    "remove": "Delete",
+    "removeTitle": "Delete this homework?",
+    "removeDesc": "It goes to the recycle bin. Students and parents will no longer see it.",
+    "removed": "Homework deleted.",
+    "posted_one": "Homework posted to {{count}} class.",
+    "posted_other": "Homework posted to {{count}} classes.",
+    "form": {
+      "classes": "Classes",
+      "noClasses": "You do not teach a class yet, so you cannot post homework.",
+      "subject": "Subject",
+      "title": "Title",
+      "details": "What to do (optional)",
+      "dueOn": "Due on",
+      "file": "File (optional, PDF or photo, up to 5 MB)",
+      "post": "Post",
+      "cancel": "Cancel",
+      "needClass": "Choose at least one class.",
+      "needTitle": "Write a title.",
+      "needDate": "Choose the due day.",
+      "noCommonSubject": "These classes have no subject in common. Choose “No subject” or fewer classes.",
+      "fileTooBig": "The file is too big (more than 5 MB)."
+    },
+    "settings": {
+      "title": "Reminder",
+      "hour": "Remind students and parents the day before, at",
+      "help": "School time. Each homework is reminded once.",
+      "saved": "Saved."
+    },
+    "notify": {
+      "postedKind": "New homework",
+      "dueKind": "Homework due tomorrow"
+    },
+    "portal": {
+      "title": "Homework",
+      "due": "Due",
+      "none": "Nothing due this week",
+      "page": "Homework",
+      "empty": "No homework right now.",
+      "overdue": "Past due"
+    }
+  }
+}

@@ -80,6 +80,10 @@ final class Features
         $this->assertKnown($key);
         $this->assertScopeId($scope, $scopeId);
 
+        if (! str_contains($key, '.') && $this->registry->get($key)->core) {
+            throw new InvalidArgumentException("[$key] is a core module: it is always on.");
+        }
+
         FeatureSwitch::query()->updateOrCreate(
             ['scope' => $scope, 'scope_id' => $scopeId, 'key' => $key],
             ['enabled' => $enabled],
@@ -114,6 +118,11 @@ final class Features
      */
     private function moduleEnabled(ModuleDefinition $module, School $school, array $trail = []): bool
     {
+        // Core modules (students, classes, ...) cannot be switched off: the app needs them.
+        if ($module->core) {
+            return true;
+        }
+
         foreach ($module->dependsOn as $dependency) {
             if (in_array($dependency, $trail, true)) {
                 return false;

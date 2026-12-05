@@ -34,7 +34,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_sqlite, intl, bcmath, gd
+          extensions: pdo_sqlite, intl, bcmath, gd, zip, xmlreader
           coverage: none
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
@@ -74,7 +74,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_mysql, intl, bcmath, gd
+          extensions: pdo_mysql, intl, bcmath, gd, zip, xmlreader
           coverage: none
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
@@ -105,7 +105,7 @@ jobs:
       - run: npx vite build
 
   browser:
-    name: Browser tests (Playwright, phone + desktop)
+    name: Browser tests (Chrome, Firefox, WebKit; phone, tablet, desktop; light + dark)
     runs-on: ubuntu-latest
     env:
       # Sign-in cookies are tied to this address (see playwright.config.ts).
@@ -115,7 +115,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_sqlite, intl, bcmath, gd
+          extensions: pdo_sqlite, intl, bcmath, gd, zip, xmlreader
           coverage: none
       - run: composer install --no-interaction --no-progress --prefer-dist
       - uses: actions/setup-node@v5
@@ -123,7 +123,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: cp .env.example .env && php artisan key:generate
       - name: Demo database
         run: touch database/database.sqlite && php artisan migrate --seed --force

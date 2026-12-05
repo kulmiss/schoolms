@@ -13,3 +13,8 @@ Artisan::command('inspire', function () {
 // Nightly jobs (the host runs "php artisan schedule:run" every minute).
 Schedule::command('recycle-bin:purge')->dailyAt('02:15')->withoutOverlapping()->onOneServer();
 Schedule::command('activity:verify')->dailyAt('03:15')->withoutOverlapping()->onOneServer();
+Schedule::command('stats:recount')->dailyAt('01:45')->withoutOverlapping()->onOneServer();
+// Every hour: each school has its own "today" (time zone), so reminders arrive soon after its midnight.
+Schedule::command('billing:check')->hourlyAt(5)->withoutOverlapping()->onOneServer();
+// Daily: closed schools' data warning (7 days before) and deletion on the chosen day (D170).
+Schedule::command('schools:retention')->dailyAt('02:20')->withoutOverlapping()->onOneServer();

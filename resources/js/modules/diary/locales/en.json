@@ -1,0 +1,38 @@
+{
+  "diary": {
+    "menu": "Class diary",
+    "title": "Class diary",
+    "description": "After each lesson, write what was taught.",
+    "write": "Write",
+    "fromLesson": "From today's lesson",
+    "class": "Class",
+    "subject": "Subject",
+    "noSubject": "No subject",
+    "day": "Day",
+    "taught": "What was taught",
+    "save": "Save",
+    "saved": "Saved.",
+    "none": "Nothing written yet.",
+    "remove": "Delete",
+    "removeTitle": "Delete this line?",
+    "removeDesc": "It goes to the recycle bin.",
+    "needAll": "Choose the class and write what was taught.",
+    "by": "By {{name}}",
+    "tabs": {
+      "write": "Diary",
+      "families": "What families see"
+    },
+    "families": {
+      "help": "Parents and students see the diary of the classes ticked here. Off at first.",
+      "saved": "Saved."
+    },
+    "portal": {
+      "title": "Class diary",
+      "latest": "Latest",
+      "none": "Nothing written yet",
+      "page": "Class diary",
+      "empty": "Nothing written in the last 30 days.",
+      "notShown": "This class does not share its diary."
+    }
+  }
+}

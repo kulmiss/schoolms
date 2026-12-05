@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Models\Concerns;
 
 use App\Activity\ActivityLog;
+use App\Casts\DateOnly;
 use App\Models\School;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -129,7 +131,7 @@ trait RecordsActivity
                 continue;
             }
 
-            $values[$key] = $this->activityMasks($key) ? ['masked' => true] : ['new' => $this->getAttribute($key)];
+            $values[$key] = $this->activityMasks($key) ? ['masked' => true] : ['new' => $this->activityValue($key, $this->getAttribute($key))];
         }
 
         return $values;
@@ -149,10 +151,20 @@ trait RecordsActivity
 
             $values[$key] = $this->activityMasks($key)
                 ? ['masked' => true]
-                : ['old' => $this->getOriginal($key), 'new' => $this->getAttribute($key)];
+                : ['old' => $this->activityValue($key, $this->getOriginal($key)), 'new' => $this->activityValue($key, $this->getAttribute($key))];
         }
 
         return $values;
+    }
+
+    /** Calendar days are logged as "YYYY-MM-DD", not as a moment in time. */
+    private function activityValue(string $key, mixed $value): mixed
+    {
+        if ($value instanceof DateTimeInterface && ($this->getCasts()[$key] ?? null) === DateOnly::class) {
+            return $value->format('Y-m-d');
+        }
+
+        return $value;
     }
 
     private function activitySkips(string $key): bool

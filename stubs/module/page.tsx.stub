@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { ApiError, del, get, post } from '@/lib/api'
+import { useCan } from '@/lib/session'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { AppHeader } from '@/components/layout/app-header'
+import { Main } from '@/components/layout/main'
+import { PageTitle } from '@/components/layout/page-title'
+
+interface Item {
+  id: string
+  name: string
+}
+
+/** Starter page of the {{title}} module: a list with add and delete. */
+export function {{Name}}Page() {
+  const { t } = useTranslation()
+  const can = useCan()
+  const client = useQueryClient()
+  const items = useQuery({
+    queryKey: ['{{key}}'],
+    queryFn: () => get<{ data: Item[] }>('/{{path}}'),
+  })
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function run(work: () => Promise<unknown>) {
+    setBusy(true)
+    try {
+      await work()
+      await client.invalidateQueries({ queryKey: ['{{key}}'] })
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : t('app.error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <AppHeader />
+      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        <PageTitle title={t('{{key}}.title')} />
+        {can('{{key}}.manage') && (
+          <form
+            className='flex max-w-md items-end gap-2'
+            onSubmit={(e) => {
+              e.preventDefault()
+              void run(() => post('/{{path}}', { name })).then(() => setName(''))
+            }}
+          >
+            <div className='grid flex-1 gap-1'>
+              <Label htmlFor='{{key}}-name'>{t('{{key}}.name')}</Label>
+              <Input
+                id='{{key}}-name'
+                value={name}
+                maxLength={80}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <Button type='submit' disabled={busy || name.trim() === ''}>
+              {t('{{key}}.add')}
+            </Button>
+          </form>
+        )}
+        {items.data && items.data.data.length === 0 && (
+          <p className='text-muted-foreground'>{t('{{key}}.empty')}</p>
+        )}
+        <ul className='grid gap-2'>
+          {items.data?.data.map((item) => (
+            <li
+              key={item.id}
+              className='flex items-center justify-between rounded-md border p-3'
+            >
+              <span>{item.name}</span>
+              {can('{{key}}.manage') && (
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  disabled={busy}
+                  aria-label={t('{{key}}.delete', { name: item.name })}
+                  onClick={() => void run(() => del(`/{{path}}/${item.id}`))}
+                >
+                  <Trash2 />
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Main>
+    </>
+  )
+}

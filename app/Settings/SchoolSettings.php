@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Models\Setting;
+use App\Modules\ModuleRegistry;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -31,6 +32,14 @@ final class SchoolSettings
      * @return array<string, array{default: mixed, rules: list<mixed>}>
      */
     public static function definitions(): array
+    {
+        return self::coreDefinitions() + app(ModuleRegistry::class)->settings();
+    }
+
+    /**
+     * @return array<string, array{default: mixed, rules: list<mixed>}>
+     */
+    private static function coreDefinitions(): array
     {
         return [
             'school.levels' => ['default' => [], 'rules' => ['array', 'max:7']],

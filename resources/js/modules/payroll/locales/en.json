@@ -1,0 +1,100 @@
+{
+  "payroll": {
+    "menu": "Payroll",
+    "mineMenu": "My payslips",
+    "title": "Payroll",
+    "description": "Pay staff each month. Only you (the owner) can do this.",
+    "tabs": {
+      "months": "Months",
+      "staff": "Staff pay",
+      "items": "Allowances and deductions"
+    },
+    "newMonth": "Make a month's payroll",
+    "none": "No payroll yet.",
+    "draft": "Draft",
+    "approved": "Approved",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "totals": "Gross {{gross}} · Deductions {{deductions}} · Net {{net}}",
+    "open": "Open",
+    "workingDays": "{{count}} working days",
+    "period": "{{from}} – {{to}}",
+    "refresh": "Work it out again",
+    "approve": "Approve and lock",
+    "approveTitle": "Approve this month?",
+    "approveDesc": "The month is locked and each person can see their payslip. This cannot be undone.",
+    "approvedNote": "Approved and locked.",
+    "remove": "Throw away this draft",
+    "removeTitle": "Throw away this draft?",
+    "removeDesc": "You can make the month again later.",
+    "payslip": "Payslip",
+    "back": "All months",
+    "nobody": "Nobody is on the payroll yet. Set staff pay first.",
+    "table": {
+      "name": "Name",
+      "basic": "Basic",
+      "unpaid": "Unpaid days",
+      "leave": "{{count}} from leave",
+      "extra": "Days you add for {{name}}",
+      "checkins": "{{count}} days without check-in",
+      "cut": "Cut",
+      "gross": "Gross",
+      "deductions": "Deductions",
+      "net": "Net"
+    },
+    "month": {
+      "title": "Make a month's payroll",
+      "year": "Year",
+      "month": "Month",
+      "make": "Make",
+      "cancel": "Close"
+    },
+    "staff": {
+      "notSet": "Not set",
+      "off": "Not on payroll",
+      "edit": "Set pay",
+      "basic": "Basic monthly pay",
+      "onPayroll": "On the monthly payroll",
+      "items": "Allowances and deductions for this person",
+      "give": "Give",
+      "notThis": "Not for this person",
+      "ownValue": "Own amount or % (empty = the usual)",
+      "forEveryone": "Everyone",
+      "save": "Save",
+      "saved": "Saved.",
+      "cancel": "Close"
+    },
+    "items": {
+      "add": "Add",
+      "edit": "Change",
+      "name": "Name",
+      "kind": "Kind",
+      "allowance": "Allowance (added)",
+      "deduction": "Deduction (taken off)",
+      "method": "How much",
+      "fixed": "A fixed amount",
+      "basic": "% of basic pay",
+      "gross": "% of gross pay",
+      "value": "Amount or %",
+      "cap": "Highest amount (optional)",
+      "forEveryone": "For everyone on the payroll",
+      "onlyGiven": "Only for people it is given to",
+      "active": "In use",
+      "hidden": "Not in use",
+      "pct": "{{value}}%",
+      "capped": "up to {{cap}}",
+      "save": "Save",
+      "cancel": "Close",
+      "help": "Example rules: Income tax 10% of gross; Pension 5% of basic up to 2,000."
+    },
+    "mine": {
+      "title": "My payslips",
+      "description": "Your approved payslips. They are private.",
+      "none": "No payslips yet.",
+      "net": "Net pay {{net}}"
+    },
+    "notify": {
+      "kind": "My payslip is ready"
+    }
+  }
+}

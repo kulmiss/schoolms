@@ -46,13 +46,13 @@ final class DefaultRoles
                 'name' => 'roles.principal',
                 'permissions' => [
                     'school.settings.manage', 'members.view', 'members.manage', 'members.invite',
-                    'members.unlock_pin', 'activity.view', 'recycle.view', 'recycle.restore',
+                    'members.unlock_pin', 'members.security_alerts', 'activity.view', 'recycle.view', 'recycle.restore',
                 ],
                 'fields' => $staffContact,
             ],
             self::VICE_PRINCIPAL => [
                 'name' => 'roles.vice_principal',
-                'permissions' => ['members.view', 'members.unlock_pin', 'recycle.view'],
+                'permissions' => ['members.view', 'members.unlock_pin', 'members.security_alerts', 'recycle.view'],
                 'fields' => $staffContact,
             ],
             self::REGISTRAR => [

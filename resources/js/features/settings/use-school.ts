@@ -13,6 +13,10 @@ export interface SchoolData {
   week_start: number
   weekend_days: number[]
   setup_completed: boolean
+  /** "#RRGGBB", or null for the default colour. */
+  brand_color: string | null
+  /** The school has a logo (read it from /school/logo). */
+  logo: boolean
   settings: Record<string, unknown>
 }
 

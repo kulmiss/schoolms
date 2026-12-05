@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
+import { useBackgroundSync } from '@/lib/background-sync'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { type Area, AreaProvider } from '@/context/area-provider'
@@ -6,7 +7,9 @@ import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { MaintenanceBanner } from '@/components/layout/maintenance-banner'
 import { SchoolStatusBanner } from '@/components/layout/school-status-banner'
+import { ViewAsBanner } from '@/components/layout/view-as-banner'
 import { SkipToMain } from '@/components/skip-to-main'
 
 type AuthenticatedLayoutProps = {
@@ -20,6 +23,8 @@ export function AuthenticatedLayout({
   area = 'school',
 }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  // Sends work saved on this device while offline (modules register it in boot.ts).
+  useBackgroundSync()
   return (
     <AreaProvider area={area}>
       <SearchProvider>
@@ -41,7 +46,9 @@ export function AuthenticatedLayout({
                 'peer-data-[variant=inset]:has-data-[layout=fixed]:h-[calc(100svh-(var(--spacing)*4))]'
               )}
             >
+              <ViewAsBanner />
               {area === 'school' && <SchoolStatusBanner />}
+              {area === 'school' && <MaintenanceBanner />}
               {children ?? <Outlet />}
             </SidebarInset>
           </SidebarProvider>

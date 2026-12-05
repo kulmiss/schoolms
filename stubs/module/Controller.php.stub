@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\{{Name}}\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\{{Name}}\Models\{{Name}}Item;
+
+/** A starter list for the {{title}} module. Rows are scoped to the current school automatically. */
+final class {{Name}}Controller extends Controller
+{
+    public function index(): JsonResponse
+    {
+        return response()->json(['data' => {{Name}}Item::query()->orderBy('name')->orderBy('id')->get()
+            ->map(fn ({{Name}}Item $item): array => $this->present($item))->values()]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:80']]);
+
+        return response()->json($this->present({{Name}}Item::query()->create($data)), 201);
+    }
+
+    public function destroy({{Name}}Item $item): JsonResponse
+    {
+        $item->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * @return array{id: string, name: string}
+     */
+    private function present({{Name}}Item $item): array
+    {
+        return ['id' => $item->ulid, 'name' => $item->name];
+    }
+}

@@ -71,12 +71,14 @@ final class RecycleBinTest extends TestCase
         $this->travelTo(now()->startOfMinute());
         $id = $this->archivedBranch();
 
-        $this->fromApp()->getJson('/api/v1/recycle-bin')->assertOk()
-            ->assertJsonPath('keep_days', 30)
-            ->assertJsonPath('data', [
-                ['key' => 'branch', 'label' => 'Branches', 'count' => 1],
-                ['key' => 'role', 'label' => 'Roles', 'count' => 0],
-            ]);
+        $kinds = $this->fromApp()->getJson('/api/v1/recycle-bin')->assertOk()->assertJsonPath('keep_days', 30)->json('data');
+        // Core kinds first; modules add their own after them.
+        $this->assertSame(['key' => 'branch', 'label' => 'Branches', 'count' => 1], $kinds[0]);
+        $this->assertSame(['key' => 'role', 'label' => 'Roles', 'count' => 0], $kinds[1]);
+        $this->assertNotContains('invitation', array_column($kinds, 'key'));
+        foreach ($kinds as $kind) {
+            $this->assertStringStartsNotWith('recycle.types.', $kind['label'], 'Every kind has a display name.');
+        }
 
         $this->fromApp()->getJson('/api/v1/recycle-bin/branch')->assertOk()
             ->assertJsonPath('data.0.id', $id)

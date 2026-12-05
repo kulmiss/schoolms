@@ -1,0 +1,25 @@
+{
+    "key": "timetable",
+    "name": "Timetable",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": ["academic", "calendar"],
+    "provider": "Modules\\Timetable\\Providers\\TimetableServiceProvider",
+    "default_plans": ["basic", "pro"],
+    "features": [
+        { "key": "generator", "default_plans": ["pro"] }
+    ],
+    "permissions": [
+        { "key": "timetable.view", "label": "permissions.timetable_view" },
+        { "key": "timetable.manage", "label": "permissions.timetable_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["timetable.view", "timetable.manage"],
+        "vice_principal": ["timetable.view", "timetable.manage"],
+        "registrar": ["timetable.view"],
+        "teacher": ["timetable.view"]
+    },
+    "menu": [
+        { "key": "timetable", "label": "nav.timetable", "path": "/timetable", "icon": "clock", "permission": "timetable.view", "group": "teaching" }
+    ]
+}

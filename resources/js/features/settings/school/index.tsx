@@ -27,6 +27,7 @@ import {
 import { TextField } from '@/features/auth/text-field'
 import { ContentSection } from '../components/content-section'
 import { type SchoolData, useSchool } from '../use-school'
+import { SchoolBrand } from './brand'
 
 const DATE_FORMATS = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'DD.MM.YYYY']
 
@@ -54,7 +55,10 @@ export function SettingsSchool() {
       desc={t('settings.schoolDesc')}
     >
       {school.query.data ? (
-        <SchoolForm school={school.query.data} save={school.saveBasics} />
+        <>
+          <SchoolForm school={school.query.data} save={school.saveBasics} />
+          <SchoolBrand school={school.query.data} save={school.saveBasics} />
+        </>
       ) : (
         <p role='status'>{t('app.loading')}</p>
       )}

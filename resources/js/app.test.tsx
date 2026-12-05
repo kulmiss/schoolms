@@ -331,6 +331,37 @@ describe('recycle bin tabs', () => {
   })
 })
 
+describe('module menus', () => {
+  it('shows the menu items of modules that are on', async () => {
+    mockApi((path) =>
+      path === '/auth/session'
+        ? {
+            status: 200,
+            body: {
+              me: me({
+                modules: ['students'],
+                menu: [
+                  {
+                    key: 'students',
+                    module: 'students',
+                    label: 'nav.groups.people',
+                    path: '/students',
+                    icon: 'graduation',
+                    group: 'people',
+                  },
+                ],
+              }),
+            },
+          }
+        : { status: 200, body: { setup_completed: true } }
+    )
+    renderApp('/')
+    expect(
+      (await screen.findAllByRole('link', { name: 'Students & staff' })).length
+    ).toBeGreaterThan(0)
+  })
+})
+
 describe('languages', () => {
   it('knows right-to-left languages', () => {
     expect(directionFor('ar')).toBe('rtl')

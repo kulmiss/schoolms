@@ -1,0 +1,130 @@
+{
+    "key": "attendance",
+    "name": "Attendance",
+    "version": "1.1.0",
+    "core": true,
+    "depends_on": [
+        "students",
+        "academic",
+        "calendar",
+        "staff"
+    ],
+    "provider": "Modules\\Attendance\\Providers\\AttendanceServiceProvider",
+    "default_plans": [
+        "free",
+        "basic",
+        "pro"
+    ],
+    "features": [
+        {
+            "key": "qr",
+            "default_plans": [
+                "basic",
+                "pro"
+            ]
+        },
+        {
+            "key": "staff",
+            "default_plans": [
+                "basic",
+                "pro"
+            ]
+        }
+    ],
+    "permissions": [
+        {
+            "key": "attendance.take",
+            "label": "permissions.attendance_take"
+        },
+        {
+            "key": "attendance.view",
+            "label": "permissions.attendance_view"
+        },
+        {
+            "key": "attendance.manage",
+            "label": "permissions.attendance_manage"
+        },
+        {
+            "key": "attendance.checkin",
+            "label": "permissions.attendance_checkin"
+        }
+    ],
+    "role_defaults": {
+        "principal": [
+            "attendance.take",
+            "attendance.view",
+            "attendance.manage",
+            "attendance.checkin"
+        ],
+        "vice_principal": [
+            "attendance.take",
+            "attendance.view",
+            "attendance.manage",
+            "attendance.checkin"
+        ],
+        "registrar": [
+            "attendance.take",
+            "attendance.view",
+            "attendance.manage",
+            "attendance.checkin"
+        ],
+        "teacher": [
+            "attendance.take",
+            "attendance.view",
+            "attendance.checkin"
+        ],
+        "accountant": [
+            "attendance.checkin"
+        ]
+    },
+    "settings": {
+        "attendance.mode": {
+            "default": "daily",
+            "rules": [
+                "string",
+                "in:daily,period"
+            ]
+        },
+        "attendance.late_after": {
+            "default": null,
+            "rules": [
+                "nullable",
+                "string",
+                "date_format:H:i"
+            ]
+        },
+        "attendance.staff_self": {
+            "default": true,
+            "rules": [
+                "boolean"
+            ]
+        }
+    },
+    "menu": [
+        {
+            "key": "today",
+            "label": "attendance.today.menu",
+            "path": "/today",
+            "icon": "today",
+            "permission": "attendance.take",
+            "group": "general"
+        },
+        {
+            "key": "attendance",
+            "label": "attendance.menu",
+            "path": "/attendance",
+            "icon": "check",
+            "permission": "attendance.view",
+            "group": "teaching"
+        },
+        {
+            "key": "attendance_kiosk",
+            "label": "attendance.kiosk.menu",
+            "path": "/attendance/kiosk",
+            "icon": "qr",
+            "permission": "attendance.manage",
+            "group": "teaching",
+            "feature": "qr"
+        }
+    ]
+}

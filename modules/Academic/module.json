@@ -1,0 +1,23 @@
+{
+    "key": "academic",
+    "name": "Academic structure",
+    "version": "1.1.0",
+    "core": true,
+    "provider": "Modules\\Academic\\Providers\\AcademicServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "academic.view", "label": "permissions.academic_view" },
+        { "key": "academic.manage", "label": "permissions.academic_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["academic.view", "academic.manage"],
+        "vice_principal": ["academic.view", "academic.manage"],
+        "registrar": ["academic.view"],
+        "accountant": ["academic.view"],
+        "teacher": ["academic.view"]
+    },
+    "menu": [
+        { "key": "academic", "label": "nav.academic", "path": "/academic", "icon": "layers", "permission": "academic.view", "group": "school" }
+    ]
+}

@@ -24,6 +24,7 @@ final class Catalog
         'members.manage' => 'permissions.members_manage',
         'members.invite' => 'permissions.members_invite',
         'members.unlock_pin' => 'permissions.members_unlock_pin',
+        'members.security_alerts' => 'permissions.members_security_alerts',
         'activity.view' => 'permissions.activity_view',
         'recycle.view' => 'permissions.recycle_view',
         'recycle.restore' => 'permissions.recycle_restore',

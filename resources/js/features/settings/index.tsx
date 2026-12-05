@@ -1,5 +1,8 @@
 import { Outlet } from '@tanstack/react-router'
 import {
+  Bell,
+  BellRing,
+  CreditCard,
   Layers,
   Palette,
   School,
@@ -8,7 +11,7 @@ import {
   UserCog,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useCan } from '@/lib/session'
+import { moduleOn, useCan, useMe } from '@/lib/session'
 import { Separator } from '@/components/ui/separator'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
@@ -17,7 +20,9 @@ import { SidebarNav } from './components/sidebar-nav'
 export function Settings() {
   const { t } = useTranslation()
   const can = useCan()
+  const me = useMe()
   const school = can('school.settings.manage')
+  const notifications = moduleOn(me, 'notifications')
 
   const items = [
     ...(school
@@ -39,6 +44,24 @@ export function Settings() {
           },
         ]
       : []),
+    ...(me?.access?.is_owner
+      ? [
+          {
+            title: t('billing.title'),
+            href: '/settings/billing',
+            icon: <CreditCard size={18} />,
+          },
+        ]
+      : []),
+    ...(notifications && can('notifications.manage')
+      ? [
+          {
+            title: t('notifications.school.title'),
+            href: '/settings/school-notifications',
+            icon: <BellRing size={18} />,
+          },
+        ]
+      : []),
     {
       title: t('settings.accountTitle'),
       href: '/settings/account',
@@ -49,6 +72,15 @@ export function Settings() {
       href: '/settings/security',
       icon: <ShieldCheck size={18} />,
     },
+    ...(notifications
+      ? [
+          {
+            title: t('notifications.settings.title'),
+            href: '/settings/notifications',
+            icon: <Bell size={18} />,
+          },
+        ]
+      : []),
     {
       title: t('settings.appearanceTitle'),
       href: '/settings/appearance',

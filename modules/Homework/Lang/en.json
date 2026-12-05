@@ -1,0 +1,16 @@
+{
+    "permissions.homework_post": "Post homework for own classes",
+    "permissions.homework_manage": "Post homework for any class, delete any, set the reminder hour",
+    "homework.notify.posted.title": "New homework: :subject",
+    "homework.notify.posted.title_plain": "New homework",
+    "homework.notify.posted.body": ":title — due :date.",
+    "homework.notify.due.title": "Homework due tomorrow: :subject",
+    "homework.notify.due.title_plain": "Homework due tomorrow",
+    "homework.notify.due.body": ":title — due :date.",
+    "This subject cannot be found.": "This subject cannot be found.",
+    "One of the classes cannot be found.": "One of the classes cannot be found.",
+    "You may only post homework for what you teach.": "You may only post homework for what you teach.",
+    "The due day must be from today to six months ahead.": "The due day must be from today to six months ahead.",
+    "Write a title.": "Write a title.",
+    "recycle.types.homework": "Homework"
+}
