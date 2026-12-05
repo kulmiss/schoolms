@@ -1,0 +1,181 @@
+/* The public landing page (brief §3). Its own small CSS: only the classes used in resources/views/landing. */
+@import 'tailwindcss' source(none);
+
+@source '../views/landing';
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 transition dark:border-white/10 dark:bg-white/5;
+  }
+
+  .card:hover {
+    @apply -translate-y-0.5 shadow-lg shadow-slate-900/5;
+  }
+
+  .tab {
+    @apply rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:border-indigo-400 dark:border-white/15;
+  }
+
+  .tab[aria-selected='true'] {
+    @apply border-indigo-600 bg-indigo-600 text-white;
+  }
+
+  .period {
+    @apply rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 transition dark:text-slate-300;
+  }
+
+  .period[aria-checked='true'] {
+    @apply bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white;
+  }
+
+  /* Device frames, drawn in CSS (no stock images). */
+  .laptop {
+    @apply relative rounded-t-2xl border-[10px] border-b-[14px] border-slate-900 bg-slate-900 shadow-2xl shadow-indigo-900/20;
+  }
+
+  .laptop::after {
+    content: '';
+    @apply absolute -right-[7%] -bottom-[26px] -left-[7%] h-3 rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700;
+  }
+
+  .phone {
+    @apply overflow-hidden rounded-[2rem] border-[7px] border-slate-900 bg-slate-900 shadow-2xl shadow-indigo-900/30;
+  }
+
+  .laptop img,
+  .phone img {
+    @apply block h-auto w-full;
+  }
+
+  .phone img {
+    @apply rounded-[1.5rem];
+  }
+
+  .laptop img {
+    @apply rounded-sm;
+  }
+
+  .hero-glow {
+    @apply pointer-events-none absolute inset-0 -z-0;
+    background:
+      radial-gradient(
+        40rem 24rem at 85% 10%,
+        rgb(99 102 241 / 0.18),
+        transparent 70%
+      ),
+      radial-gradient(
+        30rem 20rem at 0% 80%,
+        rgb(16 185 129 / 0.1),
+        transparent 70%
+      );
+    animation: glow 12s ease-in-out infinite alternate;
+  }
+
+  /* Gentle reveal on scroll; landing.ts only hides what is still below the screen. */
+  .reveal {
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s ease;
+  }
+
+  .reveal.pending {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-glow {
+      animation: none;
+    }
+
+    .card,
+    .reveal,
+    .reveal.pending {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
+@keyframes glow {
+  to {
+    transform: translate3d(-2%, 3%, 0) scale(1.05);
+  }
+}
+
+/* Long text pages (privacy, terms, help articles). */
+@layer components {
+  .prose-page {
+    @apply text-slate-700 dark:text-slate-300;
+  }
+
+  .prose-page h1 {
+    @apply mb-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white;
+  }
+
+  .prose-page h2 {
+    @apply mt-10 mb-3 text-xl font-bold text-slate-900 dark:text-white;
+  }
+
+  .prose-page h3 {
+    @apply mt-6 mb-2 font-semibold text-slate-900 dark:text-white;
+  }
+
+  .prose-page p,
+  .prose-page ul,
+  .prose-page ol {
+    @apply mb-4 leading-7;
+  }
+
+  .prose-page ul {
+    @apply list-disc ps-6;
+  }
+
+  .prose-page ol {
+    @apply list-decimal ps-6;
+  }
+
+  .prose-page li {
+    @apply mb-1;
+  }
+
+  .prose-page a {
+    @apply font-medium text-indigo-700 underline underline-offset-4 dark:text-indigo-300;
+  }
+
+  .prose-page .lead {
+    @apply text-lg text-slate-600 dark:text-slate-400;
+  }
+
+  .prose-page img {
+    @apply my-6 h-auto max-w-full rounded-xl border border-slate-200 shadow-sm dark:border-white/10;
+  }
+
+  .prose-page img.shot-phone {
+    @apply mx-auto max-w-64 rounded-3xl;
+  }
+
+  .prose-page code {
+    @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-white/10;
+  }
+}

@@ -2,7 +2,7 @@
     "name": "SchoolMS",
     "short_name": "SchoolMS",
     "description": "School management for KG, primary, secondary and tuition centres.",
-    "start_url": "/",
+    "start_url": "/?source=pwa",
     "scope": "/",
     "display": "standalone",
     "background_color": "#f8fafc",

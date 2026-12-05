@@ -41,11 +41,11 @@ const schema = z.object({
 export function SignIn() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { error, redirect } = useSearch({ from: '/(auth)/sign-in' })
+  const { error, redirect, login } = useSearch({ from: '/(auth)/sign-in' })
   const { setMe } = useSessionActions()
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { login: '', password: '', remember: true },
+    defaultValues: { login: login ?? '', password: '', remember: true },
   })
 
   async function onSubmit(values: z.infer<typeof schema>) {

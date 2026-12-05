@@ -14,9 +14,10 @@ final class SpaShellTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_root_and_deep_links_serve_the_app_shell(): void
+    public function test_deep_links_serve_the_app_shell(): void
     {
-        foreach (['/', '/students/123', '/offline-shell', '/sign-in'] as $path) {
+        // "/" is the landing page for visitors (tests/Feature/Landing); the installed app opens "/?source=pwa".
+        foreach (['/?source=pwa', '/students/123', '/offline-shell', '/sign-in'] as $path) {
             $this->get($path)
                 ->assertOk()
                 ->assertSee('<div id="app"></div>', false)

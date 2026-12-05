@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { get } from '@/lib/api'
 import { useCan, useMe } from '@/lib/session'
@@ -36,6 +36,8 @@ export function Dashboard() {
     enabled: me?.school !== undefined && me?.school !== null,
   })
   const widgets = board.data?.widgets ?? []
+  // Families only: the owner holds every right (portal ones too) but stays on the dashboard.
+  const granted = me?.access?.is_owner ? [] : (me?.access?.permissions ?? [])
   // Insights and number boxes across the page; charts two by two on wide screens.
   const stats = widgets.filter((w) => w.kind === 'stats' || w.kind === 'list')
   const charts = widgets.filter((w) => w.kind !== 'stats' && w.kind !== 'list')
@@ -74,6 +76,11 @@ export function Dashboard() {
           <p role='alert' className='text-sm text-destructive'>
             {t('dashboard.failed')}
           </p>
+        ) : widgets.length === 0 && granted.includes('portal.view') ? (
+          // Families have no school numbers: their home is their children's page.
+          <Navigate to='/portal' replace />
+        ) : widgets.length === 0 && granted.includes('portal.self') ? (
+          <Navigate to='/portal/me' replace />
         ) : widgets.length === 0 ? (
           <p className='text-muted-foreground'>{t('home.statsSoon')}</p>
         ) : (
