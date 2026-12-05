@@ -106,3 +106,12 @@ None.
 - Billing: a plan set by hand in Super Admin has no end date and no invoice; a school opened by hand after running out is not closed again for the same end date.
 - Billing: a read-only school's owner can still open "Plan & billing" and send an upgrade request. The demo school is never billed.
 - Billing: upgrade requests email the platform owner + billing helpers; Telegram too when SCHOOLMS_TELEGRAM_BOT_TOKEN and _CHAT_ID are set. One open request per school.
+- Landing (Q-landing-1): prices show the visitor's region from the CF-IPCountry header (Cloudflare); with no header or an unknown country it shows region C, and the visitor can switch region on the page.
+- Landing: the numbers strip (schools, people) shows only real open non-demo schools, counted once an hour, and stays hidden below SCHOOLMS_TRUST_MIN_SCHOOLS (25). A person in two schools counts once.
+- Landing: the "Try the live demo" button and the demo logins show only when SCHOOLMS_DEMO_URL is set; WhatsApp and email only when SCHOOLMS_SUPPORT_WHATSAPP / _EMAIL are set.
+- Landing: screenshots are made from the demo school with scripts/landing-shots.mjs, then turned into small WebP files with scripts/landing-images.php (desktop 560/800/1600, phone 260/390/780 wide).
+- Help: an article file name is its address (/help/take-attendance); a bad header stops the page with a clear error (tested for every article).
+- Live demo: `demo:reset` loads in about 8 seconds on MariaDB (49 MB copy, 1,555 students); building takes about 3 minutes while the demo keeps working. If the server stops in the middle of loading, run `php artisan up` on the demo.
+- Live demo: needs a second empty database (<demo db>_build) that the demo's database user may change; the MySQL/MariaDB client tools (mysqldump/mysql or mariadb-dump/mariadb) must be installed.
+- Getting started: the list hides itself when every step is done; "Hide" keeps it hidden until "Getting started" in the person menu. It can be changed while the school is read-only or in maintenance (it is the person's own list).
+- Tour: a step whose menu item is not on screen (phones, closed menu) shows in the middle with "open the menu (☰)".

@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
+import { GettingStarted } from '@/features/onboarding/getting-started'
 import { portalApi } from './api'
 import { PortalCardView } from './index'
 
@@ -56,6 +57,7 @@ export function MePage() {
             {t('portal.simple')}
           </label>
         </div>
+        {!simple && <GettingStarted />}
         {data && data.student === null && (
           <p className='text-muted-foreground'>{t('portal.notStudent')}</p>
         )}

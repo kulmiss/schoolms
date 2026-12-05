@@ -1,5 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Megaphone, MessageSquare } from 'lucide-react'
+import {
+  Compass,
+  LifeBuoy,
+  ListChecks,
+  Megaphone,
+  MessageCircle,
+  MessageSquare,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '@/lib/session'
 import { useArea } from '@/context/area-provider'
@@ -9,9 +16,14 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
+import {
+  startTour,
+  useOnboarding,
+  useSaveOnboarding,
+} from '@/features/onboarding/onboarding-api'
 
 /**
- * "What's new" and "Send feedback" in the person's menu (brief). Only in a school.
+ * Help (brief §3), "What's new" and "Send feedback" in the person's menu. Only in a school.
  * The feedback dialog is opened by the caller, outside the menu, so it stays open.
  */
 export function SchoolToolsMenu({ onFeedback }: { onFeedback: () => void }) {
@@ -19,13 +31,45 @@ export function SchoolToolsMenu({ onFeedback }: { onFeedback: () => void }) {
   const area = useArea()
   const me = useMe()
   const unread = useWhatsNewUnread()
+  const inSchool = area === 'school' && me?.school != null
+  const onboarding = useOnboarding(inSchool)
+  const save = useSaveOnboarding()
+  const whatsapp = me?.support?.whatsapp ?? ''
 
-  if (area !== 'school' || me?.school == null) return null
+  if (!inSchool) return null
 
   return (
     <>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
+        <DropdownMenuItem asChild>
+          <a href='/help' target='_blank' rel='noopener'>
+            <LifeBuoy />
+            {t('help.centre')}
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={startTour}>
+          <Compass />
+          {t('help.tour')}
+        </DropdownMenuItem>
+        {onboarding.data?.hidden && (
+          <DropdownMenuItem onClick={() => save.mutate({ hidden: false })}>
+            <ListChecks />
+            {t('onboarding.showAgain')}
+          </DropdownMenuItem>
+        )}
+        {whatsapp !== '' && (
+          <DropdownMenuItem asChild>
+            <a
+              href={`https://wa.me/${whatsapp}`}
+              target='_blank'
+              rel='noopener'
+            >
+              <MessageCircle />
+              {t('help.whatsapp')}
+            </a>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
           <Link to='/whats-new'>
             <Megaphone />

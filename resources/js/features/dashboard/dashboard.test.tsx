@@ -1,5 +1,5 @@
 import { me, mockApi, renderApp } from '@/test/render'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -90,9 +90,9 @@ const widgets = [
   },
 ]
 
-function server(list: unknown[] | null) {
+function server(list: unknown[] | null, person: ReturnType<typeof me> = me()) {
   mockApi((path) => {
-    if (path === '/auth/session') return { status: 200, body: { me: me() } }
+    if (path === '/auth/session') return { status: 200, body: { me: person } }
     if (path === '/school')
       return { status: 200, body: { setup_completed: true } }
     if (path === '/notifications/unread')
@@ -185,13 +185,42 @@ describe('home dashboard', () => {
   })
 
   it('says so when there is nothing yet, or when it fails', async () => {
-    server([])
+    // The owner holds every right, the family ones too, and still stays here.
+    const base = me()
+    server([], {
+      ...base,
+      access: {
+        ...base.access,
+        permissions: [...base.access.permissions, 'portal.view'],
+      },
+    })
     renderApp('/')
     expect(
       await screen.findByText(
         'Your dashboard fills up as you add students, attendance and fees.'
       )
     ).toBeInTheDocument()
+  })
+
+  it('sends families to their children, and students to their own page', async () => {
+    const base = me()
+    const parent = {
+      ...base,
+      access: { ...base.access, is_owner: false, permissions: ['portal.view'] },
+    }
+    server([], parent)
+    const router = renderApp('/')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/portal'))
+
+    const student = {
+      ...base,
+      access: { ...base.access, is_owner: false, permissions: ['portal.self'] },
+    }
+    server([], student)
+    const second = renderApp('/')
+    await waitFor(() =>
+      expect(second.state.location.pathname).toBe('/portal/me')
+    )
   })
 
   it('shows an error when the dashboard cannot load', async () => {

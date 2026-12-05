@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\V1\School\DashboardController;
 use App\Http\Controllers\Api\V1\School\FeedbackController as SchoolFeedbackController;
 use App\Http\Controllers\Api\V1\School\InvitationAdminController;
 use App\Http\Controllers\Api\V1\School\MemberController;
+use App\Http\Controllers\Api\V1\School\OnboardingController;
 use App\Http\Controllers\Api\V1\School\RecycleBinController;
 use App\Http\Controllers\Api\V1\School\ReportController;
 use App\Http\Controllers\Api\V1\School\RoleController;
@@ -93,6 +94,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Super Admin tools seen from the school (brief): What's new, feedback, closure request.
         Route::get('/whats-new', [SchoolWhatsNewController::class, 'index'])->name('whats-new.index');
         Route::post('/whats-new/seen', [SchoolWhatsNewController::class, 'seen'])->name('whats-new.seen');
+        Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::post('/onboarding', [OnboardingController::class, 'update'])->name('onboarding.update');
         Route::post('/feedback', [SchoolFeedbackController::class, 'store'])->middleware('throttle:10,60')->name('feedback.store');
         Route::get('/closure', [SchoolClosureController::class, 'show'])->name('closure.show');
         Route::post('/closure', [SchoolClosureController::class, 'store'])->middleware('throttle:5,60')->name('closure.store');

@@ -69,6 +69,15 @@ describe('sign in', () => {
     ).toBe('test-token')
   })
 
+  it('fills in the login from the link (the live demo logins on the landing page)', async () => {
+    mockApi(() => guest)
+    renderApp('/sign-in?login=demo.teacher1')
+    expect(
+      await screen.findByLabelText('Email, phone or username')
+    ).toHaveValue('demo.teacher1')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+  })
+
   it('shows a friendly message for a Google error in the link', async () => {
     mockApi(() => guest)
     renderApp('/sign-in?error=no_account')

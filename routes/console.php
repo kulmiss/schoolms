@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Demo\LiveDemo;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -18,3 +19,5 @@ Schedule::command('stats:recount')->dailyAt('01:45')->withoutOverlapping()->onOn
 Schedule::command('billing:check')->hourlyAt(5)->withoutOverlapping()->onOneServer();
 // Daily: closed schools' data warning (7 days before) and deletion on the chosen day (D170).
 Schedule::command('schools:retention')->dailyAt('02:20')->withoutOverlapping()->onOneServer();
+// Live demo only (D5): a fresh demo every night (a short maintenance page meanwhile).
+Schedule::command('demo:reset')->dailyAt('03:40')->withoutOverlapping()->onOneServer()->when(fn (): bool => LiveDemo::on());

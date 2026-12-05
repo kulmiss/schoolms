@@ -18,7 +18,12 @@ export default defineConfig({
     process.env.VITEST
       ? null
       : laravel({
-          input: ['resources/js/styles/index.css', 'resources/js/main.tsx'],
+          input: [
+            'resources/js/styles/index.css',
+            'resources/js/main.tsx',
+            'resources/css/landing.css',
+            'resources/js/landing.ts',
+          ],
           refresh: true,
         }),
     react(),

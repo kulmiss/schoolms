@@ -11,6 +11,7 @@ use App\Dashboard\DashboardWidgets;
 use App\Imports\ImportRegistry;
 use App\Models\User;
 use App\Modules\ModuleServiceProvider;
+use App\Onboarding\OnboardingSteps;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
 use App\Reports\ReportCatalog;
@@ -46,6 +47,8 @@ final class StudentsServiceProvider extends ModuleServiceProvider
     {
         $this->app->make(Router::class)->aliasMiddleware('students.scope', EnforceStudentScope::class);
         parent::boot();
+        $this->app->make(OnboardingSteps::class)->register('students.add', 'students', 'students.manage', OnboardingSteps::STAFF, '/students', 20,
+            fn (): bool => Student::query()->exists());
         $this->app->make(ReportCatalog::class)->register('students.list', StudentListReport::class);
         $this->app->make(DashboardWidgets::class)->register('students.enrolment', 'students', EnrolmentWidget::class);
         // Plan use: only active students count against the limit (as in StudentLimit).

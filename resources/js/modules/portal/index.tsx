@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
+import { GettingStarted } from '@/features/onboarding/getting-started'
 import { type PortalCardData, portalApi } from './api'
 import { MyRequests } from './requests'
 
@@ -148,6 +149,7 @@ export function PortalPage() {
             {t('portal.simple')}
           </label>
         </div>
+        {!simple && <GettingStarted />}
         {home && home.children.length === 0 && (
           <p className='text-muted-foreground'>{t('portal.noChildren')}</p>
         )}

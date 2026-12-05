@@ -23,6 +23,40 @@ function staff(role: 'owner' | 'support') {
 }
 
 describe('school side of the Super Admin tools', () => {
+  it('tells visitors of the live demo, with a link to the main site', async () => {
+    mockApi((path) =>
+      path === '/auth/session'
+        ? {
+            status: 200,
+            body: {
+              me: person({
+                live_demo: { signup_url: 'https://schoolms.example/sign-up' },
+              }),
+            },
+          }
+        : { status: 200, body: { setup_completed: true } }
+    )
+    renderApp('/')
+
+    const banner = (await screen.findByText(/This is the live demo/)).closest(
+      '[role=status]'
+    ) as HTMLElement
+    expect(
+      within(banner).getByRole('link', { name: 'Start your own school' })
+    ).toHaveAttribute('href', 'https://schoolms.example/sign-up')
+  })
+
+  it('shows no demo banner on a real school', async () => {
+    mockApi((path) =>
+      path === '/auth/session'
+        ? { status: 200, body: { me: person({ live_demo: null }) } }
+        : { status: 200, body: { setup_completed: true } }
+    )
+    renderApp('/')
+    await screen.findByRole('heading', { name: /Welcome/ })
+    expect(screen.queryByText(/This is the live demo/)).not.toBeInTheDocument()
+  })
+
   it('shows the maintenance message and end time', async () => {
     mockApi((path) =>
       path === '/auth/session'

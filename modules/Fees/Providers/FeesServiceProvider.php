@@ -13,6 +13,7 @@ use App\Money\MoneyInUse;
 use App\Notify\Channel;
 use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
+use App\Onboarding\OnboardingSteps;
 use App\Portal\PortalCards;
 use App\RecycleBin\RecycleBin;
 use App\RecycleBin\RecycleType;
@@ -31,6 +32,7 @@ use Modules\Fees\FeesFeeLock;
 use Modules\Fees\FeesIncome;
 use Modules\Fees\FeesMoneyInUse;
 use Modules\Fees\Imports\OpeningBalanceImporter;
+use Modules\Fees\Models\FeeStructure;
 use Modules\Fees\Models\FeeType;
 use Modules\Fees\Portal\FeesCard;
 use Modules\Fees\Reports\CollectionReport;
@@ -59,6 +61,8 @@ final class FeesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(OnboardingSteps::class)->register('fees.setup', 'fees', 'fees.manage', OnboardingSteps::STAFF, '/fees', 40,
+            fn (): bool => FeeStructure::query()->exists());
         $reports = $this->app->make(ReportCatalog::class);
         $reports->register('fees.debtors', DebtorsReport::class);
         $reports->register('fees.collection', CollectionReport::class);
