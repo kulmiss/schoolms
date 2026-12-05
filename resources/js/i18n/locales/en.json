@@ -1550,5 +1550,65 @@
     "pending": "You asked to close the school on {{date}}. We will contact you.",
     "withdraw": "I changed my mind",
     "withdrawn": "Request withdrawn."
+  },
+  "liveDemo": {
+    "banner": "This is the live demo. It is reset every night and never sends real messages.",
+    "startFree": "Start your own school"
+  },
+  "onboarding": {
+    "title": "Getting started",
+    "progress": "{{done}} of {{total}} done",
+    "hide": "Hide",
+    "done": "Done",
+    "todo": "To do",
+    "start": "Start",
+    "open": "Open",
+    "how": "How",
+    "installed": "I installed it",
+    "showAgain": "Getting started",
+    "steps": {
+      "core.tour": "Take the 1-minute tour",
+      "core.setup": "Finish setting up your school",
+      "students.add": "Add or import your students",
+      "core.invite": "Invite your team",
+      "fees.setup": "Set up your fees",
+      "attendance.take": "Take attendance for the first time",
+      "exams.marks": "Enter marks for the first time",
+      "core.two_factor": "Turn on 2-step sign-in",
+      "notifications.push": "Turn on notifications on this device",
+      "core.install": "Install SchoolMS on your phone"
+    }
+  },
+  "tour": {
+    "count": "Step {{n}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip the tour",
+    "finish": "Finish",
+    "helpTitle": "Your menu and help",
+    "openMenu": "On a phone, open the menu (☰ at the top) to find it.",
+    "text": {
+      "dashboard": "Your home page: today's numbers, charts and short insights.",
+      "today": "Your day: the attendance to take and your lessons.",
+      "portal": "Each child's attendance, fees, results, homework and news.",
+      "portal_me": "Your lessons, homework, quizzes and results.",
+      "students": "Every student: records, families, documents and classes.",
+      "members": "Everyone in your school. Invite people and give them roles.",
+      "attendance": "Take attendance by class or by lesson, and see reports.",
+      "exams": "Exams, marks entry, results and report cards.",
+      "timetable": "The timetable of every class, teacher and room.",
+      "fees": "Fees, payments, receipts and who still owes.",
+      "messages": "Your messages, in one place.",
+      "notices": "News and notices from the school.",
+      "reports": "Ready-made reports to download as Excel or PDF.",
+      "settings": "Your school's details, levels, security and plan.",
+      "help": "Here: the help centre, what's new, feedback, your settings and sign out.",
+      "other": "Open it from the menu."
+    }
+  },
+  "help": {
+    "centre": "Help centre",
+    "tour": "Take the tour",
+    "whatsapp": "WhatsApp us"
   }
 }

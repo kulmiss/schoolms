@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageTitle } from '@/components/layout/page-title'
+import { GettingStarted } from '@/features/onboarding/getting-started'
 import { WidgetCard, type Widget } from './widgets'
 
 export function Dashboard() {
@@ -63,6 +64,7 @@ export function Dashboard() {
             </CardContent>
           </Card>
         )}
+        <GettingStarted />
         {board.isPending && board.fetchStatus !== 'idle' ? (
           <div
             className='grid grid-cols-1 gap-4'

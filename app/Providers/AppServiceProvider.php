@@ -16,6 +16,7 @@ use App\Dashboard\DashboardMemo;
 use App\Dashboard\DashboardWidgets;
 use App\Dashboard\InsightSources;
 use App\Dashboard\InsightsWidget;
+use App\Demo\LiveDemo;
 use App\Fees\FeeLock;
 use App\Fees\NoFeeLock;
 use App\Files\PrivateFiles;
@@ -40,6 +41,7 @@ use App\Notify\NotificationType;
 use App\Notify\NotificationTypes;
 use App\Notify\Notifier;
 use App\Notify\NullNotifier;
+use App\Onboarding\OnboardingSteps;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
 use App\Platform\Maintenance;
@@ -76,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         // Reads the "all schools" maintenance once per request (D171).
         $this->app->scoped(Maintenance::class);
         $this->app->singleton(SearchRegistry::class);
+        $this->app->singleton(OnboardingSteps::class);
         $this->app->singleton(RecycleBin::class);
         $this->app->singleton(ImportRegistry::class);
         // Modules that bring money in plug into the income vs expenses report (D117).
@@ -104,6 +107,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
 
+        // The live demo never sends real email, SMS or push (D5).
+        LiveDemo::silence();
+
         // Fraud check (D163): many deletions by one person. The Fraud module decides; by default nothing happens.
         ActivityEntry::created(function (ActivityEntry $entry): void {
             if ($entry->actor_user_id !== null && (str_ends_with($entry->action, '.deleted') || str_ends_with($entry->action, '.archived'))) {
@@ -122,6 +128,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(NotificationTypes::class)->register(new NotificationType(BillingCheck::TYPE, 'notifications.types.billing_reminder', 'staff',
             [Channel::APP, Channel::EMAIL], [Channel::APP, Channel::PUSH, Channel::EMAIL]));
         $this->registerUsage();
+        $this->registerOnboarding();
 
         // Permissions from the catalog are answered by Access (roles in the current school).
         Gate::before(function (mixed $user, string $ability): ?bool {
@@ -210,6 +217,18 @@ class AppServiceProvider extends ServiceProvider
     /**
      * What the core counts against the plan limits: branches, staff and storage.
      */
+    /** "Getting started" steps of the core (brief §3); modules add their own. */
+    private function registerOnboarding(): void
+    {
+        $steps = $this->app->make(OnboardingSteps::class);
+        $steps->register('core.setup', null, null, OnboardingSteps::OWNER, '/setup', 10,
+            fn (User $user, Membership $membership, School $school): bool => $school->setup_completed_at !== null);
+        $steps->register('core.invite', null, 'members.invite', OnboardingSteps::STAFF, '/members', 30,
+            fn (): bool => Membership::query()->count() > 1);
+        $steps->register('core.two_factor', null, null, OnboardingSteps::STAFF, '/settings/security', 80,
+            fn (User $user): bool => $user->hasTwoFactor());
+    }
+
     private function registerUsage(): void
     {
         $usage = $this->app->make(Usage::class);

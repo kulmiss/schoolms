@@ -1,10 +1,18 @@
 <?php
 
 declare(strict_types=1);
+use Database\Seeders\DemoSeeder;
 
 return [
     // true only on the separate live-demo database (D5). Demo data may be seeded there and locally, never anywhere else.
     'demo_database' => (bool) env('SCHOOLMS_DEMO_DATABASE', false),
+
+    // The live demo's nightly reset (demo:reset): a fresh copy is built in this second database
+    // (empty = the demo database's name + "_build"), saved as the "ready copy", then loaded.
+    'demo' => [
+        'build_database' => (string) env('SCHOOLMS_DEMO_BUILD_DATABASE', ''),
+        'seeder' => DemoSeeder::class,
+    ],
 
     // Private school files (photos, documents). Never on a public disk; read only through permission checks.
     'files' => [
@@ -38,6 +46,8 @@ return [
     'landing' => [
         // The live demo's own address (D5), e.g. https://demo.schoolms.app. Empty = no demo links.
         'demo_url' => (string) env('SCHOOLMS_DEMO_URL', ''),
+        // On the live demo: the main site, for "Start your own school" (sign-up is closed on the demo).
+        'main_url' => (string) env('SCHOOLMS_MAIN_URL', ''),
         // Real numbers only: the trust strip stays hidden until there are this many real schools.
         'trust_min_schools' => (int) env('SCHOOLMS_TRUST_MIN_SCHOOLS', 25),
     ],

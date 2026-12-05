@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Billing\PlatformSettings;
+use App\Demo\LiveDemo;
 use App\Help\HelpCentre;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -27,6 +28,11 @@ final class PublicPagesController extends Controller
 
     public function robots(): Response
     {
+        // The live demo is never in search results (its pages copy the main site's).
+        if (LiveDemo::on()) {
+            return response("User-agent: *\nDisallow: /\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        }
+
         $text = "User-agent: *\nAllow: /\$\nAllow: /help\nAllow: /privacy\nAllow: /terms\nDisallow: /\n\nSitemap: ".url('/sitemap.xml')."\n";
 
         return response($text, 200, ['Content-Type' => 'text/plain; charset=utf-8']);

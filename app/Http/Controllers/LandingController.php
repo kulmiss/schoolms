@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Billing\BillingPeriod;
 use App\Billing\PriceRegions;
+use App\Demo\LiveDemo;
 use App\Models\Membership;
 use App\Models\Plan;
 use App\Models\School;
@@ -24,7 +25,8 @@ final class LandingController extends Controller
 {
     public function __invoke(Request $request, AppShellController $shell, PriceRegions $regions): View
     {
-        if (Auth::guard('web')->check() || $request->query('source') === 'pwa') {
+        // The live demo's own address opens the app (its sign-in page) straight away.
+        if (Auth::guard('web')->check() || $request->query('source') === 'pwa' || LiveDemo::on()) {
             return $shell($request);
         }
 

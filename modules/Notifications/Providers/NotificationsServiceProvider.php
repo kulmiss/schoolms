@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Notifications\Providers;
 
+use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\Notify\Notifier;
+use App\Onboarding\OnboardingSteps;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Notifications\Console\MakeVapidKeys;
 use Modules\Notifications\Console\SendNotifications;
+use Modules\Notifications\Models\PushSubscription;
 use Modules\Notifications\SchoolNotifier;
 
 final class NotificationsServiceProvider extends ModuleServiceProvider
@@ -26,6 +29,8 @@ final class NotificationsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(OnboardingSteps::class)->register('notifications.push', 'notifications', null, OnboardingSteps::ANYONE, '/settings/notifications', 85,
+            fn (User $user): bool => PushSubscription::query()->where('user_id', $user->id)->exists());
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'notifications');
 

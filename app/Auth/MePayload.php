@@ -6,6 +6,7 @@ namespace App\Auth;
 
 use App\Access\Access;
 use App\Billing\Billing;
+use App\Demo\LiveDemo;
 use App\Features\Features;
 use App\Http\Controllers\Api\V1\School\WhatsNewController;
 use App\Models\Membership;
@@ -151,6 +152,9 @@ final class MePayload
             'maintenance' => $current === null || $user->platform_role !== null ? null : app(Maintenance::class)->forSchool($current),
             // "Viewing as" banner (D162): who, where, until when. Null when not viewing as someone.
             'view_as' => request()->attributes->get(Impersonation::INFO_ATTRIBUTE),
+            'live_demo' => LiveDemo::banner(),
+            // Help (Phase 9): our WhatsApp and email, when set.
+            'support' => ['whatsapp' => (string) config('schoolms.support.whatsapp'), 'email' => (string) config('schoolms.support.email')],
             'billing' => $current !== null && $access !== null && $access['is_owner'] ? self::billing($current) : null,
             ...($current === null ? ['modules' => [], 'menu' => []] : app(CurrentSchool::class)->runAs($current, fn (): array => self::modules($user, $current))),
         ];

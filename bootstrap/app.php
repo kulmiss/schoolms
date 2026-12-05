@@ -6,6 +6,7 @@ use App\Http\Middleware\EnforceStaffSecurity;
 use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsurePlatformStaff;
 use App\Http\Middleware\EnsureSchoolActive;
+use App\Http\Middleware\LiveDemoGuard;
 use App\Http\Middleware\RequireSession;
 use App\Http\Middleware\SetSchoolContext;
 use App\Http\Middleware\ThrottlePerRoute;
@@ -37,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->api(append: [ViewAs::class]);
+        $middleware->api(append: [ViewAs::class, LiveDemoGuard::class]);
         // There is no server "login" page (the app shows /sign-in). The API answers a
         // signed-out call with 401; other pages send the person to the sign-in screen.
         $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') || $request->expectsJson() ? null : '/sign-in');

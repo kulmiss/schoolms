@@ -22,9 +22,9 @@ final class EnsureSchoolActive
 {
     /**
      * Still open when nothing else can change: asking SchoolMS for help or a plan, and
-     * marking news as read. None of these change the school's own data.
+     * marking news as read or the person's own "Getting started" list. None of these change the school's own data.
      */
-    private const ALWAYS_OPEN = ['api.v1.billing.*', 'api.v1.feedback.store', 'api.v1.closure.*', 'api.v1.whats-new.seen'];
+    private const ALWAYS_OPEN = ['api.v1.billing.*', 'api.v1.feedback.store', 'api.v1.closure.*', 'api.v1.whats-new.seen', 'api.v1.onboarding.update'];
 
     public function __construct(
         private readonly CurrentSchool $context,

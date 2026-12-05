@@ -49,6 +49,8 @@ export interface Me {
   maintenance?: { message: string; until: string | null } | null
   /** Set while the platform owner views the app as this person (D162). */
   view_as?: { name: string; school: string; ends_at: string } | null
+  live_demo?: { signup_url: string | null } | null
+  support?: { whatsapp: string; email: string }
   /** Plan end, for the school owner only (null for others, or no end date). */
   billing?: {
     ends_on: string | null
