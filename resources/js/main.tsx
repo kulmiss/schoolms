@@ -11,6 +11,8 @@ import { toast } from 'sonner'
 import { ApiError, onApiError } from '@/lib/api'
 import { sessionQuery } from '@/lib/session'
 import { leaveIfViewEnded } from '@/lib/view-as-ended'
+// Before any schema is checked (Content Security Policy: no eval).
+import '@/lib/zod-setup'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'

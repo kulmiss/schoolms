@@ -37,7 +37,7 @@
 <body data-landing class="bg-slate-50 text-slate-900 antialiased dark:bg-[#0b0f19] dark:text-slate-100">
 @include('landing.partials.header')
 
-<main id="main">
+<main id="main" class="overflow-x-clip">
     {{-- Hero --}}
     <section class="relative overflow-hidden">
         <div class="hero-glow" aria-hidden="true"></div>
