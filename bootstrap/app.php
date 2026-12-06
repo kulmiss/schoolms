@@ -8,9 +8,11 @@ use App\Http\Middleware\EnsurePlatformStaff;
 use App\Http\Middleware\EnsureSchoolActive;
 use App\Http\Middleware\LiveDemoGuard;
 use App\Http\Middleware\RequireSession;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetSchoolContext;
 use App\Http\Middleware\ThrottlePerRoute;
 use App\Http\Middleware\ViewAs;
+use App\Operations\ErrorCounter;
 use App\Tenancy\MissingSchoolContext;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -38,6 +40,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // Behind Cloudflare / nginx (TRUSTED_PROXIES=* or a list): real visitor IPs (rate limits) and HTTPS.
+        $proxies = (string) env('TRUSTED_PROXIES', '');
+        if ($proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+        // Safety headers on every answer (Phase 9 security review).
+        $middleware->append(SecurityHeaders::class);
         $middleware->api(append: [ViewAs::class, LiveDemoGuard::class]);
         // There is no server "login" page (the app shows /sign-in). The API answers a
         // signed-out call with 401; other pages send the person to the sign-in screen.
@@ -78,6 +87,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // The watchdog counts reported errors (Phase 9); normal logging goes on as before.
+        $exceptions->report(function (Throwable $e): void {
+            ErrorCounter::bump();
+        });
         // School data asked for before a school was chosen: a client mistake, not a server error.
         $exceptions->render(fn (MissingSchoolContext $e, Request $request) => $request->expectsJson() || $request->is('api/*')
             ? response()->json(['message' => __('Please choose a school first.')], 403)

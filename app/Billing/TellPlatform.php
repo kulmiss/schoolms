@@ -34,16 +34,17 @@ final class TellPlatform implements ShouldQueue
 
     /**
      * @param  self::EMAIL|self::TELEGRAM  $channel  one job per channel, so a retry never sends twice on the other
+     * @param  bool  $ownerOnly  true: only the platform owner gets the email (operations), not the billing helpers
      */
-    public function __construct(public readonly string $channel, public readonly string $subject, public readonly string $text) {}
+    public function __construct(public readonly string $channel, public readonly string $subject, public readonly string $text, public readonly bool $ownerOnly = false) {}
 
     /** Queues the email, and the Telegram message when Telegram is set up. */
-    public static function send(string $subject, string $text): void
+    public static function send(string $subject, string $text, bool $ownerOnly = false): void
     {
-        self::dispatch(self::EMAIL, $subject, $text)->afterCommit();
+        self::dispatch(self::EMAIL, $subject, $text, $ownerOnly)->afterCommit();
 
         if (self::telegramReady()) {
-            self::dispatch(self::TELEGRAM, $subject, $text)->afterCommit();
+            self::dispatch(self::TELEGRAM, $subject, $text, $ownerOnly)->afterCommit();
         }
     }
 
@@ -59,7 +60,8 @@ final class TellPlatform implements ShouldQueue
             return;
         }
 
-        $emails = User::query()->whereIn('platform_role', [PlatformRole::Owner->value, PlatformRole::Billing->value])
+        $roles = $this->ownerOnly ? [PlatformRole::Owner->value] : [PlatformRole::Owner->value, PlatformRole::Billing->value];
+        $emails = User::query()->whereIn('platform_role', $roles)
             ->whereNotNull('email')->orderBy('id')->pluck('email')->all();
 
         foreach ($emails as $email) {
@@ -67,7 +69,7 @@ final class TellPlatform implements ShouldQueue
         }
     }
 
-    private static function telegramReady(): bool
+    public static function telegramReady(): bool
     {
         return (string) config('schoolms.platform_alerts.telegram_bot_token') !== ''
             && (string) config('schoolms.platform_alerts.telegram_chat_id') !== '';

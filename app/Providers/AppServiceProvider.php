@@ -42,6 +42,11 @@ use App\Notify\NotificationTypes;
 use App\Notify\Notifier;
 use App\Notify\NullNotifier;
 use App\Onboarding\OnboardingSteps;
+use App\Operations\Checks\BackupCheck;
+use App\Operations\Checks\DiskCheck;
+use App\Operations\Checks\ErrorsCheck;
+use App\Operations\Checks\QueueCheck;
+use App\Operations\WatchdogChecks;
 use App\Pdf\MpdfRenderer;
 use App\Pdf\PdfRenderer;
 use App\Platform\Maintenance;
@@ -79,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Maintenance::class);
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(OnboardingSteps::class);
+        $this->app->singleton(WatchdogChecks::class);
         $this->app->singleton(RecycleBin::class);
         $this->app->singleton(ImportRegistry::class);
         // Modules that bring money in plug into the income vs expenses report (D117).
@@ -129,6 +135,7 @@ class AppServiceProvider extends ServiceProvider
             [Channel::APP, Channel::EMAIL], [Channel::APP, Channel::PUSH, Channel::EMAIL]));
         $this->registerUsage();
         $this->registerOnboarding();
+        $this->registerWatchdog();
 
         // Permissions from the catalog are answered by Access (roles in the current school).
         Gate::before(function (mixed $user, string $ability): ?bool {
@@ -217,6 +224,16 @@ class AppServiceProvider extends ServiceProvider
     /**
      * What the core counts against the plan limits: branches, staff and storage.
      */
+    /** The watchdog's core checks (brief §9); modules add their own. */
+    private function registerWatchdog(): void
+    {
+        $checks = $this->app->make(WatchdogChecks::class);
+        $checks->register('errors', ErrorsCheck::class);
+        $checks->register('queue', QueueCheck::class);
+        $checks->register('backups', BackupCheck::class);
+        $checks->register('disk', DiskCheck::class);
+    }
+
     /** "Getting started" steps of the core (brief §3); modules add their own. */
     private function registerOnboarding(): void
     {

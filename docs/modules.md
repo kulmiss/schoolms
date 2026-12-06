@@ -90,8 +90,24 @@ middleware) **and** on the screen (`moduleOn(me, '<module>.<feature>')`).
 9. **Database names** ≤ 64 characters (give long indexes a short name). No SQL reserved
    words as column names. Must work on SQLite, MySQL 8 and MariaDB.
 10. **Name search:** use `App\Search\NameSearch` (finds "Amina Yusuf" in any order).
-11. **Plug-in points** (in the provider's `boot()`): Ctrl+K search
-    (`SearchRegistry`), import types (`ImportRegistry`), recycle bin (`RecycleBin`).
+11. **Plug-in points** (in the provider's `boot()`; the core never needs a change):
+
+    | Registry | What a module adds | Example |
+    |---|---|---|
+    | `SearchRegistry` | results in Ctrl+K search | Students |
+    | `ImportRegistry` | an Excel/CSV import type | Students, Staff |
+    | `RecycleBin` | a type in the recycle bin | Calendar |
+    | `DashboardWidgets` | a card on the home page | Attendance |
+    | `InsightSources` / `StatSources` | short insights / numbers for charts | Attendance, Exams |
+    | `ReportCatalog` | a ready-made report (Excel/PDF) | Fees |
+    | `PortalCards` | a card in the parent/student portal | Homework |
+    | `IncomeSources` | money in, for the owner's money page | Fees |
+    | `Usage` | something counted against plan limits | Students |
+    | `OnboardingSteps` | a "Getting started" step, ticked from real data | Attendance (`attendance.take`) |
+    | `WatchdogChecks` | a health check for the platform owner | Notifications (low SMS credits) |
+
+    Each registry checks its keys and refuses a duplicate; a step or card of a module
+    that is switched OFF is not shown. Texts: `onboarding.steps.<key>`, `tour.text.<menu>`.
 12. **Demo data:** add some to `database/seeders/Demo/` so no screen is empty.
 
 ## Before you open a PR

@@ -51,7 +51,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/pin-login', [SessionController::class, 'pinLogin'])->name('auth.pin');
         Route::post('/two-factor-challenge', [SessionController::class, 'twoFactorChallenge'])->name('auth.two-factor');
         Route::post('/forgot-password', [PasswordController::class, 'forgot'])->middleware('throttle:5,1')->name('auth.forgot');
-        Route::post('/reset-password', [PasswordController::class, 'reset'])->name('auth.reset');
+        Route::post('/reset-password', [PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('auth.reset');
     });
 
     Route::get('/auth/session', [SessionController::class, 'session'])->middleware(['school', 'staff.security:idle'])->name('auth.session');
@@ -73,14 +73,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/auth/view-as/end', ViewAsEndController::class)->name('auth.view-as.end');
         Route::post('/auth/logout-everywhere', [SessionController::class, 'logoutEverywhere'])->name('auth.logout-everywhere');
         Route::get('/auth/login-history', [AccountController::class, 'loginHistory'])->name('auth.history');
-        Route::post('/auth/password', [PasswordController::class, 'change'])->name('auth.password');
+        Route::post('/auth/password', [PasswordController::class, 'change'])->middleware('throttle:10,1')->name('auth.password');
         Route::post('/auth/email/resend', [VerifyEmailController::class, 'resend'])->middleware('throttle:3,10')->name('auth.email.resend');
         Route::get('/usernames/check', [AccountController::class, 'checkUsername'])->middleware('throttle:60,1')->name('usernames.check');
 
         Route::post('/auth/two-factor', [TwoFactorController::class, 'start'])->name('two-factor.start');
-        Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+        Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
         Route::post('/auth/two-factor/recovery-codes', [TwoFactorController::class, 'newRecoveryCodes'])->name('two-factor.recovery');
-        Route::delete('/auth/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+        Route::delete('/auth/two-factor', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('two-factor.disable');
     });
 
     // Signed in: school data (needs a chosen school + a permission; staff may need 2-step).

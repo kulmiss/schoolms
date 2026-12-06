@@ -109,9 +109,14 @@ final class LiveDemoTest extends TestCase
     public function test_reset_refuses_to_run_outside_the_live_demo(): void
     {
         config(['schoolms.demo_database' => false]);
+        $storage = sys_get_temp_dir().'/demo-refuse-'.uniqid();
+        mkdir($storage);
+        $this->app->useStoragePath($storage);
 
         $this->artisan('demo:reset')->expectsOutputToContain('only on the live demo')->assertFailed();
         $this->assertFileDoesNotExist(ResetLiveDemo::readyCopy());
+        $this->assertSame([], array_values(array_diff(scandir($storage) ?: [], ['.', '..'])), 'Nothing was written.');
+        rmdir($storage);
     }
 
     public function test_people_cannot_be_suspended_on_the_demo(): void

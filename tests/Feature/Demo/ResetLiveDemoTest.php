@@ -7,6 +7,7 @@ namespace Tests\Feature\Demo;
 use App\Console\Commands\ResetLiveDemo;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use Tests\Support\TinyDemoSeeder;
 use Tests\TestCase;
 
@@ -21,7 +22,9 @@ final class ResetLiveDemoTest extends TestCase
     {
         parent::setUp();
         $this->dir = sys_get_temp_dir().'/demo-reset-'.uniqid();
-        mkdir($this->dir);
+        mkdir($this->dir.'/storage/framework/cache', 0777, true);
+        // The ready copy is written under storage/: never touch the real one.
+        $this->app->useStoragePath($this->dir.'/storage');
         $this->live = $this->dir.'/demo.sqlite';
         touch($this->live);
 
@@ -34,16 +37,13 @@ final class ResetLiveDemoTest extends TestCase
         ]);
         Artisan::call('migrate', ['--force' => true]);
         TinyDemoSeeder::$fail = false;
-        @unlink(ResetLiveDemo::readyCopy());
     }
 
     protected function tearDown(): void
     {
         DB::disconnect('demo_live');
         DB::disconnect(ResetLiveDemo::BUILD_CONNECTION);
-        @unlink(ResetLiveDemo::readyCopy());
-        array_map('unlink', glob($this->dir.'/*') ?: []);
-        rmdir($this->dir);
+        Process::run(['rm', '-rf', $this->dir]);
         TinyDemoSeeder::$fail = false;
         parent::tearDown();
     }

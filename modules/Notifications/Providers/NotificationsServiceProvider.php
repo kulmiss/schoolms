@@ -8,11 +8,13 @@ use App\Models\User;
 use App\Modules\ModuleServiceProvider;
 use App\Notify\Notifier;
 use App\Onboarding\OnboardingSteps;
+use App\Operations\WatchdogChecks;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Notifications\Console\MakeVapidKeys;
 use Modules\Notifications\Console\SendNotifications;
 use Modules\Notifications\Models\PushSubscription;
 use Modules\Notifications\SchoolNotifier;
+use Modules\Notifications\Watchdog\LowCreditsCheck;
 
 final class NotificationsServiceProvider extends ModuleServiceProvider
 {
@@ -29,6 +31,7 @@ final class NotificationsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(WatchdogChecks::class)->register('notifications.credits', LowCreditsCheck::class);
         $this->app->make(OnboardingSteps::class)->register('notifications.push', 'notifications', null, OnboardingSteps::ANYONE, '/settings/notifications', 85,
             fn (User $user): bool => PushSubscription::query()->where('user_id', $user->id)->exists());
 
