@@ -1,0 +1,28 @@
+{
+    "key": "gamma",
+    "name": "Gamma",
+    "version": "1.0.0",
+    "core": true,
+    "default_plans": ["free", "basic", "pro"],
+    "features": [
+        { "key": "extra", "default_plans": ["pro"] }
+    ],
+    "permissions": [
+        { "key": "gamma.view", "label": "permissions.gamma_view" },
+        { "key": "gamma.manage", "label": "permissions.gamma_manage" }
+    ],
+    "fields": [
+        { "key": "gamma.secret", "label": "fields.gamma_secret" }
+    ],
+    "role_defaults": {
+        "principal": ["gamma.view", "gamma.manage"],
+        "teacher": ["gamma.view"]
+    },
+    "field_defaults": {
+        "principal": { "gamma.secret": "view" }
+    },
+    "menu": [
+        { "key": "gamma", "label": "menu.gamma", "path": "/gamma", "icon": "box", "permission": "gamma.view", "group": "people" },
+        { "key": "gamma-admin", "label": "menu.gamma_admin", "path": "/gamma/admin", "icon": "settings", "permission": "gamma.manage" }
+    ]
+}

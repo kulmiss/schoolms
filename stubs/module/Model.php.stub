@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\{{Name}}\Models;
+
+use App\Models\Concerns\BelongsToSchool;
+use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\RecordsActivity;
+use App\Tenancy\SchoolBuilder;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Modules\{{Name}}\Database\Factories\{{Name}}ItemFactory;
+
+/**
+ * One row of the {{title}} module. BelongsToSchool tags it with the school and hides
+ * other schools' rows; RecordsActivity writes it to the activity log.
+ *
+ * @property int $id
+ * @property string $ulid
+ * @property string $name
+ */
+#[UseEloquentBuilder(SchoolBuilder::class)]
+#[UseFactory({{Name}}ItemFactory::class)]
+class {{Name}}Item extends Model
+{
+    /** @use HasFactory<{{Name}}ItemFactory> */
+    use BelongsToSchool, HasFactory, HasPublicId, RecordsActivity;
+
+    protected $table = '{{table}}';
+
+    protected $fillable = ['school_id', 'name'];
+}

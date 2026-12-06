@@ -160,9 +160,13 @@ final class SuperAdminTest extends TestCase
         $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')
             ->assertForbidden()->assertJsonPath('code', 'school_suspended');
 
-        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'closed', 'reason' => 'Bye'])->assertStatus(422);
-        $this->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Sorted'])->assertOk();
+        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Sorted'])->assertOk();
         $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')->assertOk();
+
+        // Closing is final (D170): nothing can change a closed school any more.
+        $this->switchTo($owner)->fromApp()->patchJson("/api/v1/platform/schools/$id", ['status' => 'closed', 'reason' => 'Bye'])->assertOk();
+        $this->patchJson("/api/v1/platform/schools/$id", ['status' => 'active', 'reason' => 'Back'])->assertStatus(409);
+        $this->switchTo($this->schoolOwner)->fromApp()->getJson('/api/v1/branches')->assertForbidden();
     }
 
     public function test_plans_limits_are_edited_and_logged(): void
@@ -204,7 +208,7 @@ final class SuperAdminTest extends TestCase
         $id = $this->school->ulid;
         $this->putJson("/api/v1/platform/schools/$id/features", ['key' => 'alpha', 'enabled' => false])->assertOk()->assertJsonPath('enabled', false);
         $detail = collect($this->getJson("/api/v1/platform/schools/$id")->json('features'))->firstWhere('key', 'alpha');
-        $this->assertSame(['key' => 'alpha', 'module' => $detail['module'], 'enabled' => false, 'school_switch' => false], $detail);
+        $this->assertSame(['key' => 'alpha', 'core' => false, 'module' => $detail['module'], 'enabled' => false, 'school_switch' => false], $detail);
 
         $this->putJson('/api/v1/platform/features', ['scope' => 'global', 'key' => 'nope', 'enabled' => true])->assertStatus(422);
         $this->putJson('/api/v1/platform/features', ['scope' => 'plan', 'key' => 'alpha', 'enabled' => true])->assertStatus(422);

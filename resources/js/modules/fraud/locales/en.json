@@ -1,0 +1,31 @@
+{
+  "fraud": {
+    "menu": "Fraud alerts",
+    "title": "Fraud alerts",
+    "description": "Things that may need a look. Only you (and people you allow) see this page.",
+    "alerts": "Alerts",
+    "unseen_one": "{{count}} new",
+    "unseen_other": "{{count}} new",
+    "seen": "Mark as seen",
+    "seenAll": "Mark all as seen",
+    "none": "No alerts. Good.",
+    "newer": "Newer",
+    "older": "Older",
+    "text": {
+      "mark_change": "{{name}} approved a change of a published mark by {{points}} points: {{label}}",
+      "mark_pass_fail": "{{name}} approved a change of a published grade from pass to fail or back: {{label}}",
+      "deletions": "{{name}} deleted {{count}} records within one hour",
+      "void_after_closing": "{{name}} voided a receipt after its day was closed: {{label}}",
+      "many_voids": "{{name}} voided {{count}} receipts in one day"
+    },
+    "limits": {
+      "title": "When to alert",
+      "help": "Change these numbers to suit your school.",
+      "markPoints": "A published mark changes by more than (points of 100)",
+      "deletions": "Deletions by one person within one hour",
+      "voids": "Voided receipts by one person in one day",
+      "save": "Save",
+      "saved": "Saved."
+    }
+  }
+}

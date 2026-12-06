@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\{{Name}}\Providers;
+
+use App\Modules\ModuleServiceProvider;
+
+/** Loads the {{title}} module: migrations, texts and routes (see docs/modules.md). */
+final class {{Name}}ServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleKey(): string
+    {
+        return '{{key}}';
+    }
+}

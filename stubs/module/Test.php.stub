@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\{{Name}}\Tests;
+
+use App\Access\DefaultRoles;
+use App\Features\Features;
+use App\Features\SwitchScope;
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+final class {{Name}}Test extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private User $owner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->school = $this->makeSchool();
+        $this->owner = $this->withRole($this->school, DefaultRoles::OWNER);
+        $this->actingAs($this->owner)->fromApp();
+    }
+
+    public function test_the_owner_adds_lists_and_deletes(): void
+    {
+        $id = $this->postJson('/api/v1/{{path}}', ['name' => 'First'])->assertCreated()->json('id');
+        $this->postJson('/api/v1/{{path}}', ['name' => ''])->assertUnprocessable();
+
+        $this->getJson('/api/v1/{{path}}')->assertOk()->assertJsonPath('data.0.name', 'First')->assertJsonCount(1, 'data');
+        $this->deleteJson("/api/v1/{{path}}/$id")->assertOk();
+        $this->getJson('/api/v1/{{path}}')->assertJsonCount(0, 'data');
+    }
+
+    public function test_rights_come_from_the_role(): void
+    {
+        $teacher = $this->withRole($this->school, DefaultRoles::TEACHER);
+        $this->switchTo($teacher)->fromApp()->getJson('/api/v1/{{path}}')->assertOk();
+        $this->postJson('/api/v1/{{path}}', ['name' => 'X'])->assertForbidden();
+
+        $parent = $this->withRole($this->school, DefaultRoles::PARENT);
+        $this->switchTo($parent)->fromApp()->getJson('/api/v1/{{path}}')->assertForbidden();
+    }
+
+    public function test_other_schools_never_see_the_rows(): void
+    {
+        $id = $this->postJson('/api/v1/{{path}}', ['name' => 'Ours'])->assertCreated()->json('id');
+
+        $other = $this->makeSchool();
+        $this->switchTo($this->withRole($other, DefaultRoles::OWNER))->fromApp();
+        $this->getJson('/api/v1/{{path}}')->assertJsonCount(0, 'data');
+        $this->deleteJson("/api/v1/{{path}}/$id")->assertNotFound();
+    }
+
+    public function test_switched_off_the_module_is_gone(): void
+    {
+        app(Features::class)->set(SwitchScope::SchoolPreference, $this->school->id, '{{key}}', false);
+        $this->getJson('/api/v1/{{path}}')->assertForbidden();
+    }
+}

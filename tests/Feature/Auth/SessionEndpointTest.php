@@ -39,6 +39,8 @@ final class SessionEndpointTest extends TestCase
             ->assertJsonPath('me.school', [
                 'timezone' => 'Africa/Addis_Ababa', 'calendar' => 'ethiopian', 'date_format' => 'DD.MM.YYYY', 'currency' => 'ETB',
                 'status' => 'active',
+                'week_start' => $school->week_start,
+                'weekend_days' => $school->weekend_days ?? [],
             ]);
     }
 }

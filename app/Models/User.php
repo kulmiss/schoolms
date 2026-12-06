@@ -35,6 +35,10 @@ use Laravel\Sanctum\HasApiTokens;
  * @property list<string>|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_slot
+ * @property Carbon|null $whats_new_seen_at the newest "What's new" post this person has seen
+ * @property Carbon|null $tour_seen_at when the person finished or closed the guided tour (Phase 9)
+ * @property Carbon|null $app_installed_at when the person installed the app, as their device told us
+ * @property Carbon|null $checklist_hidden_at when the person hid the "Getting started" list
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -58,6 +62,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_slot' => 'integer',
+            'whats_new_seen_at' => 'datetime',
+            'tour_seen_at' => 'datetime',
+            'app_installed_at' => 'datetime',
+            'checklist_hidden_at' => 'datetime',
         ];
     }
 

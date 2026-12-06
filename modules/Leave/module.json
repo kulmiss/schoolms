@@ -1,0 +1,24 @@
+{
+    "key": "leave",
+    "name": "Staff leave",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Leave\\Providers\\LeaveServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "leave.request", "label": "permissions.leave_request" },
+        { "key": "leave.approve", "label": "permissions.leave_approve" }
+    ],
+    "role_defaults": {
+        "principal": ["leave.request", "leave.approve"],
+        "vice_principal": ["leave.request", "leave.approve"],
+        "registrar": ["leave.request"],
+        "accountant": ["leave.request"],
+        "teacher": ["leave.request"]
+    },
+    "settings": {},
+    "menu": [
+        { "key": "leave", "label": "leave.menu", "path": "/leave", "icon": "leave", "permission": "leave.request", "group": "people" }
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "permissions.certificates_view": "See certificates and letters",
+    "permissions.certificates_issue": "Give certificates and letters to students",
+    "permissions.certificates_manage": "Change the certificate and letter templates",
+    "recycle.types.certificate_template": "Certificate and letter templates"
+}

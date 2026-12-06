@@ -17,3 +17,12 @@ export function adminDateTime(iso: string): string {
     timeStyle: 'short',
   }).format(new Date(iso))
 }
+
+/** A calendar day (YYYY-MM-DD) with no time: shown as it is, in any time zone. */
+export function adminDay(isoDay: string | null): string {
+  if (!isoDay) return ''
+  return new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDay}T00:00:00Z`))
+}

@@ -22,12 +22,127 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 export { expect }
 
 export async function signIn(page: Page, login: string) {
+  track(page)
   await page.goto('/sign-in')
   await page.getByLabel('Email, phone or username').fill(login)
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   // Wait until the app has moved on, so the next page opens signed in.
   await page.waitForURL((url) => !url.pathname.startsWith('/sign-in'))
+  await settle(page)
+}
+
+const pending = new WeakMap<Page, Set<unknown>>()
+
+/** Opens another page once the current one has finished loading. */
+export async function go(page: Page, path: string) {
+  await settle(page)
+  await page.goto(path)
+}
+
+/** Starts counting the page's open requests (once per page). */
+export function track(page: Page) {
+  if (pending.has(page)) return
+  const open = new Set<unknown>()
+  pending.set(page, open)
+  page.on('request', (r) => open.add(r))
+  page.on('requestfinished', (r) => open.delete(r))
+  page.on('requestfailed', (r) => open.delete(r))
+}
+
+/**
+ * Waits until the page has had no open request for a short while. Leaving a page while it
+ * still loads makes Firefox and WebKit log "aborted" errors, which would hide real ones.
+ * (The app changes pages without a full reload, so the browser's own "network idle" is not enough.)
+ */
+export async function settle(page: Page) {
+  track(page)
+  const open = pending.get(page) ?? new Set()
+  let quietSince = Date.now()
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    if (open.size > 0) quietSince = Date.now()
+    else if (Date.now() - quietSince >= 400) return
+    await page.waitForTimeout(50)
+  }
+  throw new Error(`The page still had ${open.size} open request(s) after 15 s.`)
+}
+
+/**
+ * The page never scrolls sideways (phones and tablets included). When it does, the message names
+ * the elements that stick out past the right edge, deepest first, so the cause is easy to find.
+ */
+export async function fitsScreen(page: Page) {
+  await settle(page)
+  // The real screen width: on phones the page's own width grows with content that is too wide.
+  const screen = page.viewportSize()?.width ?? 0
+  const result = await page.evaluate((screenWidth) => {
+    const width = screenWidth || window.innerWidth
+    const out: string[] = []
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const box = el.getBoundingClientRect()
+      if (box.width === 0 || box.right <= width + 1) continue
+      // Inside a box that scrolls or clips sideways: it does not widen the page.
+      let clipped = false
+      for (
+        let up = el.parentElement;
+        up && up !== document.body;
+        up = up.parentElement
+      ) {
+        if (getComputedStyle(up).overflowX !== 'visible') {
+          clipped = true
+          break
+        }
+      }
+      if (clipped) continue
+      // Only the deepest: an element whose children all fit is the one that sticks out.
+      const child = Array.from(el.children).some(
+        (c) => c.getBoundingClientRect().right > width + 1
+      )
+      if (child) continue
+      const cls = typeof el.className === 'string' ? el.className : ''
+      out.push(
+        `${el.tagName.toLowerCase()}.${cls.split(' ').slice(0, 6).join('.')} right=${Math.round(box.right)}`
+      )
+      if (out.length === 5) break
+    }
+    const overflow = () => document.documentElement.scrollWidth - width
+    // Nothing found by its box: hide parts of the page one by one, going deeper into the part
+    // whose hiding removes the overflow, and name the deepest such part.
+    if (out.length === 0 && overflow() > 1) {
+      let node: Element = document.body
+      for (let depth = 0; depth < 40; depth++) {
+        let culprit: Element | null = null
+        for (const child of Array.from(node.children)) {
+          if (!(child instanceof HTMLElement)) continue
+          const before = child.style.display
+          child.style.display = 'none'
+          const fixed = overflow() <= 1
+          child.style.display = before
+          if (fixed) {
+            culprit = child
+            break
+          }
+        }
+        if (!culprit) break
+        node = culprit
+      }
+      if (node !== document.body) {
+        const cls = typeof node.className === 'string' ? node.className : ''
+        const box = node.getBoundingClientRect()
+        out.push(
+          `hidden test: ${node.tagName.toLowerCase()}.${cls.split(' ').slice(0, 8).join('.')} ` +
+            `left=${Math.round(box.left)} width=${Math.round(box.width)} ` +
+            `text="${(node.textContent ?? '').trim().slice(0, 60)}"`
+        )
+      }
+    }
+    return { overflow: overflow(), out }
+  }, screen)
+  expect(
+    result.overflow,
+    `page wider than the screen; sticking out: ${result.out.join(' | ') || 'nothing found'}`
+  ).toBeLessThanOrEqual(1)
 }
 
 // Shared by all test processes: the server refuses the same code twice (replay protection).

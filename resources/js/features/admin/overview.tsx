@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { get } from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { type Widget, WidgetCard } from '@/features/dashboard/widgets'
 import { AdminPage } from './admin-page'
 import { type Overview, type SchoolStatus } from './types'
 
@@ -12,6 +13,11 @@ export function AdminOverview() {
     queryFn: () => get<Overview>('/platform/overview'),
   })
   const data = overview.data
+  const charts = useQuery({
+    queryKey: ['platform', 'overview-charts'],
+    queryFn: () =>
+      get<{ currency: string; widgets: Widget[] }>('/platform/overview/charts'),
+  })
 
   const tiles = [
     { label: t('admin.overview.schools'), value: data?.schools },
@@ -74,6 +80,15 @@ export function AdminOverview() {
           </CardContent>
         </Card>
       </div>
+      {charts.data && (
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+          {charts.data.widgets.map((w) => (
+            <div key={w.key} className='min-w-0'>
+              <WidgetCard widget={w} currency={charts.data.currency} />
+            </div>
+          ))}
+        </div>
+      )}
     </AdminPage>
   )
 }

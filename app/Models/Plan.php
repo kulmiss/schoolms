@@ -20,6 +20,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $max_staff
  * @property int|null $storage_mb
  * @property bool $is_active
+ * @property int|null $price_a monthly price in US cents, region A (null = not for sale)
+ * @property int|null $price_b
+ * @property int|null $price_c
+ * @property int|null $pack_a monthly price of one extra 500-student pack, region A (null = no packs)
+ * @property int|null $pack_b
+ * @property int|null $pack_c
  */
 class Plan extends Model
 {
@@ -28,7 +34,10 @@ class Plan extends Model
 
     public const FREE = 'free';
 
-    protected $fillable = ['key', 'name', 'sort', 'max_students', 'max_branches', 'max_staff', 'storage_mb', 'is_active'];
+    public const PRICES = ['price_a', 'price_b', 'price_c', 'pack_a', 'pack_b', 'pack_c'];
+
+    protected $fillable = ['key', 'name', 'sort', 'max_students', 'max_branches', 'max_staff', 'storage_mb', 'is_active',
+        'price_a', 'price_b', 'price_c', 'pack_a', 'pack_b', 'pack_c'];
 
     protected function casts(): array
     {
@@ -39,6 +48,24 @@ class Plan extends Model
             'max_staff' => 'integer',
             'storage_mb' => 'integer',
             'is_active' => 'boolean',
+            'price_a' => 'integer',
+            'price_b' => 'integer',
+            'price_c' => 'integer',
+            'pack_a' => 'integer',
+            'pack_b' => 'integer',
+            'pack_c' => 'integer',
         ];
+    }
+
+    /** Monthly price in US cents for a price region (A, B or C); null = not for sale there. */
+    public function monthlyPrice(string $region): ?int
+    {
+        return $this->getAttribute('price_'.strtolower($region));
+    }
+
+    /** Monthly price of one extra 500-student pack; null = this plan has no packs there. */
+    public function packPrice(string $region): ?int
+    {
+        return $this->getAttribute('pack_'.strtolower($region));
     }
 }

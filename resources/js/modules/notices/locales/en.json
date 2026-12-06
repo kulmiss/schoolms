@@ -1,0 +1,98 @@
+{
+  "notices": {
+    "menu": "Notices",
+    "title": "Notices",
+    "description": "Notices from the school, and notices you send.",
+    "new": "New notice",
+    "tabs": {
+      "inbox": "For me",
+      "sent": "Sent",
+      "groups": "Groups"
+    },
+    "none": "No notices yet.",
+    "noneSent": "You have not sent a notice yet.",
+    "seeAll": "You see every notice of the school.",
+    "unread": "New",
+    "hasFile": "Has a file",
+    "newer": "Newer",
+    "older": "Older",
+    "fromOn": "{{from}} · {{when}}",
+    "to": "To: {{list}}",
+    "readCount": "{{read}} of {{total}} read",
+    "as": {
+      "parent": "Parent",
+      "student": "Student",
+      "staff": "Staff"
+    },
+    "notify": {
+      "new": "New notice from the school"
+    },
+    "compose": {
+      "title": "Title",
+      "body": "Notice",
+      "who": "Who gets it",
+      "whole": "Whole school",
+      "allStaff": "All staff",
+      "teacherHelp": "You can send to the classes you teach.",
+      "section": "{{class}} {{section}}",
+      "groups": "Groups",
+      "oneParent": "One parent",
+      "parentSearch": "Type 2 letters of the name",
+      "noParent": "No parent with an account found.",
+      "parentOf": "{{name}} (parent of {{children}})",
+      "removeParent": "Take {{name}} off",
+      "reach": "Send to",
+      "parents": "Parents",
+      "students": "Students (their own account)",
+      "staffToo": "Staff too (whole school)",
+      "file": "File (optional)",
+      "fileHelp": "One PDF or picture, up to 5 MB. Only the people who get the notice can open it.",
+      "needText": "Write a title and the notice.",
+      "needTarget": "Choose who gets the notice.",
+      "fileTooBig": "The file is bigger than 5 MB.",
+      "send": "Send",
+      "sent_one": "Sent to {{count}} person.",
+      "sent_other": "Sent to {{count}} people."
+    },
+    "view": {
+      "gone": "This notice cannot be found.",
+      "file": "Open the file",
+      "fileName": "notice-file",
+      "readers": "Who read it",
+      "remind": "Send again to people who have not read it",
+      "reminded_one": "Sent again to {{count}} person.",
+      "reminded_other": "Sent again to {{count}} people.",
+      "remindedAt": "Last sent again: {{when}}",
+      "name": "Name",
+      "as": "As",
+      "readAt": "Read",
+      "notYet": "Not yet"
+    },
+    "groups": {
+      "help": "A group is a list of students and staff, for example a team or a bus route. A notice to a group reaches its staff and the parents of its students.",
+      "name": "Group name",
+      "add": "Add group",
+      "none": "No groups yet.",
+      "counts": "{{students}} students · {{staff}} staff",
+      "edit": "Change",
+      "remove": "Delete",
+      "removeTitle": "Delete this group?",
+      "removeDesc": "Notices already sent keep its name.",
+      "editTitle": "Change the group",
+      "find": "Add students or staff (type 2 letters)",
+      "nobody": "Nobody found.",
+      "student": "{{name}} ({{number}})",
+      "staffMember": "{{name}} (staff)",
+      "members": "People in the group",
+      "empty": "Nobody in this group yet.",
+      "take": "Take {{name}} off",
+      "save": "Save",
+      "saved": "Group saved."
+    },
+    "portal": {
+      "title": "Notices",
+      "unread": "New",
+      "latest": "Latest"
+    }
+  }
+}

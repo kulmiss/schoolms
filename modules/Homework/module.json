@@ -1,0 +1,25 @@
+{
+    "key": "homework",
+    "name": "Homework",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Homework\\Providers\\HomeworkServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "homework.post", "label": "permissions.homework_post" },
+        { "key": "homework.manage", "label": "permissions.homework_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["homework.post", "homework.manage"],
+        "vice_principal": ["homework.post", "homework.manage"],
+        "registrar": ["homework.post"],
+        "teacher": ["homework.post"]
+    },
+    "settings": {
+        "homework.reminder_hour": { "default": 17, "rules": ["integer", "min:0", "max:23"] }
+    },
+    "menu": [
+        { "key": "homework", "label": "homework.menu", "path": "/homework", "icon": "homework", "permission": "homework.post", "group": "teaching" }
+    ]
+}

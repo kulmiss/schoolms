@@ -1,0 +1,23 @@
+{
+    "key": "quizzes",
+    "name": "Quizzes",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Quizzes\\Providers\\QuizzesServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "quizzes.create", "label": "permissions.quizzes_create" },
+        { "key": "quizzes.manage", "label": "permissions.quizzes_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["quizzes.create", "quizzes.manage"],
+        "vice_principal": ["quizzes.create", "quizzes.manage"],
+        "registrar": ["quizzes.create"],
+        "teacher": ["quizzes.create"]
+    },
+    "settings": {},
+    "menu": [
+        { "key": "quizzes", "label": "quizzes.menu", "path": "/quizzes", "icon": "quiz", "permission": "quizzes.create", "group": "teaching" }
+    ]
+}

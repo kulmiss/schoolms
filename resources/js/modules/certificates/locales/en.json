@@ -1,0 +1,111 @@
+{
+  "certificates": {
+    "menu": "Certificates",
+    "title": "Certificates and letters",
+    "description": "Give certificates and letters to students, with your school's logo and colour.",
+    "tabs": {
+      "give": "Give",
+      "given": "Given",
+      "templates": "Templates"
+    },
+    "kind": {
+      "certificate": "Certificate",
+      "letter": "Letter"
+    },
+    "template": "Template",
+    "chooseTemplate": "Choose a template",
+    "section": "Class",
+    "orSearch": "Or find a student (also former students)",
+    "searchHint": "Type at least 2 letters.",
+    "noStudents": "No students here.",
+    "pickAll": "Pick everyone in this list",
+    "picked_one": "{{count}} student picked",
+    "picked_other": "{{count}} students picked",
+    "preview": "Preview",
+    "previewHelp": "A sample for the first picked student. Nothing is saved.",
+    "give_one": "Give to {{count}} student",
+    "give_other": "Give to {{count}} students",
+    "given_one": "Done: {{first}}.",
+    "given_other": "Done: {{first}} to {{last}}.",
+    "former": "former student",
+    "find": "Find by name or number",
+    "allKinds": "All",
+    "number": "Number",
+    "student": "Student",
+    "paper": "Paper",
+    "date": "Date",
+    "print": "Print",
+    "printFor": "Print {{number}}",
+    "withdraw": "Withdraw",
+    "withdrawFor": "Withdraw {{number}}",
+    "withdrawHelp": "The paper stays in the list, marked as not valid, and its number is never used again.",
+    "reason": "Reason",
+    "withdrawn": "Withdrawn",
+    "withdrawnDone": "Withdrawn.",
+    "none": "Nothing given yet.",
+    "page": "Page {{page}} of {{last}}",
+    "previous": "Previous",
+    "next": "Next",
+    "add": "Add template",
+    "edit": "Change",
+    "editFor": "Change {{name}}",
+    "delete": "Delete",
+    "deleteFor": "Delete {{name}}",
+    "deleteHelp": "Delete the template {{name}}? Papers already given stay as they are. You can restore it from the recycle bin.",
+    "ready": "Ready template",
+    "name": "Name (only you see it)",
+    "heading": "Heading on the paper",
+    "body": "Text",
+    "bodyHelpCertificate": "Printed under the student's name.",
+    "bodyHelpLetter": "Leave an empty line between paragraphs.",
+    "insert": "Add a placeholder:",
+    "signers": "Signature lines (up to 3)",
+    "signer": "Signature line {{n}}",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "placeholder": {
+      "student_name": "Full name",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "student_number": "Student number",
+      "date_of_birth": "Date of birth",
+      "class": "Class",
+      "section": "Class and section",
+      "year": "School year",
+      "admitted_on": "Admission date",
+      "left_on": "Leaving date",
+      "he_she": "he / she",
+      "He_She": "He / She",
+      "him_her": "him / her",
+      "his_her": "his / her",
+      "His_Her": "His / Her",
+      "school_name": "School name",
+      "today": "Today's date",
+      "number": "Paper number"
+    },
+    "size": "Paper size",
+    "kindLabel": "Type"
+  },
+  "activity": {
+    "actions": {
+      "certificate": {
+        "issued": "Gave papers: {{label}}",
+        "revoked": "Withdrew a paper: {{label}}"
+      },
+      "certificate_template": {
+        "created": "Added a template: {{label}}",
+        "updated": "Changed a template: {{label}}",
+        "deleted": "Deleted a template: {{label}}",
+        "restored": "Restored a template: {{label}}"
+      }
+    },
+    "things": {
+      "certificate": "certificate or letter",
+      "certificate_template": "certificate template"
+    },
+    "fields": {
+      "count": "How many",
+      "numbers": "Numbers"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+    "key": "staff",
+    "name": "Staff records",
+    "version": "1.0.0",
+    "core": true,
+    "provider": "Modules\\Staff\\Providers\\StaffServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "staff.view", "label": "permissions.staff_view" },
+        { "key": "staff.manage", "label": "permissions.staff_manage" }
+    ],
+    "fields": [
+        { "key": "staff.personal", "label": "fields.staff_personal" },
+        { "key": "staff.bank", "label": "fields.staff_bank" },
+        { "key": "staff.documents", "label": "fields.staff_documents" }
+    ],
+    "role_defaults": {
+        "principal": ["staff.view", "staff.manage"],
+        "vice_principal": ["staff.view"],
+        "registrar": ["staff.view", "staff.manage"],
+        "accountant": ["staff.view"]
+    },
+    "field_defaults": {
+        "principal": { "staff.personal": "view", "staff.documents": "view" },
+        "registrar": { "staff.personal": "edit", "staff.documents": "edit" },
+        "accountant": { "staff.personal": "view", "staff.bank": "edit" }
+    },
+    "menu": [
+        { "key": "staff", "label": "nav.staff", "path": "/staff", "icon": "id", "permission": "staff.view", "group": "people" }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "key": "idcards",
+    "name": "ID cards",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": ["academic", "students"],
+    "provider": "Modules\\IdCards\\Providers\\IdCardsServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "idcards.print", "label": "permissions.idcards_print" }
+    ],
+    "role_defaults": {
+        "principal": ["idcards.print"],
+        "vice_principal": ["idcards.print"],
+        "registrar": ["idcards.print"]
+    },
+    "settings": {
+        "idcards.template": { "default": "classic", "rules": ["string", "in:classic,vertical,minimal"] },
+        "idcards.valid_until": { "default": null, "rules": ["nullable", "date_format:Y-m-d"] },
+        "idcards.back_text": { "default": null, "rules": ["nullable", "string", "max:200"] },
+        "idcards.contact": { "default": null, "rules": ["nullable", "string", "max:120"] }
+    },
+    "menu": [
+        { "key": "idcards", "label": "idcards.menu", "path": "/id-cards", "icon": "card", "permission": "idcards.print", "group": "people" }
+    ]
+}

@@ -1,0 +1,102 @@
+{
+  "portal": {
+    "menu": "My children",
+    "title": "My children",
+    "description": "Today, fees, results and news from the school.",
+    "simple": "Simple view",
+    "noChildren": "No children are linked to your account. Please ask the school.",
+    "children": "Choose a child",
+    "childIn": "{{name}} · {{place}}",
+    "more": "See more",
+    "fees": {
+      "title": "Fees",
+      "owed": "{{name}} still has {{amount}} to pay.",
+      "charges": "Fees",
+      "what": "What",
+      "due": "Due",
+      "amount": "Amount",
+      "paid": "Paid",
+      "left": "To pay",
+      "late": "Late",
+      "receipts": "Receipts",
+      "noReceipts": "No payments yet.",
+      "voided": "Cancelled",
+      "receipt": "Receipt"
+    },
+    "results": {
+      "title": "Results",
+      "held": "Results are held until the fees are paid.",
+      "none": "No results this year yet.",
+      "chart": "Average, exam by exam",
+      "average": "Average {{value}}% {{grade}}",
+      "position": "Position {{rank}}",
+      "subjects": "Subjects in {{exam}}",
+      "subject": "Subject",
+      "grade": "Grade",
+      "cards": "Report cards",
+      "card": "Report card · {{period}}"
+    },
+    "attendance": {
+      "title": "Attendance",
+      "month": "Month",
+      "totals": "Present {{present}} · Absent {{absent}} · Late {{late}} · Excused {{excused}}",
+      "none": "No marks this month."
+    },
+    "requestsMenu": "Parent requests",
+    "requests": {
+      "title": "Requests to the school",
+      "ask": "Ask the school",
+      "child": "Child",
+      "what": "What do you need?",
+      "absence": "An absence (leave) for some days",
+      "letter": "A letter",
+      "from": "First day",
+      "to": "Last day",
+      "type": "Letter type",
+      "choose": "Choose…",
+      "reason": "Why? (short)",
+      "needReason": "Write the reason.",
+      "send": "Send",
+      "sent": "Sent to the school.",
+      "letterOf": "Letter: {{letter}}",
+      "absenceOn": "Absence on {{day}}",
+      "absenceFrom": "Absence {{from}} – {{to}}",
+      "answer": "Answer: {{note}}",
+      "download": "Letter",
+      "status": {
+        "waiting": "Waiting",
+        "approved": "Approved",
+        "refused": "Refused"
+      },
+      "inboxTitle": "Parent requests",
+      "inboxHelp": "Absences and letters parents ask for. Approving an absence does not change attendance.",
+      "showAll": "Show answered too",
+      "none": "Nothing waiting.",
+      "byOn": "From {{parent}} · {{when}}",
+      "note": "Answer (optional)",
+      "approve": "Approve",
+      "issue": "Issue the letter",
+      "refuse": "Refuse",
+      "answered": "Answered.",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "meMenu": "My school",
+    "meTitle": "My school",
+    "meDescription": "Today's lessons, attendance, results and news.",
+    "notStudent": "Your account is not linked to a student. Please ask the school.",
+    "week": {
+      "title": "My week",
+      "none": "No lessons in the timetable yet.",
+      "days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
+    }
+  }
+}

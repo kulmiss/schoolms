@@ -12,6 +12,7 @@ use App\Models\Plan;
 use App\Models\School;
 use App\Modules\ModuleRegistry;
 use App\Platform\PlatformAudit;
+use App\Platform\SchoolRetention;
 use App\Tenancy\CurrentSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,8 +25,8 @@ use Illuminate\Validation\Rule;
  */
 final class SchoolController extends PlatformController
 {
-    /** Status values Super Admin may set here. "closed" belongs to the closure flow (Phase 8). */
-    private const STATUSES = [School::STATUS_ACTIVE, School::STATUS_READ_ONLY, School::STATUS_SUSPENDED];
+    /** Status values Super Admin may set here. "closed" is final (D170: its data is deleted later). */
+    private const STATUSES = [School::STATUS_ACTIVE, School::STATUS_READ_ONLY, School::STATUS_SUSPENDED, School::STATUS_CLOSED];
 
     public function __construct(
         private readonly CurrentSchool $context,
@@ -36,7 +37,7 @@ final class SchoolController extends PlatformController
     {
         $data = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in([...self::STATUSES, School::STATUS_CLOSED])],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
             'plan' => ['nullable', 'string', 'max:32'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -94,6 +95,7 @@ final class SchoolController extends PlatformController
             foreach ($keys as $key) {
                 $moduleList[] = [
                     'key' => $key,
+                    'core' => $module->core && $key === $module->key,
                     'module' => $module->name,
                     'enabled' => $features->enabled($key, $school),
                     'school_switch' => $switches[$key] ?? null,
@@ -108,6 +110,14 @@ final class SchoolController extends PlatformController
             'calendar' => $school->calendar,
             'setup_completed' => $school->setup_completed_at !== null,
             'features' => $moduleList,
+            // This school's own maintenance (D171), even when its end time has passed.
+            'maintenance' => $school->maintenance_at === null ? null : [
+                'message' => (string) $school->maintenance_message,
+                'until' => $school->maintenance_until?->toIso8601ZuluString(),
+            ],
+            // D170: when a closed school's data is deleted for good (null = keep).
+            'delete_data_on' => $school->delete_data_on?->toDateString(),
+            'data_deleted' => $school->data_deleted_at !== null,
         ]);
     }
 
@@ -118,6 +128,8 @@ final class SchoolController extends PlatformController
         $data = $request->validate([
             'plan' => ['sometimes', 'string', Rule::exists('plans', 'key')],
             'status' => ['sometimes', Rule::in(self::STATUSES)],
+            // D170: when closing, keep the data this many days (default 90); null = keep it.
+            'keep_days' => ['sometimes', 'nullable', 'integer', 'min:'.SchoolRetention::MIN_DAYS, 'max:3650'],
             'reason' => ['required', 'string', 'min:3', 'max:500'],
         ]);
 
@@ -143,12 +155,26 @@ final class SchoolController extends PlatformController
                 if ($old !== $plan->key) {
                     $school->plan_id = $plan->id;
                     $changes['plan'] = ['old' => $old, 'new' => $plan->key];
+
+                    // A plan set by hand has no end date and no invoice (billing uses "activate").
+                    if ($school->plan_ends_on !== null) {
+                        $changes['ends_on'] = ['old' => $school->plan_ends_on->toDateString(), 'new' => null];
+                    }
+
+                    $school->forceFill(['billing_period' => null, 'plan_ends_on' => null, 'plan_packs' => 0, 'plan_reminded' => null, 'billing_lapsed_at' => null]);
                 }
             }
 
             if (array_key_exists('status', $data) && $school->status !== $data['status']) {
                 $changes['status'] = ['old' => $school->status, 'new' => $data['status']];
                 $school->status = $data['status'];
+
+                if ($data['status'] === School::STATUS_CLOSED) {
+                    $keep = array_key_exists('keep_days', $data) ? $data['keep_days'] : SchoolRetention::DEFAULT_DAYS;
+                    $deleteOn = $keep === null ? null : SchoolRetention::today($school)->addDays((int) $keep)->toDateString();
+                    $school->forceFill(['delete_data_on' => $deleteOn, 'delete_warning_sent' => false]);
+                    $changes['delete_data_on'] = ['new' => $deleteOn];
+                }
             }
 
             if ($changes === []) {
@@ -205,6 +231,7 @@ final class SchoolController extends PlatformController
             'status' => $school->status,
             'is_demo' => $school->is_demo,
             'plan' => $school->plan === null ? null : ['key' => $school->plan->key, 'name' => $school->plan->name],
+            'plan_ends_on' => $school->plan_ends_on?->toDateString(),
             'owner' => $school->owner === null ? null : ['name' => $school->owner->name, 'email' => $school->owner->email],
             'created_at' => $school->created_at?->toIso8601ZuluString(),
         ];
@@ -226,6 +253,10 @@ final class SchoolController extends PlatformController
         if ($module === null || ! $registry->has($module)
             || ($feature !== null && ! array_key_exists($feature, $registry->get($module)->features))) {
             abort(422, __('Unknown module or feature.'));
+        }
+
+        if ($feature === null && $registry->get($module)->core) {
+            abort(422, __('Core modules are always on.'));
         }
     }
 }

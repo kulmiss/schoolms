@@ -54,10 +54,18 @@ final class ModuleRegistryTest extends TestCase
     {
         $registry = new ModuleRegistry([dirname(__DIR__, 2).'/Fixtures/modules']);
 
-        $this->assertSame(['alpha', 'beta'], array_keys($registry->all()));
+        $this->assertSame(['alpha', 'beta', 'gamma'], array_keys($registry->all()));
         $this->assertSame(['alpha'], $registry->get('beta')->dependsOn);
         $this->assertSame(['reports' => ['pro']], $registry->get('alpha')->features);
         $this->assertSame('alpha.view', $registry->get('alpha')->menu[0]['permission']);
+        $this->assertSame('school', $registry->get('alpha')->menu[0]['group'], 'Menu items without a group go to "school".');
+        $this->assertFalse($registry->get('alpha')->core);
+
+        $gamma = $registry->get('gamma');
+        $this->assertTrue($gamma->core);
+        $this->assertSame(['principal' => ['gamma.view', 'gamma.manage'], 'teacher' => ['gamma.view']], $gamma->roleDefaults);
+        $this->assertSame(['principal' => ['gamma.secret' => 'view']], $gamma->fieldDefaults);
+        $this->assertSame('people', $gamma->menu[0]['group']);
     }
 
     public function test_an_empty_or_missing_folder_gives_no_modules(): void
@@ -108,5 +116,42 @@ final class ModuleRegistryTest extends TestCase
     {
         $this->expectExceptionMessage('Invalid JSON');
         new ModuleRegistry([$this->folder(['A' => '{not json'])]);
+    }
+
+    public function test_modules_declare_their_own_school_settings(): void
+    {
+        $registry = new ModuleRegistry([$this->folder([
+            'A' => $this->module('aa', ['settings' => ['aa.mode' => ['default' => 'daily', 'rules' => ['string', 'in:daily,period']]]]),
+            'B' => $this->module('bb', ['settings' => ['bb.limit' => ['default' => null, 'rules' => ['nullable', 'integer']]]]),
+        ])]);
+
+        $this->assertSame([
+            'aa.mode' => ['default' => 'daily', 'rules' => ['string', 'in:daily,period']],
+            'bb.limit' => ['default' => null, 'rules' => ['nullable', 'integer']],
+        ], $registry->settings());
+    }
+
+    public function test_a_setting_must_belong_to_its_module(): void
+    {
+        $this->expectExceptionMessage('must start with "aa."');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', ['settings' => ['students.mode' => ['default' => 1, 'rules' => ['integer']]]])])]);
+    }
+
+    public function test_a_setting_needs_a_default_and_rules(): void
+    {
+        $this->expectExceptionMessage('needs a default and a list of rules');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', ['settings' => ['aa.mode' => ['rules' => ['string']]]])])]);
+    }
+
+    public function test_a_menu_item_may_only_need_a_feature_of_its_own_module(): void
+    {
+        $menu = fn (string $feature): array => ['features' => [['key' => 'qr', 'default_plans' => []]], 'menu' => [
+            ['key' => 'scan', 'label' => 'x', 'path' => '/scan', 'icon' => 'qr', 'feature' => $feature],
+        ]];
+
+        $this->assertSame('qr', (new ModuleRegistry([$this->folder(['A' => $this->module('aa', $menu('qr'))])]))->get('aa')->menu[0]['feature']);
+
+        $this->expectExceptionMessage('needs feature [gps]');
+        new ModuleRegistry([$this->folder(['A' => $this->module('aa', $menu('gps'))])]);
     }
 }

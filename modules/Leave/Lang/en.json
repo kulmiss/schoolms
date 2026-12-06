@@ -1,0 +1,22 @@
+{
+    "permissions.leave_request": "Ask for leave and see own balances",
+    "permissions.leave_approve": "Approve or refuse staff leave, keep the leave types",
+    "leave.notify.new.title": "Leave request: :name",
+    "leave.notify.new.body": ":type, :days working days.",
+    "leave.notify.approved.title": "Your leave is approved",
+    "leave.notify.refused.title": "Your leave is refused",
+    "leave.notify.decided.body": ":type, :days working days.",
+    "Choose a kind of leave.": "Choose a kind of leave.",
+    "The last day must be on or after the first day.": "The last day must be on or after the first day.",
+    "There is no school year for these dates.": "There is no school year for these dates.",
+    "Leave cannot run into the next school year. Ask for two parts.": "Leave cannot run into the next school year. Ask for two parts.",
+    "There are no working days in these dates.": "There are no working days in these dates.",
+    "You already asked for leave on some of these days.": "You already asked for leave on some of these days.",
+    "Only :left days of :type are left this school year; this asks for :days.": "Only :left days of :type are left this school year; this asks for :days.",
+    "Someone else must decide your own leave.": "Someone else must decide your own leave.",
+    "This request was already decided.": "This request was already decided.",
+    "This request cannot be cancelled.": "This request cannot be cancelled.",
+    "Pay for these days is already approved; it cannot be cancelled now.": "Pay for these days is already approved; it cannot be cancelled now.",
+    "Write a name.": "Write a name.",
+    "This name is already used.": "This name is already used."
+}

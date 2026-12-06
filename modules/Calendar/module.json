@@ -1,0 +1,25 @@
+{
+    "key": "calendar",
+    "name": "Calendar",
+    "version": "1.0.0",
+    "core": true,
+    "provider": "Modules\\Calendar\\Providers\\CalendarServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "calendar.view", "label": "permissions.calendar_view" },
+        { "key": "calendar.manage", "label": "permissions.calendar_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["calendar.view", "calendar.manage"],
+        "vice_principal": ["calendar.view", "calendar.manage"],
+        "registrar": ["calendar.view", "calendar.manage"],
+        "accountant": ["calendar.view"],
+        "teacher": ["calendar.view"],
+        "parent": ["calendar.view"],
+        "student": ["calendar.view"]
+    },
+    "menu": [
+        { "key": "calendar", "label": "nav.calendar", "path": "/calendar", "icon": "calendar", "permission": "calendar.view", "group": "school" }
+    ]
+}

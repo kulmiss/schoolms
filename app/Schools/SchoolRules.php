@@ -57,6 +57,8 @@ final class SchoolRules
             'week_start' => ['sometimes', 'integer', 'between:0,6'],
             'weekend_days' => ['sometimes', 'array', 'max:3'],
             'weekend_days.*' => ['integer', 'between:0,6', 'distinct'],
+            // Main colour on report cards, ID cards and certificates: "#1E40AF", or empty for the default.
+            'brand_color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ];
     }
 }

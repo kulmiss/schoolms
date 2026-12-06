@@ -69,6 +69,15 @@ describe('sign in', () => {
     ).toBe('test-token')
   })
 
+  it('fills in the login from the link (the live demo logins on the landing page)', async () => {
+    mockApi(() => guest)
+    renderApp('/sign-in?login=demo.teacher1')
+    expect(
+      await screen.findByLabelText('Email, phone or username')
+    ).toHaveValue('demo.teacher1')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+  })
+
   it('shows a friendly message for a Google error in the link', async () => {
     mockApi(() => guest)
     renderApp('/sign-in?error=no_account')
@@ -328,6 +337,37 @@ describe('recycle bin tabs', () => {
       )
     ).toBe(true)
     expect(screen.getAllByText('Page 1 of 1').length).toBeGreaterThan(0)
+  })
+})
+
+describe('module menus', () => {
+  it('shows the menu items of modules that are on', async () => {
+    mockApi((path) =>
+      path === '/auth/session'
+        ? {
+            status: 200,
+            body: {
+              me: me({
+                modules: ['students'],
+                menu: [
+                  {
+                    key: 'students',
+                    module: 'students',
+                    label: 'nav.groups.people',
+                    path: '/students',
+                    icon: 'graduation',
+                    group: 'people',
+                  },
+                ],
+              }),
+            },
+          }
+        : { status: 200, body: { setup_completed: true } }
+    )
+    renderApp('/')
+    expect(
+      (await screen.findAllByRole('link', { name: 'Students & staff' })).length
+    ).toBeGreaterThan(0)
   })
 })
 

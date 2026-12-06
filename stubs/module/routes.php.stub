@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use Modules\{{Name}}\Http\Controllers\{{Name}}Controller;
+
+// Already behind sign-in, the chosen school, staff security and this module's ON/OFF switch.
+Route::prefix('{{path}}')->name('{{key}}.')->group(function (): void {
+    Route::get('/', [{{Name}}Controller::class, 'index'])->middleware('can:{{key}}.view')->name('index');
+
+    Route::middleware('can:{{key}}.manage')->group(function (): void {
+        Route::post('/', [{{Name}}Controller::class, 'store'])->name('store');
+        Route::delete('/{item}', [{{Name}}Controller::class, 'destroy'])->name('destroy');
+    });
+});

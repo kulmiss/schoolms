@@ -40,10 +40,10 @@ final class FeatureController extends PlatformController
         $items = [];
 
         foreach ($modules->all() as $module) {
-            $items[] = ['key' => $module->key, 'module' => $module->name, 'is_feature' => false, 'default_plans' => $module->defaultPlans];
+            $items[] = ['key' => $module->key, 'module' => $module->name, 'is_feature' => false, 'core' => $module->core, 'default_plans' => $module->defaultPlans];
 
             foreach ($module->features as $feature => $defaultPlans) {
-                $items[] = ['key' => $module->featureKey($feature), 'module' => $module->name, 'is_feature' => true, 'default_plans' => $defaultPlans];
+                $items[] = ['key' => $module->featureKey($feature), 'module' => $module->name, 'is_feature' => true, 'core' => false, 'default_plans' => $defaultPlans];
             }
         }
 
@@ -70,6 +70,10 @@ final class FeatureController extends PlatformController
 
         if ($module === null || ! $modules->has($module) || ($feature !== null && ! array_key_exists($feature, $modules->get($module)->features))) {
             abort(422, __('Unknown module or feature.'));
+        }
+
+        if ($feature === null && $modules->get($module)->core) {
+            abort(422, __('Core modules are always on.'));
         }
 
         $scope = SwitchScope::from($data['scope']);

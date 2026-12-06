@@ -17,14 +17,36 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     trace: 'retain-on-failure',
-    launchOptions: {
-      // Use an installed Chrome when given (machines without Playwright's own browser download).
-      executablePath: process.env.BROWSER_TEST_CHROME || undefined,
-    },
   },
+  // Every engine, phone / tablet / desktop sizes, light and dark (brief §6).
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'chrome-desktop', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chrome-phone-dark',
+      use: { ...devices['Pixel 7'], colorScheme: 'dark' },
+    },
+    // Samsung-size phone (narrow screen, high density).
+    {
+      name: 'samsung-phone',
+      use: { ...devices['Galaxy S9+'] },
+      testIgnore: /admin\.spec/,
+    },
+    {
+      name: 'firefox-desktop-dark',
+      use: { ...devices['Desktop Firefox'], colorScheme: 'dark' },
+      // The 2-step test waits for a new code each run: two engines are enough for it.
+      testIgnore: /admin\.spec/,
+    },
+    {
+      name: 'webkit-tablet',
+      use: { ...devices['iPad Mini'] },
+      testIgnore: /admin\.spec/,
+    },
+    {
+      name: 'webkit-phone',
+      use: { ...devices['iPhone 13'] },
+      testIgnore: /admin\.spec/,
+    },
   ],
   webServer: {
     command: `php artisan serve --host=127.0.0.1 --port=${port}`,

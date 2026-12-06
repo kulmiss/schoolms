@@ -1,0 +1,72 @@
+{
+  "leave": {
+    "menu": "Leave",
+    "title": "Leave",
+    "description": "Ask for leave and see the days you have left.",
+    "ask": "Ask for leave",
+    "tabs": {
+      "mine": "My leave",
+      "approve": "To decide",
+      "types": "Leave types"
+    },
+    "year": "School year",
+    "balance": {
+      "left": "{{left}} of {{allowed}} days left",
+      "noLimit": "No day limit",
+      "taken": "{{taken}} taken · {{waiting}} waiting",
+      "paid": "Paid",
+      "unpaid": "Unpaid (cut from pay)"
+    },
+    "none": "No leave asked for yet.",
+    "nothingToDecide": "Nothing to decide.",
+    "days_one": "{{count}} working day",
+    "days_other": "{{count}} working days",
+    "range": "{{from}} – {{to}}",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "refused": "Refused",
+      "cancelled": "Cancelled"
+    },
+    "decidedBy": "By {{name}}",
+    "leftAfter": "{{left}} days left of this kind",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel this leave?",
+    "cancelDesc": "The days come back to the balance.",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "note": "Note to the person (optional)",
+    "decideTitle": "Decide: {{name}}",
+    "filter": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "all": "All"
+    },
+    "form": {
+      "type": "Kind of leave",
+      "from": "First day",
+      "to": "Last day",
+      "reason": "Reason (optional)",
+      "send": "Send",
+      "cancel": "Close",
+      "needAll": "Choose the kind of leave and both days.",
+      "sent_one": "Asked for {{count}} working day.",
+      "sent_other": "Asked for {{count}} working days."
+    },
+    "types": {
+      "name": "Name",
+      "days": "Days per school year (empty = no limit)",
+      "paid": "Paid leave (not cut from pay)",
+      "active": "In use",
+      "add": "Add a leave type",
+      "edit": "Change",
+      "save": "Save",
+      "hidden": "Not in use"
+    },
+    "notify": {
+      "newKind": "Leave requests to decide",
+      "decidedKind": "My leave decided"
+    },
+    "cancelConfirm": "Yes, cancel it"
+  }
+}

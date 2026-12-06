@@ -1,0 +1,92 @@
+{
+  "finance": {
+    "menu": "Expenses",
+    "title": "Expenses and income",
+    "description": "Record what the school spends and other money it gets. Fees are added by themselves.",
+    "tabs": {
+      "entries": "Expenses and income",
+      "report": "Income vs expenses"
+    },
+    "show": "Show",
+    "kinds": {
+      "all": "Everything",
+      "expense": "Expense",
+      "income": "Income"
+    },
+    "addExpense": "Add expense",
+    "addIncome": "Add other income",
+    "summary": "Other income {{income}} · expenses {{expense}} (not counting void ones).",
+    "none": "Nothing recorded yet.",
+    "methods": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "mobile": "Mobile money"
+    },
+    "void": "Void",
+    "voidButton": "Void",
+    "voidFor": "Void {{name}}, {{amount}}",
+    "voidTitle": "Void this entry?",
+    "voidHelp": "It stays in the list, marked void, and stops counting. This cannot be undone.",
+    "reason": "Reason",
+    "voided": "Voided.",
+    "saved": "Saved.",
+    "openBill": "Open the bill of {{name}}",
+    "category": "Category",
+    "amount": "Amount",
+    "day": "Date",
+    "method": "Paid by",
+    "reference": "Bank or mobile money reference",
+    "paidTo": "Paid to (optional)",
+    "from": "Received from (optional)",
+    "note": "Note (optional)",
+    "bill": "Photo or PDF of the bill (optional)",
+    "billHelp": "Kept private. Only people who may see expenses can open it.",
+    "save": "Save",
+    "needAmount": "Enter an amount above 0, like 2500.00 (no commas).",
+    "needCategory": "Choose a category.",
+    "needReference": "Enter the reference.",
+    "categories": {
+      "manage": "Categories",
+      "title": "Categories",
+      "kind": "For",
+      "name": "Name",
+      "add": "Add",
+      "needName": "Give it a name.",
+      "rename": "Rename {{name}}",
+      "renameShort": "Rename",
+      "newName": "New name for {{name}}",
+      "saveName": "Save",
+      "delete": "Delete {{name}}",
+      "deleteShort": "Delete",
+      "deleteHelp": "A deleted category goes to the recycle bin. Entries that use it keep it."
+    },
+    "report": {
+      "from": "From",
+      "to": "To",
+      "csv": "Download (CSV)",
+      "line": "Line",
+      "total": "Total",
+      "allIncome": "All income",
+      "allExpenses": "All expenses",
+      "leftOver": "Left over",
+      "summary": "Income {{income}} · expenses {{expenses}} · left over {{net}}."
+    }
+  },
+  "activity": {
+    "actions": {
+      "finance": {
+        "expense_recorded": "Recorded an expense: {{label}}",
+        "income_recorded": "Recorded other income: {{label}}",
+        "expense_voided": "Voided an expense: {{label}}",
+        "income_voided": "Voided other income: {{label}}"
+      }
+    },
+    "things": {
+      "finance_entry": "expense or income",
+      "finance_category": "expense or income category"
+    },
+    "fields": {
+      "category": "Category"
+    }
+  }
+}

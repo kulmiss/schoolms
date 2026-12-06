@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Super Admin: plans and their limits. Prices come with billing (Phase 8).
+ * Super Admin: plans, their limits and their monthly prices per price region (US cents).
  */
 final class PlanController extends PlatformController
 {
@@ -39,7 +39,18 @@ final class PlanController extends PlatformController
             'max_staff' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100000'],
             'storage_mb' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
             'is_active' => ['sometimes', 'boolean'],
+            // Monthly prices in US cents; null = not for sale in that region / no extra packs.
+            'price_a' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
+            'price_b' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
+            'price_c' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
+            'pack_a' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
+            'pack_b' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
+            'pack_c' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000000'],
         ]);
+
+        if ($plan->key === Plan::FREE && collect(Plan::PRICES)->contains(fn (string $f): bool => ($data[$f] ?? null) !== null)) {
+            abort(422, __('The Free plan has no price.'));
+        }
 
         if (($data['is_active'] ?? true) === false && $plan->key === Plan::FREE) {
             abort(422, __('The Free plan cannot be turned off: new schools start on it.'));
@@ -72,8 +83,8 @@ final class PlanController extends PlatformController
     {
         $out = ['key' => $plan->key, 'name' => $plan->name, 'is_active' => $plan->is_active];
 
-        foreach (self::LIMITS as $limit) {
-            $out[$limit] = $plan->getAttribute($limit);
+        foreach ([...self::LIMITS, ...Plan::PRICES] as $field) {
+            $out[$field] = $plan->getAttribute($field);
         }
 
         return $out;
