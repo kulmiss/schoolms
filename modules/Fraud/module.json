@@ -1,0 +1,21 @@
+{
+    "key": "fraud",
+    "name": "Fraud alerts",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Fraud\\Providers\\FraudServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "fraud.view", "label": "permissions.fraud_view" }
+    ],
+    "role_defaults": {},
+    "settings": {
+        "fraud.mark_points": { "default": 20, "rules": ["integer", "min:1", "max:100"] },
+        "fraud.deletions_per_hour": { "default": 10, "rules": ["integer", "min:2", "max:500"] },
+        "fraud.voids_per_day": { "default": 3, "rules": ["integer", "min:2", "max:100"] }
+    },
+    "menu": [
+        { "key": "fraud", "label": "fraud.menu", "path": "/fraud", "icon": "shield", "permission": "fraud.view", "group": "general" }
+    ]
+}

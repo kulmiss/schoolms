@@ -1,0 +1,45 @@
+import { me, mockApi, renderApp } from '@/test/render'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+function setup(modules: string[], permissions: string[] | null = null) {
+  const base = me()
+  const person = {
+    ...base,
+    modules,
+    access:
+      permissions === null
+        ? base.access
+        : { ...base.access, is_owner: false, permissions },
+  }
+  const items = [{ id: 'i1', name: 'First' }]
+  const posted: unknown[] = []
+  mockApi((path, init) => {
+    if (path === '/auth/session') return { status: 200, body: { me: person } }
+    if (path === '/{{path}}' && init.method === 'POST') {
+      posted.push(JSON.parse(String(init.body)))
+      return { status: 201, body: { id: 'i2', name: 'Second' } }
+    }
+    if (path === '/{{path}}') return { status: 200, body: { data: items } }
+    return { status: 200, body: { data: [] } }
+  })
+  return posted
+}
+
+describe('{{key}} module', () => {
+  it('lists and adds', async () => {
+    const posted = setup(['{{key}}'])
+    renderApp('/{{path}}')
+    expect(await screen.findByText('First')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Name'), 'Second')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(posted).toEqual([{ name: 'Second' }]))
+  })
+
+  it('does not exist when the module is off', async () => {
+    setup([])
+    renderApp('/{{path}}')
+    expect(await screen.findByText('Page not found')).toBeInTheDocument()
+  })
+})

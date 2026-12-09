@@ -1,0 +1,4 @@
+{
+    "permissions.{{key}}_view": "See {{lower}}",
+    "permissions.{{key}}_manage": "Change {{lower}}"
+}

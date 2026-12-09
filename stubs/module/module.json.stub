@@ -1,0 +1,23 @@
+{
+    "key": "{{key}}",
+    "name": "{{title}}",
+    "version": "1.0.0",
+    "core": false,
+    "depends_on": [],
+    "provider": "Modules\\{{Name}}\\Providers\\{{Name}}ServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "{{key}}.view", "label": "permissions.{{key}}_view" },
+        { "key": "{{key}}.manage", "label": "permissions.{{key}}_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["{{key}}.view", "{{key}}.manage"],
+        "vice_principal": ["{{key}}.view", "{{key}}.manage"],
+        "registrar": ["{{key}}.view"],
+        "teacher": ["{{key}}.view"]
+    },
+    "menu": [
+        { "key": "{{key}}", "label": "{{key}}.menu", "path": "/{{path}}", "icon": "box", "permission": "{{key}}.view", "group": "school" }
+    ]
+}

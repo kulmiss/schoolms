@@ -1,0 +1,10 @@
+{
+    "permissions.fraud_view": "See fraud alerts and set their limits (the owner by default)",
+    "fraud.notify.kind": "Fraud alerts",
+    "fraud.notify.title": "Something to check",
+    "fraud.notify.mark_change": ":name approved a change of a published mark by :points points: :label",
+    "fraud.notify.deletions": ":name deleted :count records within one hour",
+    "fraud.notify.void_after_closing": ":name voided a receipt after its day was closed: :label",
+    "fraud.notify.many_voids": ":name voided :count receipts today",
+    "fraud.notify.mark_pass_fail": ":name approved a change of a published grade from pass to fail or back: :label"
+}

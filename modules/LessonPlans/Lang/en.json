@@ -1,0 +1,21 @@
+{
+    "permissions.lessonplans_write": "Write lesson plans for own classes",
+    "permissions.lessonplans_review": "See all lesson plans, approve them, turn approval on or off",
+    "recycle.types.lesson_plan": "Lesson plans",
+    "lessonplans.notify.submitted.title": "Lesson plan to approve: :name",
+    "lessonplans.notify.submitted.body": ":topic",
+    "lessonplans.notify.approved.title": "Your lesson plan is approved",
+    "lessonplans.notify.returned.title": "Your lesson plan needs changes",
+    "lessonplans.notify.reviewed.body": ":topic",
+    "This class cannot be found.": "This class cannot be found.",
+    "This subject cannot be found.": "This subject cannot be found.",
+    "You may only plan for what you teach.": "You may only plan for what you teach.",
+    "This class does not have this subject.": "This class does not have this subject.",
+    "There is already a plan for this class, subject and week.": "There is already a plan for this class, subject and week.",
+    "Plans do not need approval in this school.": "Plans do not need approval in this school.",
+    "This plan was already sent.": "This plan was already sent.",
+    "Someone else must look at your own plan.": "Someone else must look at your own plan.",
+    "Say what to change.": "Say what to change.",
+    "This plan is not waiting for approval.": "This plan is not waiting for approval.",
+    "Write the topic.": "Write the topic."
+}

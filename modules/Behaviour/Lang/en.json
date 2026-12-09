@@ -1,0 +1,14 @@
+{
+    "permissions.behaviour_record": "Write incidents and merits for students they teach",
+    "permissions.behaviour_manage": "Write and see behaviour records of all students, keep the categories, choose whether parents are told",
+    "recycle.types.behaviour": "Behaviour records",
+    "behaviour.notify.merit.title": "Well done, :name",
+    "behaviour.notify.incident.title": "A note about :name",
+    "behaviour.notify.body": ":category. Open the portal to read more.",
+    "One of the students cannot be found.": "One of the students cannot be found.",
+    "You may only write for students you teach.": "You may only write for students you teach.",
+    "Choose a category.": "Choose a category.",
+    "The day must be from one year ago to today.": "The day must be from one year ago to today.",
+    "Write a name.": "Write a name.",
+    "This name is already used.": "This name is already used."
+}

@@ -1,0 +1,23 @@
+{
+    "key": "notifications",
+    "name": "Notifications",
+    "version": "1.0.0",
+    "core": true,
+    "provider": "Modules\\Notifications\\Providers\\NotificationsServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "notifications.manage", "label": "permissions.notifications_manage" },
+        { "key": "notifications.provider", "label": "permissions.notifications_provider" }
+    ],
+    "role_defaults": {
+        "principal": ["notifications.manage"]
+    },
+    "settings": {
+        "notifications.push": { "default": true, "rules": ["boolean"] },
+        "notifications.email": { "default": true, "rules": ["boolean"] },
+        "notifications.sms": { "default": false, "rules": ["boolean"] },
+        "notifications.whatsapp": { "default": false, "rules": ["boolean"] }
+    },
+    "menu": []
+}

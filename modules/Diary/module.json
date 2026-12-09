@@ -1,0 +1,25 @@
+{
+    "key": "diary",
+    "name": "Class diary",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Diary\\Providers\\DiaryServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "diary.write", "label": "permissions.diary_write" },
+        { "key": "diary.manage", "label": "permissions.diary_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["diary.write", "diary.manage"],
+        "vice_principal": ["diary.write", "diary.manage"],
+        "registrar": ["diary.write"],
+        "teacher": ["diary.write"]
+    },
+    "settings": {
+        "diary.visible_classes": { "default": [], "rules": ["array", "max:500"] }
+    },
+    "menu": [
+        { "key": "diary", "label": "diary.menu", "path": "/diary", "icon": "diary", "permission": "diary.write", "group": "teaching" }
+    ]
+}

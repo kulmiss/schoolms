@@ -1,0 +1,14 @@
+{
+    "permissions.messages_office": "Read and answer the office inbox",
+    "permissions.messages_teacher": "Write with parents of own students (when the school allows it)",
+    "permissions.messages_view_all": "Read every conversation (school leadership)",
+    "permissions.messages_manage": "Set office hours and parent ↔ teacher messages",
+    "messages.notify.title": "New message",
+    "messages.notify.body": "From :name about \":subject\"",
+    "The office": "The office",
+    "This student cannot be found.": "This student cannot be found.",
+    "You cannot write to this person.": "You cannot write to this person.",
+    "This is not a child of this parent.": "This is not a child of this parent.",
+    "Write a subject and a message.": "Write a subject and a message.",
+    "Write a message.": "Write a message."
+}

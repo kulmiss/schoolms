@@ -1,0 +1,146 @@
+{
+    "key": "fees",
+    "name": "Fees",
+    "version": "1.4.0",
+    "core": false,
+    "depends_on": [
+        "academic",
+        "students"
+    ],
+    "provider": "Modules\\Fees\\Providers\\FeesServiceProvider",
+    "default_plans": [
+        "free",
+        "basic",
+        "pro"
+    ],
+    "features": [
+        {
+            "key": "discounts",
+            "default_plans": [
+                "basic",
+                "pro"
+            ]
+        }
+    ],
+    "permissions": [
+        {
+            "key": "fees.view",
+            "label": "permissions.fees_view"
+        },
+        {
+            "key": "fees.manage",
+            "label": "permissions.fees_manage"
+        },
+        {
+            "key": "fees.collect",
+            "label": "permissions.fees_collect"
+        },
+        {
+            "key": "fees.void",
+            "label": "permissions.fees_void"
+        },
+        {
+            "key": "fees.discount",
+            "label": "permissions.fees_discount"
+        },
+        {
+            "key": "fees.sibling_rule",
+            "label": "permissions.fees_sibling_rule"
+        },
+        {
+            "key": "fees.approve_money",
+            "label": "permissions.fees_approve_money"
+        },
+        {
+            "key": "fees.opening_balances",
+            "label": "permissions.fees_opening_balances"
+        },
+        {
+            "key": "fees.lock",
+            "label": "permissions.fees_lock"
+        },
+        {
+            "key": "fees.reopen_day",
+            "label": "permissions.fees_reopen_day"
+        }
+    ],
+    "role_defaults": {
+        "principal": [
+            "fees.view",
+            "fees.manage",
+            "fees.void",
+            "fees.discount"
+        ],
+        "vice_principal": [
+            "fees.view"
+        ],
+        "accountant": [
+            "fees.view",
+            "fees.manage",
+            "fees.collect",
+            "fees.void",
+            "fees.reopen_day"
+        ]
+    },
+    "menu": [
+        {
+            "key": "fees",
+            "label": "fees.menu",
+            "path": "/fees",
+            "icon": "wallet",
+            "permission": "fees.view",
+            "group": "money"
+        }
+    ],
+    "settings": {
+        "fees.late_fee_kind": {
+            "default": "off",
+            "rules": [
+                "string",
+                "in:off,fixed,percent"
+            ]
+        },
+        "fees.late_fee_value": {
+            "default": 0,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:999999999999"
+            ]
+        },
+        "fees.late_fee_grace_days": {
+            "default": 7,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:365"
+            ]
+        },
+        "fees.lock_on": {
+            "default": false,
+            "rules": [
+                "boolean"
+            ]
+        },
+        "fees.lock_min": {
+            "default": 0,
+            "rules": [
+                "integer",
+                "min:0",
+                "max:999999999999"
+            ]
+        },
+        "fees.reminder_days": {
+            "default": [
+                -7,
+                0,
+                7,
+                30
+            ],
+            "rules": [
+                "array",
+                "max:8"
+            ]
+        }
+    }
+}

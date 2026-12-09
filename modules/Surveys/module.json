@@ -1,0 +1,21 @@
+{
+    "key": "surveys",
+    "name": "Surveys",
+    "version": "1.0.0",
+    "core": false,
+    "provider": "Modules\\Surveys\\Providers\\SurveysServiceProvider",
+    "default_plans": ["free", "basic", "pro"],
+    "features": [],
+    "permissions": [
+        { "key": "surveys.manage", "label": "permissions.surveys_manage" }
+    ],
+    "role_defaults": {
+        "principal": ["surveys.manage"],
+        "vice_principal": ["surveys.manage"],
+        "registrar": ["surveys.manage"]
+    },
+    "settings": {},
+    "menu": [
+        { "key": "surveys", "label": "surveys.menu", "path": "/surveys", "icon": "survey", "permission": "surveys.manage", "group": "general" }
+    ]
+}

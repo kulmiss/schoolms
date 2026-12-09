@@ -1,0 +1,352 @@
+{
+  "exams": {
+    "menu": "Exams",
+    "title": "Exams",
+    "description": "Plan the exams of each term, and how marks become grades.",
+    "tabs": {
+      "marks": "Enter marks",
+      "results": "Results",
+      "exams": "Exams",
+      "grading": "Grading",
+      "setup": "Setup",
+      "changes": "Mark changes",
+      "cards": "Report cards",
+      "promotion": "Move up"
+    },
+    "year": "School year",
+    "term": "Term",
+    "chooseTerm": "Choose a term",
+    "noYears": "Add a school year first (Classes & years).",
+    "noTerms": "This year has no terms yet. Add them in Classes & years.",
+    "needType": "Add an exam type first (Setup tab), for example “CAT” or “End of term”.",
+    "add": "Add exam",
+    "edit": "Change {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteHelp": "It goes to the recycle bin for 30 days. You can bring it back from there.",
+    "deleted": "Exam deleted.",
+    "saved": "Saved.",
+    "empty": "No exams in this term yet.",
+    "name": "Name",
+    "type": "Type",
+    "weight": "Weight in the term (%)",
+    "weightOfTerm": "{{weight}}% of the term result",
+    "classes": "Classes",
+    "from": "First day",
+    "to": "Last day",
+    "formHelp": "Each mark becomes a % of its maximum. The term result adds up the exams by their weight.",
+    "subjects": "Subjects",
+    "subjectsHelp": "Every subject of each class is in the exam, out of 100. Change the maximum or remove a subject that is not tested.",
+    "subjectsCount_one": "{{count}} subject",
+    "subjectsCount_other": "{{count}} subjects",
+    "noSubjects": "No subjects. Give the class its subjects in Classes & years.",
+    "maxFor": "Maximum marks for {{name}}",
+    "outOf": "out of {{max}}",
+    "removeSubject": "Remove {{name}} from this exam",
+    "wordsOnly": "Words only (no marks)",
+    "status": {
+      "draft": "Draft",
+      "open": "Marks entry open",
+      "closed": "Closed",
+      "published": "Published"
+    },
+    "weights": {
+      "title": "Weights in this term",
+      "help": "For each class, the exams of a term must add up to 100%.",
+      "notFull": "{{weight}}%: the exams of this class do not add up to 100% yet."
+    },
+    "grading": {
+      "help": "A scale turns a % into a grade. “Words only” scales are for young classes: the teacher picks a word, with no marks, totals or ranks.",
+      "add": "Add scale",
+      "edit": "Change {{name}}",
+      "delete": "Delete {{name}}",
+      "formHelp": "List the grades from best to lowest. One grade must start at 0%.",
+      "name": "Name",
+      "kind": "Kind of scale",
+      "kinds": {
+        "marks": "Marks",
+        "words": "Words only"
+      },
+      "kindHelp": {
+        "marks": "Marks: grades by %",
+        "words": "Words only: the teacher picks a grade"
+      },
+      "grade": "Grade",
+      "from": "From %",
+      "remark": "Remark",
+      "pass": "Pass",
+      "yes": "Yes",
+      "no": "No",
+      "addGrade": "Add grade",
+      "removeGrade": "Remove grade {{name}}",
+      "classesTitle": "Scale of each class",
+      "scaleFor": "Scale for {{name}}"
+    },
+    "types": {
+      "title": "Exam types",
+      "help": "The kinds of exams your school gives, for example CAT, Mid-term and End of term.",
+      "empty": "No exam types yet.",
+      "name": "Name",
+      "namePlaceholder": "End of term",
+      "code": "Short code",
+      "add": "Add type",
+      "edit": "Change {{name}}",
+      "delete": "Delete {{name}}"
+    },
+    "termWeights": {
+      "title": "Terms in the year result",
+      "help": "The year result is the average of the terms. Terms count equally unless you set other weights here.",
+      "total": "Total: {{total}}% (must be 100%)",
+      "equal": "Count terms equally"
+    },
+    "rules": {
+      "title": "Pass rules",
+      "passMark": "Pass mark (%)",
+      "maxFailed": "Most failed subjects allowed to move up",
+      "maxFailedHelp": "Empty = no limit. Used at year end to suggest who moves up.",
+      "showRank": "Show class position to parents and students",
+      "template": "Report card look",
+      "templates": {
+        "classic": "Classic",
+        "modern": "Modern (coloured header)",
+        "compact": "Compact (one short page)"
+      },
+      "paper": "Paper size",
+      "parentsSeeRank": "Parents see the position in the parent portal"
+    },
+    "marks": {
+      "exam": "Exam",
+      "chooseExam": "Choose an exam",
+      "noExams": "No exams are open for marks in this term.",
+      "noSheets": "You have no subjects to enter for this exam.",
+      "entered": "{{entered}} of {{students}} entered",
+      "back": "Back to the subjects",
+      "markFor": "Mark for {{name}}",
+      "help": "Type the mark, or A for absent (counts as 0) or E for excused (left out). Enter or ↓ goes to the next student. You can paste a column from Excel.",
+      "absent": "Absent",
+      "excused": "Excused",
+      "average": "class average {{average}}%",
+      "wrong_one": "{{count}} mark is not right: use a number from 0 to {{max}} (2 decimals at most), A or E.",
+      "wrong_other": "{{count}} marks are not right: use numbers from 0 to {{max}} (2 decimals at most), A or E.",
+      "save": "Save marks",
+      "saved": "Marks saved.",
+      "kept": "No internet. Saved on this phone; it will be sent when you are online.",
+      "noStudents": "No students sit this subject.",
+      "offlineCopy": "No internet: these are the marks saved on this phone.",
+      "noCopy": "No internet, and this page has no copy on this phone yet. Open it once while online.",
+      "waitingSince": "Saved on this phone at {{time}}. It will be sent when you are online.",
+      "refused": "The school did not take the marks saved on this phone: {{reason}}",
+      "discard": "Remove the phone's copy",
+      "waiting_one": "{{count}} mark sheet is waiting to be sent.",
+      "waiting_other": "{{count}} mark sheets are waiting to be sent.",
+      "refusedCount_one": "{{count}} mark sheet was not taken by the school. Open it to see why.",
+      "refusedCount_other": "{{count}} mark sheets were not taken by the school. Open them to see why."
+    },
+    "results": {
+      "none": "You have no classes to see results for.",
+      "section": "Class",
+      "show": "Show",
+      "termResult": "Term result",
+      "termHelp": "Term result = {{exams}}. Absent = 0; excused or not entered = left out.",
+      "examHelp": "One exam: each mark as a % of its maximum.",
+      "wordsHelp": "Words-only class: the grade from the latest exam. No averages or positions.",
+      "caption": "Results of {{section}}",
+      "student": "Student",
+      "average": "Average %",
+      "grade": "Grade",
+      "position": "Position",
+      "rankOf": "{{rank}} of {{of}}",
+      "print": "Print",
+      "csv": "Download (Excel)"
+    },
+    "statusAction": {
+      "open": "Open for marks",
+      "close": "Close marks entry",
+      "reopen": "Open again"
+    },
+    "publish": {
+      "button": "Publish results",
+      "title": "Publish {{name}}?",
+      "help": "After publishing, marks are locked. A change then needs the principal.",
+      "complete": "Every mark sheet is complete.",
+      "missing_one": "{{count}} mark sheet is not complete:",
+      "missing_other": "{{count}} mark sheets are not complete:",
+      "confirm": "Publish",
+      "done": "Results published.",
+      "on": "Published {{time}}"
+    },
+    "admit": {
+      "button": "Admit cards",
+      "title": "Admit cards: {{name}}",
+      "help": "One card per student with the exam days and times. Print them for the class.",
+      "print": "Print",
+      "card": "Admit card"
+    },
+    "timetable": {
+      "from": "Start time for {{name}}",
+      "to": "End time for {{name}}",
+      "clash": "Same time as another subject"
+    },
+    "changes": {
+      "help": "Published marks are locked. A teacher or the office asks for a change with a reason; the principal approves or refuses it. Big changes are marked for the owner.",
+      "show": "Show",
+      "none": "No mark changes here.",
+      "filter": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "refused": "Refused",
+        "all": "All"
+      },
+      "big": "Big change",
+      "from": "{{old}} → {{new}}",
+      "reason": "Reason",
+      "asked": "Asked by {{name}}, {{time}}",
+      "decided": "decided by {{name}}, {{time}}",
+      "note": "Note (optional)",
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "approved": "Change approved.",
+      "refused": "Change refused.",
+      "ask": "Ask to change",
+      "askTitle": "Change the mark of {{name}}",
+      "askHelp": "These results are published. The principal must approve the change.",
+      "newMark": "New mark",
+      "markHelp": "A number from 0 to {{max}}, A (absent) or E (excused).",
+      "send": "Send to the principal",
+      "sent": "Sent to the principal."
+    },
+    "cards": {
+      "help": "1. Prepare the cards (all exams of the term must be published). 2. The class teacher writes the comments (a suggestion is ready). 3. The principal approves: the numbers are frozen. 4. The principal publishes.",
+      "period": "Term or year",
+      "wholeYear": "Whole year",
+      "counts": "{{draft}} draft · {{approved}} approved · {{published}} published",
+      "prepare": "Prepare cards",
+      "approve": "Approve all",
+      "reopen": "Open again for changes",
+      "publish": "Publish",
+      "pdf": "PDF",
+      "pdfAll": "PDF of the class",
+      "none": "No report cards yet. Prepare them when the exams are published.",
+      "publishedNote": "Published cards are in the parent portal from Phase 6; parents will be told then.",
+      "held": "Held (fees)",
+      "teacherComment": "Class teacher’s comment",
+      "principalComment": "Principal’s comment",
+      "status": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "published": "Published"
+      },
+      "done": {
+        "prepare": "Cards ready.",
+        "approve": "Cards approved.",
+        "reopen": "Cards open for changes.",
+        "publish": "Cards published."
+      }
+    },
+    "promotion": {
+      "help": "At the end of the year: 1. Prepare the list (a suggestion for every student from the year results). 2. Check it and change what you need. 3. Save: everyone goes to the new year. 4. Make the new year current.",
+      "from": "Move students from",
+      "to": "Into the year",
+      "rules": "Rules: average at least {{pass}}% and failed subjects at most {{max}}. You can change these in Setup.",
+      "anyFailed": "any number",
+      "mustPass": "Subjects a student must pass to move up",
+      "unpublished_one": "{{count}} exam of this year is not published yet. Its marks may still change.",
+      "unpublished_other": "{{count}} exams of this year are not published yet. Their marks may still change.",
+      "noNextYear": "Add the next school year first (Classes & years).",
+      "start": "Prepare the list",
+      "find": "Find a student",
+      "forPicked_one": "{{count}} picked:",
+      "forPicked_other": "{{count}} picked:",
+      "pickAll": "Pick everyone in this list",
+      "student": "Student",
+      "average": "Year average",
+      "failed": "Failed",
+      "suggestion": "Suggested",
+      "decisionLabel": "Decision",
+      "decisionFor": "Decision for {{name}}",
+      "sectionFor": "New section for {{name}}",
+      "newSection": "New section",
+      "chooseSection": "Choose a section",
+      "changed": "changed",
+      "noNextClass": "This is the last class. Choose \"Finish school\" or pick a section by hand.",
+      "decision": {
+        "promote": "Move up",
+        "repeat": "Repeat",
+        "finish": "Finish school",
+        "leave": "Leaves"
+      },
+      "fill": "New sections (students / room)",
+      "tooFull": "Some sections have too many students. Move some students or raise the room size first.",
+      "save": "Save and move everyone",
+      "saveHelp": "Into {{to}}: {{promote}} move up, {{repeat}} repeat, {{finish}} finish school (become alumni), {{leave}} leave. This cannot be undone in one click.",
+      "saved": "Done. The students are in the new year.",
+      "again": "Start again",
+      "againHelp": "Throw this list away, with all your changes? You can prepare a new one (for example after fixing marks).",
+      "done": "The students of {{from}} were moved to {{to}}.",
+      "next": "Next steps:",
+      "makeCurrent": "Make {{year}} the current year",
+      "madeCurrent": "{{year}} is now the current year.",
+      "archive": "Archive {{year}} (read-only)",
+      "archived": "{{year}} is archived.",
+      "preparing": "Making the list…",
+      "preparingOf": "{{done}} of {{total}} students done.",
+      "preparingCount": "{{done}} students done.",
+      "tryAgain": "Try again"
+    },
+    "notify": {
+      "results": "Results are ready",
+      "report_card": "Report card is ready"
+    },
+    "portal": {
+      "title": "Results",
+      "latest": "Latest results",
+      "none": "No results yet",
+      "average": "Average",
+      "position": "Position in class",
+      "held": "Results are held until the fees are paid."
+    },
+    "dash": {
+      "byClass": "Results by class",
+      "bySubject": "Results by subject",
+      "byTeacher": "Results by teacher",
+      "mine": "My classes' results",
+      "average": "Average mark"
+    },
+    "insight": {
+      "dropping_one": "{{count}} student dropped 10 points or more in {{subject}} ({{exam}})",
+      "dropping_other": "{{count}} students dropped 10 points or more in {{subject}} ({{exam}})"
+    }
+  },
+  "recycle": {
+    "types": {
+      "exam": "Exams"
+    }
+  },
+  "activity": {
+    "actions": {
+      "marks": {
+        "saved": "Saved marks: {{label}}",
+        "change_approved": "Approved a mark change: {{label}}",
+        "big_change": "Approved a BIG mark change: {{label}}",
+        "change_refused": "Refused a mark change: {{label}}"
+      },
+      "promotion": {
+        "started": "Prepared the move-up list: {{label}}",
+        "done": "Moved students up: {{label}}"
+      }
+    },
+    "things": {
+      "mark_sheet": "mark sheet",
+      "mark_change": "mark change",
+      "promotion": "move-up list"
+    },
+    "fields": {
+      "mark": "Mark",
+      "reason": "Reason",
+      "promoted": "Moved up",
+      "repeating": "Repeating",
+      "finished": "Finished school",
+      "left": "Left",
+      "skipped": "Skipped"
+    }
+  }
+}

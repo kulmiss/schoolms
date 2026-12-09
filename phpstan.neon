@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - database
+        - routes
+        - modules
+    # Tests are not analysed (same as tests/); module code is.
+    excludePaths:
+        - modules/*/Tests/*

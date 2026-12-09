@@ -1,0 +1,10 @@
+{
+  "{{key}}": {
+    "menu": "{{title}}",
+    "title": "{{title}}",
+    "name": "Name",
+    "add": "Add",
+    "empty": "Nothing here yet.",
+    "delete": "Delete {{name}}"
+  }
+}

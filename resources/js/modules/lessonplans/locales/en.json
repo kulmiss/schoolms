@@ -1,0 +1,58 @@
+{
+  "lessonplans": {
+    "menu": "Lesson plans",
+    "title": "Lesson plans",
+    "description": "Plan each week for your classes and subjects.",
+    "new": "New plan",
+    "tabs": {
+      "mine": "My plans",
+      "all": "All plans"
+    },
+    "none": "No lesson plans yet.",
+    "week": "Week of {{date}}",
+    "by": "By {{name}}",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Waiting for approval",
+      "approved": "Approved",
+      "returned": "Needs changes"
+    },
+    "filter": {
+      "all": "All",
+      "submitted": "Waiting",
+      "approved": "Approved",
+      "returned": "Needs changes"
+    },
+    "approvalSwitch": "Plans need approval by the principal or vice principal",
+    "edit": "Change",
+    "send": "Send for approval",
+    "review": "Look at it",
+    "approve": "Approve",
+    "return": "Send back",
+    "note": "Note to the teacher (needed to send back)",
+    "remove": "Delete",
+    "removeTitle": "Delete this plan?",
+    "removeDesc": "It goes to the recycle bin.",
+    "reviewNote": "Note from {{name}}: {{note}}",
+    "fields": {
+      "class": "Class",
+      "subject": "Subject",
+      "week": "Week (any day of it)",
+      "topic": "Topic",
+      "objectives": "What students will learn",
+      "activities": "Activities",
+      "resources": "Materials",
+      "assessment": "How you will check learning"
+    },
+    "form": {
+      "save": "Save",
+      "cancel": "Close",
+      "needAll": "Choose the class, subject and week, and write the topic.",
+      "saved": "Plan saved."
+    },
+    "notify": {
+      "submittedKind": "Lesson plans to approve",
+      "reviewedKind": "My lesson plan looked at"
+    }
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "attendance": {
+    "menu": "Attendance",
+    "title": "Attendance",
+    "description": "Take attendance for a class, or for a lesson.",
+    "tabs": {
+      "take": "Take attendance",
+      "marks": "Marks and settings",
+      "cards": "QR cards",
+      "staff": "Staff",
+      "reports": "Reports"
+    },
+    "class": "Class",
+    "date": "Day",
+    "lesson": "Lesson",
+    "chooseClass": "Choose a class",
+    "chooseLesson": "Choose a lesson",
+    "noClasses": "You have no classes to take attendance for.",
+    "noLessons": "This class has no lessons on this day.",
+    "noStudents": "No students are in this class on this day.",
+    "allPresent": "Mark everyone present",
+    "save": "Save attendance",
+    "saved": "Attendance saved.",
+    "notSaved": "Not saved yet. Everyone starts as present: tap the others.",
+    "takenAt": "Saved {{time}}.",
+    "note": "Note",
+    "noteFor": "Note for {{name}}",
+    "markFor": "Mark for {{name}}",
+    "counts": "{{present}} present · {{absent}} absent · {{late}} late · {{excused}} excused",
+    "closed": {
+      "no_year": "This day is not in a school year.",
+      "future": "This day has not come yet.",
+      "weekend": "The school is closed on this day (weekend).",
+      "holiday": "Holiday: {{name}}. No attendance.",
+      "wrong_mode": "Choose a lesson.",
+      "wrong_lesson": "This lesson is not on this day.",
+      "cancelled": "This lesson does not take place today."
+    },
+    "locked": {
+      "archived": "This school year is archived. You can look, not change.",
+      "not_yours": "You can look at this list. Only its teacher or the office can change it.",
+      "only_today": "Only the office can change attendance after the day."
+    },
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused"
+    },
+    "kinds": {
+      "present": "Counts as present",
+      "absent": "Counts as absent",
+      "late": "Counts as late",
+      "excused": "Counts as excused"
+    },
+    "mode": {
+      "title": "How attendance is taken",
+      "daily": "Once a day, by the class teacher",
+      "period": "In every lesson, by its teacher",
+      "needsTimetable": "Per lesson needs the timetable module.",
+      "saved": "Saved."
+    },
+    "marks": {
+      "title": "Marks",
+      "help": "Present, absent, late and excused are always there. Add your own, for example “Sick”, and say what it counts as.",
+      "name": "Name",
+      "code": "Letter",
+      "color": "Colour",
+      "countsAs": "Counts as",
+      "add": "Add mark",
+      "active": "In use",
+      "builtIn": "Built in",
+      "delete": "Delete {{name}}",
+      "deleted": "Mark deleted.",
+      "colors": {
+        "green": "Green",
+        "red": "Red",
+        "amber": "Amber",
+        "blue": "Blue",
+        "gray": "Grey",
+        "purple": "Purple"
+      }
+    },
+    "today": {
+      "menu": "Today",
+      "title": "Today",
+      "greeting": "{{date}}",
+      "attendanceTitle": "Attendance to take",
+      "lessonsTitle": "My lessons",
+      "nothing": "Nothing to do today.",
+      "noLessons": "No lessons today.",
+      "take": "Take attendance",
+      "change": "See or change",
+      "done": "Done",
+      "todo": "To do",
+      "counts": "{{present}} present · {{absent}} absent · {{late}} late",
+      "state": {
+        "covering": "You cover this lesson",
+        "covered": "Covered by {{name}}",
+        "coveredNobody": "Someone else covers it",
+        "cancelled": "Does not take place"
+      },
+      "closed": {
+        "weekend": "The school is closed today (weekend).",
+        "holiday": "Holiday: {{name}}. Enjoy the day.",
+        "no_year": "Today is not in a school year."
+      },
+      "diary": "Diary",
+      "marks": "Marks"
+    },
+    "offline": {
+      "kept": "No internet. Saved on this phone; it will be sent when you are online.",
+      "copy": "No internet: this is the list saved on this phone.",
+      "waiting": "Saved on this phone at {{time}}. It will be sent when you are online.",
+      "refused": "The school did not take the copy saved on this phone: {{reason}}",
+      "discard": "Remove the phone's copy",
+      "count_one": "{{count}} list is waiting to be sent.",
+      "count_other": "{{count}} lists are waiting to be sent.",
+      "failed_one": "{{count}} list was not taken by the school. Open it to see why.",
+      "failed_other": "{{count}} lists were not taken by the school. Open them to see why.",
+      "sendNow": "Send now",
+      "noCopy": "No internet, and this page has no copy on this phone yet. Open it once while online."
+    },
+    "scan": {
+      "button": "Scan cards",
+      "title": "Scan student cards",
+      "help": "Hold each card in front of the camera. Scanned students are marked present. Save when done.",
+      "camera": "Camera",
+      "noCamera": "This device has no camera the app can use.",
+      "cameraBlocked": "The camera is blocked. Allow the camera for this site, then try again.",
+      "marked": "{{name}}: present",
+      "notInClass": "This card is not for a student in this list.",
+      "done": "Done"
+    },
+    "kiosk": {
+      "menu": "Gate kiosk",
+      "title": "Gate kiosk",
+      "help": "Leave this page open at the gate. Students and staff show their card to the camera.",
+      "typed": "Card code (for a card reader)",
+      "typedHelp": "A USB card reader types here by itself.",
+      "result": {
+        "present": "Present",
+        "late": "Late",
+        "excused": "Present",
+        "absent": "Present",
+        "already": "Already here today ({{status}})",
+        "in": "Checked in",
+        "out": "Checked out",
+        "already_in": "Already checked in",
+        "already_out": "Already checked out"
+      },
+      "waiting_one": "{{count}} scan is waiting to be sent.",
+      "waiting_other": "{{count}} scans are waiting to be sent.",
+      "keptOffline": "No internet: scan kept on this device.",
+      "ready": "Ready to scan"
+    },
+    "cards": {
+      "class": "Class",
+      "print": "Print",
+      "renew": "New code for {{name}}",
+      "renewed": "New code made. The old card no longer works.",
+      "help": "Print these cards for the gate and for teachers. The code has no personal data. If a card is lost, make a new code.",
+      "students": "Students",
+      "staff": "Staff"
+    },
+    "settingsCard": {
+      "title": "Gate and staff",
+      "lateAfter": "Late after (gate scans)",
+      "lateHelp": "A student scanned after this time is marked late. Empty = never late.",
+      "staffSelf": "Staff may check in from their own phone",
+      "staffSelfHelp": "Off = staff check in with their card at the gate only.",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "checkin": {
+      "title": "My check-in",
+      "in": "Check in",
+      "out": "Check out",
+      "inAt": "In at {{time}}",
+      "outAt": "Out at {{time}}",
+      "notYet": "Not checked in today.",
+      "gateOnly": "Your school checks staff in at the gate with your card."
+    },
+    "staffDay": {
+      "title": "Staff today",
+      "name": "Name",
+      "in": "In",
+      "out": "Out",
+      "how": "How",
+      "notSeen": "Not seen",
+      "closed": "The school is closed on this day.",
+      "method": {
+        "self": "Own phone",
+        "gate": "Gate",
+        "office": "Office"
+      }
+    },
+    "student": {
+      "tab": "Attendance"
+    },
+    "report": {
+      "monthTitle": "Class month",
+      "dayTitle": "The school today",
+      "year": "School year",
+      "student": "Student",
+      "previous": "Previous month",
+      "next": "Next month",
+      "csv": "Download (Excel)",
+      "noSchoolDays": "No school days in this month yet.",
+      "notInClass": "Not in this class",
+      "notTaken": "Not taken",
+      "rate": "{{rate}}% attendance",
+      "noDays": "No days yet",
+      "rateHelp": "Attendance % = present and late days out of all present, late and absent days. Excused days do not count against the student.",
+      "missed": "Days not present",
+      "noneMissed": "Present every day.",
+      "nothing": "No attendance yet.",
+      "classTeacher": "Class teacher",
+      "state": "Attendance",
+      "closedBranch": "Closed (holiday)",
+      "lessons": "{{taken}} of {{planned}} lessons taken"
+    },
+    "sentLate": "Sent late: saved on the phone without internet at {{time}}.",
+    "notify": {
+      "absent": "My child was absent",
+      "late": "My child came late"
+    },
+    "portal": {
+      "title": "Attendance",
+      "today": "Today",
+      "notYet": "Not taken yet",
+      "noSchool": "No school today",
+      "absent30": "Absent (last 30 days)",
+      "late30": "Late (last 30 days)"
+    },
+    "dash": {
+      "today": "Attendance today",
+      "taken": "Classes taken",
+      "rate": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "trendSchool": "Attendance, last 30 days",
+      "trendMine": "My classes, last 30 days",
+      "byClass": "Attendance by class, last 30 days",
+      "bySection": "My classes, last 30 days"
+    },
+    "insight": {
+      "lowSchool_one": "{{count}} student came on less than {{percent}}% of school days (last 30 days)",
+      "lowSchool_other": "{{count}} students came on less than {{percent}}% of school days (last 30 days)",
+      "lowMine_one": "{{count}} student in your classes came on less than {{percent}}% of days (last 30 days)",
+      "lowMine_other": "{{count}} students in your classes came on less than {{percent}}% of days (last 30 days)"
+    }
+  },
+  "activity": {
+    "actions": {
+      "attendance": {
+        "taken": "Took attendance: {{label}}",
+        "changed": "Changed attendance: {{label}}"
+      }
+    },
+    "things": {
+      "attendance_status": "attendance mark"
+    },
+    "fields": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused",
+      "marks_changed": "Marks changed",
+      "sent_late": "Sent late (saved on the phone at)"
+    }
+  }
+}
