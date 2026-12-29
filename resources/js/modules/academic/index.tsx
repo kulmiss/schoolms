@@ -18,7 +18,7 @@ export function AcademicPage() {
           description={t('academic.description')}
         />
         <Tabs defaultValue='years' className='gap-4'>
-          <TabsList>
+          <TabsList className='max-w-full justify-start overflow-x-auto'>
             <TabsTrigger value='years'>{t('academic.tabs.years')}</TabsTrigger>
             <TabsTrigger value='classes'>
               {t('academic.tabs.classes')}

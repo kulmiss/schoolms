@@ -17,6 +17,7 @@ export const Route = createFileRoute('/_authenticated/diary/')({
       .optional()
       .catch(undefined),
   }),
-  beforeLoad: ({ context }) => requireModule(context.queryClient, 'diary'),
+  beforeLoad: ({ context }) =>
+    requireModule(context.queryClient, 'diary', 'diary.write'),
   component: DiaryPage,
 })

@@ -1,4 +1,4 @@
-import { expect, fitsScreen, go, signIn, test } from './fixtures'
+import { expect, fitsScreen, go, signIn, test, demoYearName } from './fixtures'
 
 test('the office sees the term’s exams, grading and setup', async ({
   page,
@@ -148,7 +148,7 @@ test('report cards: the office opens last year’s published cards and a PDF', a
   await go(page, '/exams')
   await page.getByRole('tab', { name: 'Report cards' }).click()
   await page.getByRole('combobox', { name: 'School year' }).click()
-  await page.getByRole('option', { name: '2025/2026' }).click()
+  await page.getByRole('option', { name: demoYearName(-1) }).click()
   await page.getByRole('combobox', { name: 'Class' }).click()
   await page.getByRole('option', { name: 'Grade 1 A' }).click()
   await expect(

@@ -21,6 +21,7 @@ use App\Tenancy\CurrentSchool;
 use Closure;
 use Database\Seeders\Demo\DemoProfile;
 use Database\Seeders\Demo\DemoSchoolBuilder;
+use Database\Seeders\Demo\DemoYear;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -108,6 +109,8 @@ final class DemoSeeder extends Seeder
 
                 $person = fn (string $username): Membership => $people[$username] ?? throw new RuntimeException("Missing demo person [$username].");
 
+                // The demo's school years follow today's date (the live demo is rebuilt for years).
+                $year = DemoYear::forToday();
                 $builder->build($owner, new DemoProfile(
                     region: 'kenya',
                     phone: '+2547',
@@ -123,13 +126,15 @@ final class DemoSeeder extends Seeder
                     ],
                     alumni: 30,
                     left: 8,
-                    holidays: [
+                    previous: $year->year(['2025/2026', '2025-09-01', '2026-07-31']),
+                    current: $year->year(['2026/2027', '2026-09-01', '2027-07-31']),
+                    holidays: $year->holidays([
                         ['Mashujaa Day', '2025-10-20', '2025-10-20'], ['Christmas break', '2025-12-15', '2026-01-02'],
-                        ['Easter break', '2026-04-02', '2026-04-10'], ['Labour Day', '2026-05-01', '2026-05-01'],
+                        ['Easter break', '2026-04-02', '2026-04-10', 'easter'], ['Labour Day', '2026-05-01', '2026-05-01'],
                         ['Madaraka Day', '2026-06-01', '2026-06-01'], ['Mashujaa Day', '2026-10-20', '2026-10-20'],
                         ['Mid-term break', '2026-10-26', '2026-10-30'], ['Jamhuri Day', '2026-12-12', '2026-12-12'],
                         ['Christmas break', '2026-12-14', '2027-01-01'],
-                    ],
+                    ]),
                     parentUser: $person('parent')->user()->firstOrFail(),
                     otherStaff: [
                         [$person('principal'), 'Principal', 'Leadership'],
@@ -190,6 +195,7 @@ final class DemoSeeder extends Seeder
             $principal = $this->staff($roles, $owner, 'Dawit Alemu', 'hope.principal', DefaultRoles::PRINCIPAL);
             $accountant = $this->staff($roles, $owner, 'Meron Girma', 'hope.accountant', DefaultRoles::ACCOUNTANT);
 
+            $year = DemoYear::forToday();
             $builder->build($owner, new DemoProfile(
                 region: 'ethiopia',
                 phone: '+2519',
@@ -197,19 +203,19 @@ final class DemoSeeder extends Seeder
                 levels: ['primary'],
                 sections: ['primary' => ['A', 'B']],
                 perSection: ['primary' => 37],
-                previous: ['2018 E.C.', '2025-09-11', '2026-07-07'],
-                current: ['2019 E.C.', '2026-09-11', '2027-07-07'],
+                previous: $year->year(['2018 E.C.', '2025-09-11', '2026-07-07']),
+                current: $year->year(['2019 E.C.', '2026-09-11', '2027-07-07']),
                 terms: 2,
                 termWord: 'Semester',
                 periods: 7,
                 teacherPrefix: 'demo.hope',
                 alumni: 20,
                 left: 6,
-                holidays: [
+                holidays: $year->holidays([
                     ['Genna (Christmas)', '2026-01-07', '2026-01-07'], ['Timket', '2026-01-19', '2026-01-19'],
-                    ['Adwa Victory Day', '2026-03-02', '2026-03-02'], ['Easter break', '2026-04-10', '2026-04-13'],
+                    ['Adwa Victory Day', '2026-03-02', '2026-03-02'], ['Easter break', '2026-04-10', '2026-04-13', 'orthodox-easter'],
                     ['Mid-semester break', '2026-11-16', '2026-11-20'], ['Genna (Christmas)', '2027-01-07', '2027-01-07'],
-                ],
+                ]),
                 otherStaff: [[$principal, 'Principal', 'Leadership'], [$accountant, 'Accountant', 'Finance']],
             ));
         });
@@ -228,6 +234,7 @@ final class DemoSeeder extends Seeder
         $this->inSchool($activity, $context, $owner, $school, function () use ($roles, $owner, $builder): void {
             $registrar = $this->staff($roles, $owner, 'Ahmed Jama', 'skills.registrar', DefaultRoles::REGISTRAR);
 
+            $year = DemoYear::forToday();
             $builder->build($owner, new DemoProfile(
                 region: 'somalia',
                 phone: '+25263',
@@ -235,8 +242,8 @@ final class DemoSeeder extends Seeder
                 levels: ['tuition', 'language', 'computer', 'skills'],
                 sections: ['tuition' => ['A'], 'language' => ['A'], 'computer' => ['A'], 'skills' => ['A']],
                 perSection: ['tuition' => 20, 'language' => 19, 'computer' => 19, 'skills' => 19],
-                previous: ['2025/2026', '2025-09-01', '2026-06-30'],
-                current: ['2026/2027', '2026-09-01', '2027-06-30'],
+                previous: $year->year(['2025/2026', '2025-09-01', '2026-06-30']),
+                current: $year->year(['2026/2027', '2026-09-01', '2027-06-30']),
                 terms: 4,
                 termWord: 'Quarter',
                 weekdays: [6, 0, 1, 2, 3, 4],
@@ -246,10 +253,10 @@ final class DemoSeeder extends Seeder
                 teacherPrefix: 'demo.skills',
                 alumni: 10,
                 left: 4,
-                holidays: [
-                    ['Eid break', '2026-03-19', '2026-03-23'], ['Eid break', '2026-05-26', '2026-05-30'],
+                holidays: $year->holidays([
+                    ['Eid break', '2026-03-19', '2026-03-23', 'eid-fitr'], ['Eid break', '2026-05-26', '2026-05-30', 'eid-adha'],
                     ['Independence Day', '2026-06-26', '2026-06-26'], ['Mid-year break', '2026-12-20', '2027-01-02'],
-                ],
+                ]),
                 perLessonThisYear: true,
                 otherStaff: [[$registrar, 'Registrar', 'Office']],
             ));

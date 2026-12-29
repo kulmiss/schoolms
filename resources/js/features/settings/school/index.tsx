@@ -45,9 +45,10 @@ const schema = z.object({
 export function SettingsSchool() {
   const { t } = useTranslation()
   const can = useCan()
-  const school = useSchool()
+  const allowed = can('school.settings.manage')
+  const school = useSchool(allowed)
 
-  if (!can('school.settings.manage')) return <Navigate to='/settings/account' />
+  if (!allowed) return <Navigate to='/settings/account' />
 
   return (
     <ContentSection

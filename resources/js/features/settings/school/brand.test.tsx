@@ -83,3 +83,33 @@ describe('school logo and colour', () => {
     )
   })
 })
+
+describe('school settings for someone who may not change them', () => {
+  it('goes to their own account page without asking for the school details', async () => {
+    const paths: string[] = []
+    mockApi((path) => {
+      paths.push(path)
+      if (path === '/auth/session')
+        return {
+          status: 200,
+          body: {
+            me: me({
+              access: {
+                is_owner: false,
+                roles: ['teacher'],
+                permissions: [],
+                fields: {},
+              },
+            }),
+          },
+        }
+      return { status: 403, body: { message: 'This action is unauthorized.' } }
+    })
+    renderApp('/settings')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Account' })
+    ).toBeInTheDocument()
+    expect(paths).not.toContain('/school')
+  })
+})

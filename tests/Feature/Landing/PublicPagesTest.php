@@ -114,6 +114,26 @@ final class PublicPagesTest extends TestCase
         $this->assertStringContainsString('<img src="/landing/missing-800.webp" alt="Gone" />', $html);
     }
 
+    public function test_in_production_a_changed_article_is_shown_at_once(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        $dir = sys_get_temp_dir().'/help-cache-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/one.md', "---\ntitle: First words\ntopic: start\n---\nText\n");
+        $help = new HelpCentre($dir);
+        $this->assertSame('First words', $help->articles()[0]['title']);
+
+        // An update (deploy) changes the article and adds one.
+        file_put_contents($dir.'/one.md', "---\ntitle: New words\ntopic: start\n---\nMore text\n");
+        touch($dir.'/one.md', time() + 5);
+        file_put_contents($dir.'/two.md', "---\ntitle: Second\ntopic: start\n---\nText\n");
+
+        $this->assertSame(['New words', 'Second'], array_column($help->articles(), 'title'));
+
+        array_map('unlink', glob($dir.'/*') ?: []);
+        rmdir($dir);
+    }
+
     public function test_the_video_slot_shows_a_youtube_video_only_when_filled(): void
     {
         $article = HelpCentre::parse('one', "---\ntitle: One\ntopic: start\nvideo: dQw4w9WgXcQ\n---\nText\n");

@@ -10,6 +10,7 @@ use App\Models\School;
 use App\Models\User;
 use App\Settings\SchoolSettings;
 use Carbon\CarbonImmutable;
+use Modules\Academic\Models\AcademicYear;
 use Modules\Academic\Models\Section;
 use Modules\Calendar\SchoolCalendar;
 use Modules\Diary\DiaryBook;
@@ -59,7 +60,10 @@ final class DemoStaffTools
         $type = fn (string $name): string => ($types->get($name) ?? throw new RuntimeException("Missing leave type [$name]."))->ulid;
         $lastMonth = $today->subMonthNoOverflow()->startOfMonth();
         $leave = 0;
-        $open = $this->calendar->openDaysBetween($lastMonth->toDateString(), $lastMonth->endOfMonth()->toDateString());
+        // Leave belongs to a school year: between two years (e.g. August) there are no such days.
+        $inYear = fn (array $days): array => array_values(array_filter($days, fn (string $day): bool => AcademicYear::query()
+            ->where('starts_on', '<=', $day)->where('ends_on', '>=', $day)->exists()));
+        $open = $inYear($this->calendar->openDaysBetween($lastMonth->toDateString(), $lastMonth->endOfMonth()->toDateString()));
         $approved = [
             [$teacher, 'Annual leave', $open[0] ?? null, $open[1] ?? null, 'Family wedding'],
             // The last working day of last month, so it is there whatever the month looks like.
@@ -77,7 +81,7 @@ final class DemoStaffTools
         }
 
         // Up to two months ahead: a long holiday (e.g. the Christmas break) never leaves it empty.
-        $soon = $this->calendar->openDaysBetween($today->addDays(7)->toDateString(), $today->addDays(60)->toDateString());
+        $soon = $inYear($this->calendar->openDaysBetween($today->addDays(7)->toDateString(), $today->addDays(60)->toDateString()));
 
         if ($soon !== []) {
             $this->leave->request($teacher, ['type' => $type('Sick leave'), 'starts_on' => $soon[0], 'ends_on' => $soon[0], 'reason' => 'Doctor visit']);
@@ -140,12 +144,13 @@ final class DemoStaffTools
             $plans++;
         }
 
-        // The demo child's class shares its diary; its teachers wrote after each lesson of the last five school days.
+        // The demo child's class shares its diary; its teachers wrote after each lesson of the last five school days
+        // (looking back far enough to pass a holiday, e.g. the end-of-year break).
         $year = Enrollments::currentYear() ?? throw new RuntimeException('No current year.');
         $section = Section::query()->with('schoolClass')->findOrFail((int) Enrollment::query()->where('student_id', $child->id)
             ->where('academic_year_id', $year->id)->whereNull('ends_on')->value('section_id'));
         $this->diary->setVisibleClasses([(string) $section->schoolClass?->ulid]);
-        $days = array_slice($this->calendar->openDaysBetween($today->subDays(14)->toDateString(), $today->subDay()->toDateString()), -5);
+        $days = array_slice($this->calendar->openDaysBetween($today->subDays(60)->toDateString(), $today->subDay()->toDateString()), -5);
         $topics = ['Reading: chapter 3', 'Fractions practice', 'Plants and their parts', 'Map of Kenya', 'Songs and rhythm', 'Ball skills', 'New words'];
         $entries = 0;
 
