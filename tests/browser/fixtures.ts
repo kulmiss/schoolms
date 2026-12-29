@@ -184,3 +184,24 @@ export function totp(secret: string, now = Date.now()): string {
   const code = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000
   return String(code).padStart(6, '0')
 }
+
+/**
+ * The demo's school years follow today's date (database/seeders/Demo/DemoYear.php): written for
+ * 2026/2027, they move on by a year every 11 September from 2027. Offset 0 = this year, -1 = last.
+ */
+export function demoYearStart(offset = 0, now = new Date()): number {
+  const y = now.getFullYear()
+  const md = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return (md >= '09-11' ? y : y - 1) + offset
+}
+
+/** "2025/2026"-style name of a demo school year (Sunrise, the skills centre). */
+export function demoYearName(offset = 0): string {
+  const start = demoYearStart(offset)
+  return `${start}/${start + 1}`
+}
+
+/** "2019 E.C."-style name of a demo year at Hope Primary (Ethiopian calendar). */
+export function demoEthiopianYearName(offset = 0): string {
+  return `${demoYearStart(offset) - 7} E.C.`
+}

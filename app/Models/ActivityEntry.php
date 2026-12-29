@@ -90,11 +90,14 @@ class ActivityEntry extends Model implements AppendOnly
      * @param  Builder<static>  $query
      * @param  array<string, mixed>  $attributes
      */
-    protected function insertAndSetId(Builder $query, $attributes): void
+    protected function insertAndSetId(Builder $query, $attributes): bool
     {
         $id = $query->toBase()->insertGetId($attributes, $keyName = $this->getKeyName());
 
         $this->setAttribute($keyName, $id);
+
+        // false = no other columns were read back from the database (Laravel's own meaning).
+        return false;
     }
 
     public function delete(): ?bool

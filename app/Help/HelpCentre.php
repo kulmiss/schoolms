@@ -140,8 +140,19 @@ final class HelpCentre
             return $articles;
         };
 
-        // Read from disk once per deploy in production; always fresh while developing and testing.
-        return app()->environment('production') ? Cache::rememberForever('help.articles.'.md5($directory), $load) : $load();
+        if (! app()->environment('production')) {
+            return $load();
+        }
+
+        // Cached in production, keyed by the files' names, sizes and times: an update with new or
+        // changed articles is read again at once (no stale help after a deploy).
+        $fingerprint = '';
+
+        foreach (glob($directory.'/*.md') ?: [] as $file) {
+            $fingerprint .= basename($file).':'.filesize($file).':'.filemtime($file).'|';
+        }
+
+        return Cache::remember('help.articles.'.md5($directory.'|'.$fingerprint), now()->addDay(), $load);
     }
 
     /**

@@ -1,5 +1,13 @@
 import { type Page } from '@playwright/test'
-import { expect, fitsScreen, go, signIn, test } from './fixtures'
+import {
+  expect,
+  fitsScreen,
+  go,
+  signIn,
+  test,
+  demoEthiopianYearName,
+  demoYearName,
+} from './fixtures'
 
 /** The number in a "123 students" line, once the list has loaded. */
 async function count(page: Page, pattern: RegExp): Promise<number> {
@@ -82,7 +90,7 @@ test('classes and years show last year as archived', async ({
   await signIn(page, 'demo.owner')
   await go(page, '/academic')
   await expect(
-    page.getByText('2025/2026').filter({ visible: true }).first()
+    page.getByText(demoYearName(-1)).filter({ visible: true }).first()
   ).toBeVisible()
   await expect(
     page.getByText('Archived (read-only)').filter({ visible: true }).first()
@@ -127,7 +135,7 @@ test('the setup guide shows every step as done', async ({
     page.getByRole('heading', { name: 'Set up your school' })
   ).toBeVisible()
   await expect(
-    page.getByText('Current year: 2019 E.C.', { exact: true })
+    page.getByText(`Current year: ${demoEthiopianYearName()}`, { exact: true })
   ).toBeVisible()
   await expect(
     page.getByText('Setup is finished. You can still change anything here.')

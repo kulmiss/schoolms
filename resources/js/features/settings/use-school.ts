@@ -20,11 +20,13 @@ export interface SchoolData {
   settings: Record<string, unknown>
 }
 
-export function useSchool() {
+/** The school's details; `enabled: false` for people who may not see them (no request at all). */
+export function useSchool(enabled = true) {
   const client = useQueryClient()
   const query = useQuery({
     queryKey: ['school'],
     queryFn: () => get<SchoolData>('/school'),
+    enabled,
   })
 
   return {

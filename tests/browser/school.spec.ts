@@ -1,4 +1,4 @@
-import { expect, openMenu, signIn, test, go } from './fixtures'
+import { expect, openMenu, signIn, test, go, fitsScreen } from './fixtures'
 
 test('the owner signs in and sees the school portal', async ({
   page,
@@ -51,6 +51,8 @@ test('the activity log is complete and the recycle bin restores', async ({
 
   await go(page, '/recycle-bin')
   await expect(page.getByText('Old exam team')).toBeVisible()
+  // Many kinds of things can be in the bin: their tabs scroll, the page does not get wider.
+  await fitsScreen(page)
   await page.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText('Restored.')).toBeVisible()
   await expect(page.getByText('The recycle bin is empty.')).toBeVisible()

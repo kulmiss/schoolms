@@ -195,7 +195,10 @@ export function RecycleBin() {
         />
         {(kinds.data?.data.length ?? 0) > 1 && kind !== null && (
           <Tabs value={kind} onValueChange={setChosen}>
-            <TabsList aria-label={t('recycle.kind')}>
+            <TabsList
+              aria-label={t('recycle.kind')}
+              className='max-w-full justify-start overflow-x-auto'
+            >
               {kinds.data?.data.map((k) => (
                 <TabsTrigger key={k.key} value={k.key}>
                   {k.label}

@@ -254,7 +254,7 @@
       "page": "Page {{page}} of {{pages}}"
     },
     "reminders": {
-      "help": "Students due a fee reminder on this day. Sending by email, SMS or WhatsApp comes later with messages.",
+      "help": "Students due a fee reminder on this day. Their parents get it by themselves that morning, in the app and by the other ways set in the school's message settings.",
       "day": "Day",
       "off": "Reminders are off (no days set).",
       "none": "No reminders due on this day.",

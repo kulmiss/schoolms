@@ -6,12 +6,26 @@ namespace Tests;
 
 use App\Access\Access;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Tests\Support\InteractsWithSchools;
 
 abstract class TestCase extends BaseTestCase
 {
     use InteractsWithSchools;
+
+    /**
+     * SCHOOLMS_TEST_NOW="2027-07-31 23:30" php artisan test — runs every test on another day, to
+     * find tests or code that only work on some dates (year end, leap day, a weekend, holidays).
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (($now = getenv('SCHOOLMS_TEST_NOW')) !== false && $now !== '') {
+            $this->travelTo(CarbonImmutable::parse($now));
+        }
+    }
 
     /**
      * Switch to another signed-in person in the same test (fresh session, fresh guards).
